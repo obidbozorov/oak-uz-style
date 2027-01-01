@@ -39,6 +39,8 @@ summary { cursor: pointer; font-weight: 600; }
 #m-natija { max-height: 260px; overflow-y: auto; border: 1px solid #dfe3e8; border-radius: 4px; }
 #m-natija:empty { display: none; }
 .manba { border: 0; border-bottom: 1px solid #eaeef2; border-radius: 0; margin: 0; text-align: left; color: #1f2328; }
+.hisob { display: flex; align-items: center; justify-content: space-between; gap: 8px; overflow-wrap: anywhere; }
+.hisob button { width: auto; flex: none; margin: 0; padding: 4px 10px; }
 .manba:hover { background: #f3f6fb; }
 .manba .izoh { display: block; margin: 0; }
 .tanlangan { background: #f3f6fb; border-radius: 4px; padding: 8px; margin-top: 8px; overflow-wrap: anywhere; }

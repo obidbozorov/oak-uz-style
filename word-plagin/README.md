@@ -22,7 +22,7 @@ Dissertatsiyani OAK qoidalari (ro‘yxat raqami 4012, 2027-yil 1-yanvardan amald
 
 **Mendeley'dan havola qo‘yadi** (“Adabiyotlar” bo‘limi):
 
-1. **Mendeley’ga kirish** ni bosing va ruxsat bering. Ruxsat bir soat amal qiladi.
+1. **Mendeley’ga kirish** ni bosing, o‘z Mendeley hisobingiz bilan kirib, ruxsat bering. Ruxsat bir soat amal qiladi. Har kim faqat o‘z kutubxonasini ko‘radi.
 2. Manbani qidirib tanlang, kerak bo‘lsa betini yozing (`25-26`) va tilini to‘g‘rilang.
 3. Kursorni matnga qo‘yib, **Havolani kursor turgan joyga qo‘yish** ni bosing.
 4. **Ro‘yxatni qo‘yish yoki yangilash** ro‘yxatni sarlavha ostiga yozadi. Havola o‘chirilsa yoki ko‘chirilsa, shu tugmani yana bosing.
@@ -52,6 +52,7 @@ Home yorlig‘ida **OAK tekshiruvi** tugmasi paydo bo‘ladi.
 - `manbalar.js`: Mendeley yozuvini CSL'ga o‘girish, havola va ro‘yxat matni
 - `adabiyotlar.js`: “Adabiyotlar” bo‘limi
 - `mendeley.html`, `mendeley-kirish.js`: Mendeley'ga kirish oynasi
+  - `ILOVA` raqami plaginning o‘zini bildiradi, shaxsiy hisobni emas. U maxfiy emas, hamma foydalanuvchi uchun bitta. Plaginni boshqa manzilga ko‘chirsangiz, [dev.mendeley.com](https://dev.mendeley.com) da yangi ilova ochib, raqamni `mendeley-kirish.js` da almashtiring.
 - `vendor/`: [citeproc-js](https://github.com/Juris-M/citeproc-js) 2.5.0 (Frank Bennett, CPAL 1.0 yoki AGPL 3) va CSL tarjima fayllari (CC BY-SA 3.0), o‘zgartirilmagan
 - `oyna.html`, `oyna.js`, `oyna.css`: plagin oynasi
 - `node --test word-plagin/test/*.test.js`: testlar

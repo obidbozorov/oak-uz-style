@@ -9,7 +9,7 @@
 
   /** Hujjat ichida saqlanadi: manbalar, har bir havolaning tarkibi va tanlangan stil. */
   let ombor = { manbalar: {}, havolalar: {}, stil: STILLAR[0][0] };
-  let kutubxona = [], tanlangan = [];
+  let kutubxona = [], tanlangan = [], ism = "";
 
   const omborniOqi = () => {
     const x = Office.context.document.settings.get(SOZLAMA);
@@ -53,7 +53,33 @@
     });
   }
 
+  /** Kim kirgani faqat ko'rsatish uchun: olinmasa ham kutubxona yuklanaveradi. */
+  async function hisobniOl() {
+    ism = "";
+    const token = kalit.ol();
+    try {
+      const r = await fetch("https://api.mendeley.com/profiles/me", {
+        headers: { Authorization: "Bearer " + token, Accept: "application/vnd.mendeley-profiles.1+json" },
+      });
+      const p = r.ok ? await r.json() : {};
+      if (kalit.ol() === token) ism = p.display_name || [p.first_name, p.last_name].filter(Boolean).join(" ");
+    } catch (e) { /* ismsiz ham ishlaydi */ }
+    korinish();
+  }
+
+  function chiq() {
+    kalit.ochir();
+    kutubxona = []; tanlangan = []; ism = "";
+    el("m-soz").value = "";
+    el("m-natija").replaceChildren();
+    savat();
+    korinish();
+    holat("Hisobdan chiqdingiz. Hujjatdagi havolalar o‘z joyida qoladi.\nBoshqa hisobga o‘tish uchun mendeley.com saytidan ham chiqing, aks holda u eski hisobni eslab qolishi mumkin.");
+  }
+
   async function kutubxonaniYukla() {
+    const token = kalit.ol();
+    hisobniOl();
     const hammasi = new Map();
     const LIMIT = 500;
     let marker = "";
@@ -61,11 +87,13 @@
       const u = new URLSearchParams({ view: "all", limit: String(LIMIT), order: "asc" });
       if (marker) u.set("marker", marker);
       const r = await fetch("https://api.mendeley.com/documents?" + u, {
-        headers: { Authorization: "Bearer " + kalit.ol(), Accept: "application/vnd.mendeley-document.1+json" },
+        headers: { Authorization: "Bearer " + token, Accept: "application/vnd.mendeley-document.1+json" },
       });
       if (r.status === 401) { kalit.ochir(); korinish(); throw new Error("Mendeley ruxsati tugagan, qaytadan kiring"); }
       if (!r.ok) throw new Error(`Mendeley javobi: ${r.status}`);
-      const a = await r.json(), oldin = hammasi.size;
+      const a = await r.json();
+      if (kalit.ol() !== token) return; // yuklash paytida hisobdan chiqilgan
+      const oldin = hammasi.size;
       a.forEach((d) => hammasi.set(d.id, M.cslga(d)));
       holat(`Mendeley: ${hammasi.size} ta manba yuklandi…`);
       // Keyingi bet havolasi (Link) brauzerga ko'rinmaydi, shuning uchun oxirgi yozuvdan davom etamiz
@@ -85,6 +113,9 @@
   function korinish() {
     const b = Boolean(kalit.ol());
     el("m-kir").textContent = b ? "Kutubxonani yangilash" : "Mendeley’ga kirish";
+    el("m-tushuntir").hidden = b;
+    el("m-hisob").hidden = !b;
+    el("m-ism").textContent = ism ? "Hisob: " + ism : "Mendeley’ga kirilgan";
     el("m-qidiruv").hidden = !kutubxona.length;
   }
   function natija() {
@@ -248,6 +279,7 @@
       if (!kalit.ol()) await kir();
       await kutubxonaniYukla();
     }); });
+    el("m-chiq").addEventListener("click", chiq);
     el("m-kod").addEventListener("change", () => bajar(async () => {
       const t = el("m-kod").value.trim();
       el("m-kod").value = "";
