@@ -1,0 +1,427 @@
+<?xml version="1.0" encoding="utf-8"?>
+<style xmlns="http://purl.org/net/xbiblio/csl" class="in-text" version="1.0" demote-non-dropping-particle="sort-only" default-locale="uz">
+  <info>
+    <title>OAK Uzbekistan (GOST-based, multilingual)</title>
+    <title-short>OAK UZ ko‘p tilli</title-short>
+    <id>http://www.zotero.org/styles/oak-uzbekistan-multilingual</id>
+    <link href="http://www.zotero.org/styles/oak-uzbekistan-multilingual" rel="self"/>
+    <author>
+      <name>Obidjon Bozorov</name>
+    </author>
+    <category citation-format="numeric"/>
+    <category field="generic-base"/>
+    <summary>OAK dissertatsiya va avtoreferatni rasmiylashtirish qoidalari (ro‘yxat raqami 4012, 2027-yil 1-yanvardan amalda) uchun, bibliografik tavsif GOST 7.1-2003 asosida. Har bir manba atamalari o‘z tilida (Language maydoni: ru, en; bo‘sh yoki boshqa: o‘zbekcha). CSL-M kengaytmasi: citeproc-js kerak</summary>
+    <updated>2027-01-01T12:00:00+00:00</updated>
+    <rights license="http://creativecommons.org/licenses/by-sa/3.0/"/>
+  </info>
+
+  <!-- xml:lang ataylab yo'q: dasturda qaysi til tanlanmasin (masalan, Mendeley Cite'da English), atamalar o'zbekcha chiqadi -->
+  <locale>
+    <style-options punctuation-in-quote="false"/>
+    <terms>
+      <term name="page" form="short">B.</term>
+      <term name="page" form="symbol">-b.</term>
+      <term name="number-of-pages" form="short">b.</term>
+      <term name="accessed">Murojaat vaqti</term>
+      <term name="online">Elektron manba</term>
+      <term name="no date">s.a.</term>
+      <term name="and">va</term>
+      <term name="et-al">va boshq.</term>
+      <term name="editor" form="short">tahr.</term>
+      <term name="edition">-nashr</term>
+      <term name="volume" form="short">T.</term>
+      <term name="issue" form="short">&#x2116;</term>
+      <term name="chapter">bob</term>
+      <term name="section">bo‘lim</term>
+      <term name="paragraph">xatboshi</term>
+      <term name="volume">jild</term>
+      <term name="figure">rasm</term>
+      <term name="issue">son</term>
+      <term name="part">qism</term>
+      <term name="month-01">yanvar</term>
+      <term name="month-02">fevral</term>
+      <term name="month-03">mart</term>
+      <term name="month-04">aprel</term>
+      <term name="month-05">may</term>
+      <term name="month-06">iyun</term>
+      <term name="month-07">iyul</term>
+      <term name="month-08">avgust</term>
+      <term name="month-09">sentabr</term>
+      <term name="month-10">oktabr</term>
+      <term name="month-11">noyabr</term>
+      <term name="month-12">dekabr</term>
+    </terms>
+  </locale>
+
+  <locale xml:lang="ru">
+    <terms>
+      <term name="page" form="short">&#x421;.</term>
+      <term name="page" form="symbol"> &#x441;.</term>
+      <term name="number-of-pages" form="short">&#x441;.</term>
+      <term name="accessed">&#x434;&#x430;&#x442;&#x430; &#x43E;&#x431;&#x440;&#x430;&#x449;&#x435;&#x43D;&#x438;&#x44F;</term>
+      <term name="online">&#x42D;&#x43B;&#x435;&#x43A;&#x442;&#x440;&#x43E;&#x43D;&#x43D;&#x44B;&#x0439; &#x440;&#x435;&#x441;&#x443;&#x440;&#x441;</term>
+      <term name="no date">&#x0431;.&#x0433;.</term>
+      <term name="and">&#x0438;</term>
+      <term name="et-al">&#x0438; &#x0434;&#x0440;.</term>
+      <term name="editor" form="short">&#x0440;&#x0435;&#x0434;.</term>
+      <term name="edition">-&#x0435; &#x0438;&#x0437;&#x0434;.</term>
+      <term name="volume" form="short">&#x0422;.</term>
+      <term name="issue" form="short">&#x2116;</term>
+      <term name="month-01">января</term>
+      <term name="month-02">февраля</term>
+      <term name="month-03">марта</term>
+      <term name="month-04">апреля</term>
+      <term name="month-05">мая</term>
+      <term name="month-06">июня</term>
+      <term name="month-07">июля</term>
+      <term name="month-08">августа</term>
+      <term name="month-09">сентября</term>
+      <term name="month-10">октября</term>
+      <term name="month-11">ноября</term>
+      <term name="month-12">декабря</term>
+    </terms>
+  </locale>
+
+  <!-- en-GB: dastur tili English (en-US) bo'lganda o'zbekcha manbalarga ta'sir qilmasligi uchun -->
+  <locale xml:lang="en-GB">
+    <terms>
+      <term name="page" form="short">P.</term>
+      <term name="number-of-pages" form="short">p.</term>
+      <term name="accessed">Accessed</term>
+      <term name="online">Electronic resource</term>
+      <term name="et-al">et al.</term>
+      <term name="editor" form="short">ed.</term>
+      <term name="edition"> ed.</term>
+      <term name="volume" form="short">Vol.</term>
+      <term name="issue" form="short">No.</term>
+      <term name="month-01">January</term>
+      <term name="month-02">February</term>
+      <term name="month-03">March</term>
+      <term name="month-04">April</term>
+      <term name="month-05">May</term>
+      <term name="month-06">June</term>
+      <term name="month-07">July</term>
+      <term name="month-08">August</term>
+      <term name="month-09">September</term>
+      <term name="month-10">October</term>
+      <term name="month-11">November</term>
+      <term name="month-12">December</term>
+    </terms>
+  </locale>
+
+  <macro name="author">
+    <!-- Bob va maqolada muharrir muallif o'rniga o'tmaydi -->
+    <choose>
+      <if type="chapter paper-conference" match="any">
+        <names variable="author">
+          <name name-as-sort-order="all" sort-separator=" " initialize-with="." delimiter=", " delimiter-precedes-last="always"/>
+          <et-al term="et-al"/>
+        </names>
+      </if>
+      <else>
+        <names variable="author">
+          <name name-as-sort-order="all" sort-separator=" " initialize-with="." delimiter=", " delimiter-precedes-last="always"/>
+          <et-al term="et-al"/>
+          <substitute>
+            <names variable="editor"/>
+          </substitute>
+        </names>
+      </else>
+    </choose>
+  </macro>
+
+  <macro name="editor">
+    <names variable="editor">
+      <label form="short" suffix=" "/>
+      <name name-as-sort-order="all" sort-separator=" " initialize-with="." delimiter=", "/>
+    </names>
+  </macro>
+
+  <macro name="edition">
+    <choose>
+      <if is-numeric="edition">
+        <group>
+          <number variable="edition"/>
+          <text term="edition"/>
+        </group>
+      </if>
+      <else>
+        <text variable="edition"/>
+      </else>
+    </choose>
+  </macro>
+
+  <!-- Muallif. Sarlavha: janr // Manba / muharrir. Nashr -->
+  <macro name="description">
+    <group delimiter=". ">
+      <choose>
+        <if type="legislation bill legal_case" match="none">
+          <text macro="author"/>
+        </if>
+      </choose>
+      <group>
+        <text variable="title"/>
+        <choose>
+          <if type="thesis">
+            <text variable="genre" prefix=": "/>
+          </if>
+          <else-if type="webpage post-weblog legislation bill legal_case report book patent" match="none">
+            <text variable="container-title" prefix=" // "/>
+          </else-if>
+        </choose>
+        <choose>
+          <if type="book chapter" match="any">
+            <text macro="editor" prefix=" / "/>
+          </if>
+        </choose>
+      </group>
+      <choose>
+        <if type="book">
+          <text macro="edition"/>
+        </if>
+        <else-if type="legislation bill legal_case" match="any">
+          <group delimiter=" ">
+            <text term="issue" form="short"/>
+            <text variable="number"/>
+          </group>
+          <text macro="issued-numeric"/>
+        </else-if>
+        <else-if type="webpage post-weblog" match="any">
+          <text macro="year"/>
+        </else-if>
+        <else-if type="patent">
+          <choose>
+            <if variable="authority">
+              <text variable="authority"/>
+            </if>
+            <else>
+              <text variable="publisher"/>
+            </else>
+          </choose>
+          <text variable="number"/>
+        </else-if>
+      </choose>
+    </group>
+  </macro>
+
+  <macro name="year">
+    <date variable="issued">
+      <date-part name="year"/>
+    </date>
+  </macro>
+
+  <macro name="issued-numeric">
+    <date variable="issued">
+      <date-part name="day" form="numeric-leading-zeros" suffix="."/>
+      <date-part name="month" form="numeric-leading-zeros" suffix="."/>
+      <date-part name="year"/>
+    </date>
+  </macro>
+
+  <!-- Joy: Nashriyot, yil -->
+  <macro name="publisher-year">
+    <group delimiter=", ">
+      <group delimiter=": ">
+        <text variable="publisher-place"/>
+        <text variable="publisher"/>
+      </group>
+      <text macro="year"/>
+    </group>
+  </macro>
+
+  <macro name="imprint">
+    <choose>
+      <if type="article-journal article-magazine" match="any">
+        <text macro="year"/>
+      </if>
+      <else-if type="article-newspaper">
+        <date variable="issued">
+          <date-part name="day" suffix=" "/>
+          <date-part name="month" form="long" suffix=" "/>
+          <date-part name="year"/>
+        </date>
+      </else-if>
+      <else-if type="patent">
+        <text macro="issued-numeric"/>
+      </else-if>
+      <else-if type="legislation bill legal_case webpage post-weblog" match="none">
+        <text macro="publisher-year"/>
+      </else-if>
+    </choose>
+  </macro>
+
+  <!-- № jild (son); faqat son: № son; faqat jild: T. jild -->
+  <macro name="volume-issue">
+    <choose>
+      <if variable="volume issue">
+        <group delimiter=" ">
+          <text term="issue" form="short"/>
+          <text variable="volume"/>
+          <text variable="issue" prefix="(" suffix=")"/>
+        </group>
+      </if>
+      <else-if variable="issue">
+        <group delimiter=" ">
+          <text term="issue" form="short"/>
+          <text variable="issue"/>
+        </group>
+      </else-if>
+      <else>
+        <group delimiter=" ">
+          <text term="volume" form="short"/>
+          <text variable="volume"/>
+        </group>
+      </else>
+    </choose>
+  </macro>
+
+  <!-- Maqola va bob: B.25–31; butun nashr: 240 b. -->
+  <macro name="pages">
+    <choose>
+      <if type="legislation bill legal_case webpage post-weblog patent" match="none">
+        <choose>
+          <if type="article-journal article-magazine article-newspaper paper-conference chapter" match="any">
+            <text macro="page-range"/>
+          </if>
+          <else-if variable="number-of-pages">
+            <group delimiter=" ">
+              <text variable="number-of-pages"/>
+              <text term="number-of-pages" form="short"/>
+            </group>
+          </else-if>
+          <else-if type="book thesis report" match="any">
+            <!-- Mendeley'da number-of-pages yo'q, hajm Pages maydonidan olinadi -->
+            <group delimiter=" ">
+              <text variable="page"/>
+              <text term="number-of-pages" form="short"/>
+            </group>
+          </else-if>
+          <else>
+            <text macro="page-range"/>
+          </else>
+        </choose>
+      </if>
+    </choose>
+  </macro>
+
+  <macro name="page-range">
+    <group>
+      <label variable="page" form="short"/>
+      <text variable="page"/>
+    </group>
+  </macro>
+
+  <macro name="access">
+    <choose>
+      <if variable="DOI">
+        <text variable="DOI" prefix="DOI: "/>
+      </if>
+      <else-if variable="URL">
+        <group>
+          <choose>
+            <if type="webpage post-weblog legislation bill legal_case report" match="any">
+              <text value="["/>
+              <text term="online"/>
+              <text value="]: "/>
+            </if>
+          </choose>
+          <text variable="URL"/>
+          <choose>
+            <if type="webpage post-weblog legislation bill legal_case report" match="any">
+              <group prefix=" (" suffix=")" delimiter=": ">
+                <text term="accessed"/>
+                <date variable="accessed">
+                  <date-part name="day" form="numeric-leading-zeros" suffix="."/>
+                  <date-part name="month" form="numeric-leading-zeros" suffix="."/>
+                  <date-part name="year"/>
+                </date>
+              </group>
+            </if>
+          </choose>
+        </group>
+      </else-if>
+    </choose>
+  </macro>
+
+  <citation collapse="citation-number">
+    <sort>
+      <key variable="citation-number"/>
+    </sort>
+    <layout prefix="[" suffix="]" delimiter="; ">
+      <text variable="citation-number"/>
+      <!-- OAK qoidalari (ro‘yxat raqami 4012, 29.12.2026), 28-band: [1; 25–26-b.] -->
+      <choose>
+        <if locator="page">
+          <group prefix="; ">
+            <text variable="locator"/>
+            <text term="page" form="symbol"/>
+          </group>
+        </if>
+        <else>
+          <group prefix="; " delimiter="-">
+            <text variable="locator"/>
+            <label variable="locator" plural="never"/>
+          </group>
+        </else>
+      </choose>
+    </layout>
+  </citation>
+
+  <bibliography entry-spacing="0" second-field-align="flush" hanging-indent="true" line-spacing="2">
+    <sort>
+      <key variable="citation-number"/>
+    </sort>
+    <!-- Manba tili (Language) bo'yicha: ruscha, inglizcha, qolganlari o'zbekcha -->
+    <layout locale="ru-RU ru" suffix=".">
+      <text variable="citation-number" suffix=". "/>
+
+      <group delimiter=". ">
+        <group delimiter=". &#x2013; ">
+          <text macro="description"/>
+          <text macro="imprint"/>
+          <choose>
+            <if type="article-journal article-magazine" match="any">
+              <text macro="volume-issue"/>
+            </if>
+          </choose>
+          <text macro="pages"/>
+        </group>
+        <text macro="access"/>
+      </group>
+    </layout>
+    <layout locale="en-GB en-US en" suffix=".">
+      <text variable="citation-number" suffix=". "/>
+
+      <group delimiter=". ">
+        <group delimiter=". &#x2013; ">
+          <text macro="description"/>
+          <text macro="imprint"/>
+          <choose>
+            <if type="article-journal article-magazine" match="any">
+              <text macro="volume-issue"/>
+            </if>
+          </choose>
+          <text macro="pages"/>
+        </group>
+        <text macro="access"/>
+      </group>
+    </layout>
+    <layout suffix=".">
+      <text variable="citation-number" suffix=". "/>
+
+      <group delimiter=". ">
+        <group delimiter=". &#x2013; ">
+          <text macro="description"/>
+          <text macro="imprint"/>
+          <choose>
+            <if type="article-journal article-magazine" match="any">
+              <text macro="volume-issue"/>
+            </if>
+          </choose>
+          <text macro="pages"/>
+        </group>
+        <text macro="access"/>
+      </group>
+    </layout>
+  </bibliography>
+</style>

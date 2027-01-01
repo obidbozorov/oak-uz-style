@@ -20,6 +20,19 @@ Tekshirish va yuklash qismlari
 | [OAKUZ.csl](https://raw.githubusercontent.com/obidbozorov/oak-uz-style/main/OAKUZ.csl) | havola ketma-ketligi | lotin: `[1; 25–26-b.]` |
 | [OAKUZ-alifbo.csl](https://raw.githubusercontent.com/obidbozorov/oak-uz-style/main/OAKUZ-alifbo.csl) | alifbo | lotin: `[1; 25–26-b.]` |
 | [OAKUZ-kirill.csl](https://raw.githubusercontent.com/obidbozorov/oak-uz-style/main/OAKUZ-kirill.csl) | havola ketma-ketligi | kirill: `[1; 25–26-б.]` |
+| [OAKUZ-koptilli.csl](https://raw.githubusercontent.com/obidbozorov/oak-uz-style/main/OAKUZ-koptilli.csl) | havola ketma-ketligi | har bir manba o‘z tilida: `B.` / `С.` / `P.` |
+
+### Ko‘p tilli variant (GOST 7.1-2003, 4.9 va 7.4.1-bandlar)
+
+Til manbaning **Language** maydonidan olinadi:
+
+| Language | Natija |
+|---|---|
+| bo‘sh yoki `uz` | `№ 3. – B.5–9` |
+| `ru` | `№ 3. – С.5–9` |
+| `en` (Mendeley’da `en-GB`) | `No. 3. – P.5–9` |
+
+Bu variant rasmiy CSL’da yo‘q CSL-M kengaytmasidan (`layout locale`) foydalanadi. Shu sabab CSL validatori xato ko‘rsatadi, Zotero esa o‘rnatishda ogohlantirishi mumkin. Dastur uni qabul qilmasa, `OAKUZ.csl` dan foydalaning.
 
 ## Mendeley Cite’da ulash
 

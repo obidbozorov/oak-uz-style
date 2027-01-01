@@ -67,6 +67,18 @@
       <term name="edition">-&#x0435; &#x0438;&#x0437;&#x0434;.</term>
       <term name="volume" form="short">&#x0422;.</term>
       <term name="issue" form="short">&#x2116;</term>
+      <term name="month-01">января</term>
+      <term name="month-02">февраля</term>
+      <term name="month-03">марта</term>
+      <term name="month-04">апреля</term>
+      <term name="month-05">мая</term>
+      <term name="month-06">июня</term>
+      <term name="month-07">июля</term>
+      <term name="month-08">августа</term>
+      <term name="month-09">сентября</term>
+      <term name="month-10">октября</term>
+      <term name="month-11">ноября</term>
+      <term name="month-12">декабря</term>
     </terms>
   </locale>
 
