@@ -78,13 +78,19 @@
     }).join("");
   }
   /** insertOoxml uchun to'liq hujjat */
-  function ooxml(...q) {
+  const ooxml = (...q) => paket(abzaslarXml(...q));
+  /** Abzaslarni insertOoxml qabul qiladigan paketga o'raydi. uslublar: <w:style> lar */
+  function paket(abzaslar, uslublar = "") {
     const rel = "http://schemas.openxmlformats.org/";
     return `<pkg:package xmlns:pkg="http://schemas.microsoft.com/office/2006/xmlPackage"><pkg:part pkg:name="/_rels/.rels" pkg:contentType="application/vnd.openxmlformats-package.relationships+xml"><pkg:xmlData>` +
       `<Relationships xmlns="${rel}package/2006/relationships"><Relationship Id="rId1" Type="${rel}officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships></pkg:xmlData></pkg:part>` +
       `<pkg:part pkg:name="/word/document.xml" pkg:contentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"><pkg:xmlData>` +
-      `<w:document ${W}><w:body>${abzaslarXml(...q)}</w:body></w:document></pkg:xmlData></pkg:part></pkg:package>`;
+      `<w:document ${W}><w:body>${abzaslar}</w:body></w:document></pkg:xmlData></pkg:part>` +
+      (uslublar ? `<pkg:part pkg:name="/word/_rels/document.xml.rels" pkg:contentType="application/vnd.openxmlformats-package.relationships+xml"><pkg:xmlData>` +
+        `<Relationships xmlns="${rel}package/2006/relationships"><Relationship Id="rId1" Type="${rel}officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships></pkg:xmlData></pkg:part>` +
+        `<pkg:part pkg:name="/word/styles.xml" pkg:contentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"><pkg:xmlData><w:styles ${W}>${uslublar}</w:styles></pkg:xmlData></pkg:part>` : "") +
+      "</pkg:package>";
   }
 
-  return { TEG, MAYDONLAR, SOZ, qatorlar, qiymat, namuna, abzaslarXml, ooxml };
+  return { TEG, MAYDONLAR, SOZ, qatorlar, qiymat, namuna, abzaslarXml, ooxml, paket };
 });

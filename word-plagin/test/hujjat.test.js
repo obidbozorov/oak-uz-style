@@ -369,3 +369,54 @@ sinov("e’lon qilingan ishlar: sarlavha yo‘q yoki eski ro‘yxat bor", async 
   hujjat([S("KIRISH"), S("ASOSIY MAZMUN"), S(IR), "1. Eski ish."]);
   bor(await Word.run((c) => H.ishlarQoy(c, ISH)), /eski ro‘yxat/); bor(W.chiz(), /1\. Eski ish\./);
 });
+
+// ---------- Tuzilma ----------
+const tuzilma = (q) => Word.run((c) => H.tuzilmaQoy(c, Object.assign({ tur: "boblar", daraja: "PhD", yozuv: "lotin", qiymatlar: QIYMAT }, q)));
+const boshlar = () => W.abzaslar().filter((p) => p.StyleBuiltIn === "Heading1").map((p) => p.matn + (p.Betdan ? "|bet" : ""));
+const TOLIQ = ["ANNOTATSIYA", "MUNDARIJA", "KIRISH", "I BOB. [BOB NOMI]", "II BOB. [BOB NOMI]", "III BOB. [BOB NOMI]", "XULOSA", RY];
+for (const [nom, xulq] of Object.entries({ "1.3": { api: 1.3 }, "1.6": {}, veb: { web: true }, kuzatuv: { kuzatuv: "TrackAll" }, "bo‘sh abzas qoladi": { ooxmlBosh: true } })) {
+  sinov(`tuzilma bo‘sh hujjatga: ${nom}`, async () => {
+    hujjat([""], xulq);
+    const n = await tuzilma();
+    assert.equal(n.titul.izoh, ""); assert.equal(n.nomlar.length, 6);
+    assert.equal(satrlar()[0], "MILLIY UNIVERSITET"); yoq(W.chiz(), /\f/);
+    assert.deepEqual(boshlar(), TOLIQ.map((x) => x + "|bet"));
+    const oldin = W.chiz(), k = await tuzilma();
+    assert.deepEqual([k.nomlar, k.titul.maydon, W.chiz()], [[], 0, oldin]);
+    assert.equal(W.kuzatuv, xulq.kuzatuv || "Off");
+  });
+  sinov(`tuzilma yozilgan hujjatga: ${nom}`, async () => {
+    hujjat([S("KIRISH"), "Kirish matnim.", S("I BOB. NAZARIYA"), "Bob matnim.", S("XULOSA"), "Xulosam."], xulq);
+    await tuzilma();
+    assert.deepEqual(boshlar().map((x) => x.replace("|bet", "")), TOLIQ.map((x) => x.replace("I BOB. [BOB NOMI]", (m, i) => (i ? m : "I BOB. NAZARIYA"))));
+    for (const t of ["Kirish matnim.", "Bob matnim.", "Xulosam."]) assert.equal(satrlar().filter((x) => x === t).length, 1);
+    assert.equal(satrlar().slice(0, -1).filter((t) => !t).length, xulq.ooxmlBosh ? 1 : 0); // titul ostidagi bitta bo'sh qator zarar qilmaydi
+  });
+}
+
+sinov("bet uzilishidan keyin yana yangi bet qo‘yilmaydi", async () => {
+  hujjat([S("KIRISH"), "Matn."]);
+  await titul(); await tuzilma();
+  assert.equal(boshlar()[0], "ANNOTATSIYA"); assert.equal(boshlar()[1], "MUNDARIJA|bet");
+});
+
+sinov("yangi bob va paragraf: nomi belgilanadi, raqam kursor turgan bobdan", async () => {
+  hujjat([S("KIRISH"), S("I BOB. A"), "Birinchi.", S("II BOB. B"), "Ikkinchi.", S("XULOSA")]);
+  const q = (x) => Word.run((c) => H.qismQoy(c, x, "lotin"));
+  W.kursor("Birinchi");
+  assert.equal(await q("paragraf"), "§ 1.1"); W.ochiradi("[Paragraf nomi]"); W.yozadi("Nom");
+  W.kursor("Birinchi"); assert.equal(await q("paragraf"), "§ 1.2");
+  assert.equal(await q("bob"), "III BOB");
+  const t = satrlar();
+  assert.deepEqual(t.slice(2, 8), ["Birinchi.", "§ 1.1. Nom", "[Matn]", "§ 1.2. [Paragraf nomi]", "[Matn]", "II BOB. B"]);
+  assert.equal(t[9], "III BOB. [BOB NOMI]"); assert.equal(t[t.length - 1], "XULOSA");
+  W.yozadi("X"); bor(W.chiz(), /III BOB\. \[BOB NOMI\]X/); // nomi belgilangan
+});
+
+sinov("qo‘lda yozilgan sarlavhalarga uslub beriladi, matnga tegilmaydi", async () => {
+  hujjat([O("TITUL"), "KIRISH", "Matn.", "I BOB. NAZARIYA", "§ 1.1. Asos", "Matn."]);
+  const oldin = W.chiz(), n = await Word.run((c) => H.uslubBer(c));
+  assert.deepEqual(n, { bosh: 2, kichik: 1 }); assert.equal(W.chiz(), oldin);
+  assert.deepEqual(W.abzaslar().map((p) => [p.StyleBuiltIn, p.Alignment, p.qalin, p.olcham]), [["Normal", "Centered", false, 11], ["Heading1", "Centered", true, 12], ["Normal", "Left", false, 11],
+    ["Heading1", "Centered", true, 12], ["Heading2", "Centered", true, 12], ["Normal", "Left", false, 11]]);
+});

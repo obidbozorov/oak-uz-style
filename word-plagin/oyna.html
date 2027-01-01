@@ -4,18 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>OAK yordamchisi</title>
-<link rel="stylesheet" href="oyna.css?v=1.2.0">
+<link rel="stylesheet" href="oyna.css?v=1.3.0">
 <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
-<script src="qoidalar.js?v=1.2.0" defer></script>
-<script src="raqamlash.js?v=1.2.0" defer></script>
-<script src="manbalar.js?v=1.2.0" defer></script>
-<script src="titul.js?v=1.2.0" defer></script>
-<script src="avtoreferat.js?v=1.2.0" defer></script>
-<script src="hujjat.js?v=1.2.0" defer></script>
-<script src="oyna.js?v=1.2.0" defer></script>
-<script src="titul-oyna.js?v=1.2.0" defer></script>
-<script src="adabiyotlar.js?v=1.2.0" defer></script>
-<script src="avto.js?v=1.2.0" defer></script>
+<script src="qoidalar.js?v=1.3.0" defer></script>
+<script src="raqamlash.js?v=1.3.0" defer></script>
+<script src="manbalar.js?v=1.3.0" defer></script>
+<script src="titul.js?v=1.3.0" defer></script>
+<script src="avtoreferat.js?v=1.3.0" defer></script>
+<script src="tuzilma.js?v=1.3.0" defer></script>
+<script src="hujjat.js?v=1.3.0" defer></script>
+<script src="oyna.js?v=1.3.0" defer></script>
+<script src="titul-oyna.js?v=1.3.0" defer></script>
+<script src="adabiyotlar.js?v=1.3.0" defer></script>
+<script src="avto.js?v=1.3.0" defer></script>
 </head>
 <body>
 <main>
@@ -29,7 +30,7 @@
 
   <div role="tablist" aria-label="Bo‘limlar" class="tablar">
     <button role="tab" id="t-tekshir" aria-controls="p-tekshir" aria-selected="true">Tekshirish</button>
-    <button role="tab" id="t-titul" aria-controls="p-titul" aria-selected="false">Titul</button>
+    <button role="tab" id="t-titul" aria-controls="p-titul" aria-selected="false">Tuzilma</button>
     <button role="tab" id="t-rasm" aria-controls="p-rasm" aria-selected="false">Rasm, jadval</button>
     <button role="tab" id="t-adabiyot" aria-controls="p-adabiyot" aria-selected="false">Adabiyotlar</button>
   </div>
@@ -77,18 +78,29 @@
   </div>
 
   <div role="tabpanel" id="p-titul" aria-labelledby="t-titul" hidden>
-  <section aria-labelledby="s7">
-    <h2 id="s7">Titul varag‘i</h2>
+  <section aria-labelledby="s8">
+    <h2 id="s8">Titul va boblar</h2>
     <div class="juft">
       <label>Daraja
         <select id="t-daraja"><option value="PhD">PhD</option><option value="DSc">DSc</option></select></label>
       <label>Hujjat
-        <select id="t-tur"><option value="dissertatsiya">Dissertatsiya</option><option value="avtoreferat">Avtoreferat</option></select></label>
+        <select id="t-tur"><option value="boblar">Dissertatsiya, boblar</option><option value="maqolalar">Dissertatsiya, maqolalar</option><option value="avtoreferat">Avtoreferat</option></select></label>
     </div>
     <label>Yozuv
       <select id="t-yozuv"><option value="lotin">Lotin</option><option value="kirill">Kirill</option></select></label>
+    <button id="t-hammasi" class="asosiy">Titul va boblarni joylashtirish</button>
+    <p class="izoh">Titul va yetishmagan qismlar uslubi bilan o‘z o‘rniga qo‘yiladi, har biri yangi betdan. Yozgan matningizga tegilmaydi.</p>
+    <div class="ikki">
+      <button id="t-bob">Yangi bob</button>
+      <button id="t-par">Yangi paragraf (§)</button>
+    </div>
+    <button id="t-uslub">Tayyor sarlavhalarga uslub berish</button>
+    <p class="izoh">Bob oxirgi bobdan keyin, paragraf kursor turgan bobning oxiriga qo‘yiladi. Uslub berilgan sarlavhalar mundarijaga o‘zi tushadi.</p>
+  </section>
+  <section aria-labelledby="s7">
+    <h2 id="s7">Titul ma’lumoti</h2>
     <div id="t-maydonlar"></div>
-    <button id="t-qoy" class="asosiy">Titulni qo‘yish yoki yangilash</button>
+    <button id="t-qoy">Faqat titulni qo‘yish yoki yangilash</button>
     <p class="izoh">Ma’lumot shu kompyuterda saqlanadi: avtoreferatni ochib, yana bir marta bosish kifoya. Bosh harflarni plagin o‘zi qo‘yadi. Bo‘sh qoldirgan joyingizga tegilmaydi.</p>
   </section>
   </div>

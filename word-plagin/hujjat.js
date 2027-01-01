@@ -2,9 +2,9 @@
 // @ts-check
 /* Word hujjati bilan ishlash: rasm va jadval raqamlari, havolalar, adabiyotlar ro'yxati. Plagin oynasi bu yerda ishlatilmaydi. */
 (function (root, factory) {
-  if (typeof module === "object" && module.exports) module.exports = factory(require("./qoidalar.js"), require("./raqamlash.js"), require("./manbalar.js"), require("./titul.js"));
-  else root.OakHujjat = factory(root.OakQoidalar, root.OakRaqamlash, root.OakManbalar, root.OakTitul);
-})(/** @type {any} */ (typeof self !== "undefined" ? self : this), function (Q, R, M, T) {
+  if (typeof module === "object" && module.exports) module.exports = factory(require("./qoidalar.js"), require("./raqamlash.js"), require("./manbalar.js"), require("./titul.js"), require("./tuzilma.js"));
+  else root.OakHujjat = factory(root.OakQoidalar, root.OakRaqamlash, root.OakManbalar, root.OakTitul, root.OakTuzilma);
+})(/** @type {any} */ (typeof self !== "undefined" ? self : this), function (Q, R, M, T, Z) {
   "use strict";
 
   const ROYXAT = "oak-royxat", ISHLAR = "oak-ishlar", ESKI = "oak-manba-", SOZLAMA = "oakAdabiyotlar";
@@ -655,7 +655,7 @@
   /**
    * Titul maydonlarini to'ldiradi. Hujjatda titul bo'lmasa, boshiga qo'yadi. Bo'sh qoldirilgan maydonning matniga tegmaydi.
    * @param {Word.RequestContext} context
-   * @param {{tur: "dissertatsiya"|"avtoreferat", daraja: "PhD"|"DSc", yozuv: "lotin"|"kirill", qiymatlar: Object<string, string>}} o
+   * @param {{tur: "dissertatsiya"|"avtoreferat", daraja: "PhD"|"DSc", yozuv: "lotin"|"kirill", qiymatlar: Object<string, string>, betsiz?: boolean}} o  betsiz: keyingi sarlavha o'zi yangi betdan boshlanadi
    * @returns {Promise<{yangi: boolean, maydon: number, izoh: string}>}
    */
   async function titulQoy(context, o) {
@@ -683,13 +683,89 @@
     const eski = abzaslar.findIndex((p) => /^\[Titul varag/.test(p.text)); // birinchi shablondagi o'rinbosar
     const matnli = abzaslar.some((p, i) => i !== eski && joylar[i].qism === "titul" && M.oddiy(p.text));
     await kuzatuvsiz(context, async () => {
-      context.document.body.insertOoxml(T.ooxml(o.tur, o.daraja, o.yozuv, o.qiymatlar, !boshmi && eski < 0), "Start");
+      context.document.body.insertOoxml(T.ooxml(o.tur, o.daraja, o.yozuv, o.qiymatlar, !boshmi && eski < 0 && !o.betsiz), "Start");
       if (eski >= 0) toplam.items[eski].delete();
       await context.sync();
     });
     return { yangi: true, maydon: Object.keys(T.MAYDONLAR).filter((x) => M.oddiy(o.qiymatlar[x])).length,
-      izoh: boshmi ? "" : (matnli ? "Undan keyin qo‘lda yozilgan eski titul bo‘lsa, uni o‘chiring. " : "") + "Titul bilan matn orasida bo‘sh bet qolsa, uni ham o‘chiring." };
+      izoh: boshmi || o.betsiz ? "" : (matnli ? "Undan keyin qo‘lda yozilgan eski titul bo‘lsa, uni o‘chiring. " : "") + "Titul bilan matn orasida bo‘sh bet qolsa, uni ham o‘chiring." };
   }
 
-  return { bor, ombor, saqla, oqi, ishlarQoy, titulQoy, bizniki, raqamlarniYangila, nomQoy, ishoraQoy, havolalarniYangila, havolaQoy, kursordagiHavola, royxatQoy };
+  // ---------- Hujjat tuzilmasi ----------
+  /** Qatorlarni abzasdan oldin (null: hujjat oxiriga, hujjat bo'sh bo'lsa boshiga) qo'yadi.
+   * @param {Word.RequestContext} context @param {Word.Paragraph|null} oldin @param {any[][]} qatorlar @param {{betdan: boolean, bosh: boolean}} o */
+  async function qatorlarniQoy(context, oldin, qatorlar, o) {
+    const ooxml = T.paket(Z.qatorlarXml(qatorlar, o.betdan), Z.USLUBLAR);
+    const r = oldin ? oldin.getRange("Start").insertOoxml(ooxml, "Start") : context.document.body.insertOoxml(ooxml, o.bosh ? "Start" : "End");
+    const p = oldin && oldin.getPreviousOrNullObject();
+    if (p) p.load("text");
+    await context.sync();
+    // Word qo'yilgan matndan keyin bo'sh abzas qoldirishi mumkin
+    if (p && !p.isNullObject && !M.oddiy(p.text)) { p.delete(); await context.sync(); }
+    return r;
+  }
+  /** Sarlavhadan oldingi matn bet uzilishi bilan tugaydi: yana bittasi bo'sh bet qoldiradi. */
+  function uzilganmi(abzaslar, joy) {
+    for (let i = (joy === null ? abzaslar.length : joy) - 1; i >= 0; i--) if (/\f/.test(abzaslar[i].text) || M.oddiy(abzaslar[i].text)) return /\f\s*$/.test(abzaslar[i].text);
+    return false;
+  }
+
+  /** Yetishmagan qismlarni o'z o'rniga, keyin titulni qo'yadi. Bor matnga tegmaydi.
+   * @param {Word.RequestContext} context
+   * @param {{tur: "boblar"|"maqolalar"|"avtoreferat", daraja: "PhD"|"DSc", yozuv: "lotin"|"kirill", qiymatlar: Object<string, string>}} o */
+  async function tuzilmaQoy(context, o) {
+    kuzatuvniOqi(context);
+    const toplam = context.document.body.paragraphs, a = await oqi(context, toplam);
+    const reja = Z.reja(a, o), bosh = a.every((p) => !M.oddiy(p.text));
+    await kuzatuvsiz(context, async () => {
+      for (const g of reja) await qatorlarniQoy(context, g.oldin === null ? null : toplam.items[g.oldin], g.qatorlar, { betdan: !uzilganmi(a, g.oldin), bosh });
+    });
+    const oldida = (joy) => a.slice(0, joy === null ? a.length : joy).some((p) => M.oddiy(p.text));
+    const titul = await titulQoy(context, { tur: o.tur === "avtoreferat" ? "avtoreferat" : "dissertatsiya", daraja: o.daraja, yozuv: o.yozuv, qiymatlar: o.qiymatlar,
+      betsiz: reja.some((g) => !oldida(g.oldin)) });
+    return { nomlar: reja.flatMap((g) => g.nomlar), titul };
+  }
+
+  /** Yangi bob yoki paragraf qo'yadi va nomini belgilab beradi: foydalanuvchi darhol yozaveradi.
+   * @param {Word.RequestContext} context @param {"bob"|"paragraf"} nima @param {"lotin"|"kirill"} yozuv */
+  async function qismQoy(context, nima, yozuv) {
+    kuzatuvniOqi(context);
+    const toplam = context.document.body.paragraphs, a = await oqi(context, toplam);
+    let kursor = -1;
+    if (nima === "paragraf") try {
+      const gacha = context.document.body.getRange("Start").expandTo(context.document.getSelection().paragraphs.getFirst().getRange("Whole")).paragraphs;
+      gacha.load("items/isListItem");
+      await context.sync();
+      kursor = gacha.items.length - 1;
+    } catch (e) { /* kursor izoh yoki kolontitulda: oxirgi bobga qo'yiladi */ }
+    const q = Z.yangi(a, nima, yozuv, kursor);
+    await kuzatuvsiz(context, async () => {
+      const r = await qatorlarniQoy(context, q.oldin === null ? null : toplam.items[q.oldin], q.qatorlar,
+        { betdan: !uzilganmi(a, q.oldin), bosh: a.every((p) => !M.oddiy(p.text)) });
+      const nom = r.search(q.nomi, { matchCase: true }).getFirstOrNullObject();
+      nom.load("text");
+      await context.sync();
+      if (!nom.isNullObject) { nom.select(); await context.sync(); }
+    });
+    return q.sarlavha;
+  }
+
+  /** Qo'lda yozilgan sarlavhalarga Word'ning Heading 1 va 2 uslublarini beradi. Matni o'zgarmaydi.
+   * @param {Word.RequestContext} context */
+  async function uslubBer(context) {
+    const toplam = context.document.body.paragraphs, a = await oqi(context, toplam), s = Z.sarlavhalar(a);
+    let n = 0;
+    for (const [i, daraja] of s) {
+      const p = toplam.items[i], uslub = daraja === 1 ? Word.BuiltInStyleName.heading1 : Word.BuiltInStyleName.heading2;
+      if (p.styleBuiltIn !== uslub) p.styleBuiltIn = uslub; // ko'rinishni o'zgartiradi, shuning uchun birinchi
+      Object.assign(p, ABZASI, { alignment: "Centered", spaceBefore: Z.ORALIQ[daraja][0], spaceAfter: Z.ORALIQ[daraja][1] });
+      Object.assign(p.font, SHRIFT, { bold: true });
+      if (++n % 100 === 0) await context.sync();
+    }
+    await context.sync();
+    const daraja = [...s.values()];
+    return { bosh: daraja.filter((x) => x === 1).length, kichik: daraja.filter((x) => x === 2).length };
+  }
+
+  return { tuzilmaQoy, qismQoy, uslubBer, bor, ombor, saqla, oqi, ishlarQoy, titulQoy, bizniki, raqamlarniYangila, nomQoy, ishoraQoy, havolalarniYangila, havolaQoy, kursordagiHavola, royxatQoy };
 });

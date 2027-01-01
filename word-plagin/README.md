@@ -27,7 +27,13 @@ Avtoreferatni o‘zi taniydi (titulidagi “AVTOREFERATI” yoki “ASOSIY MAZMU
 | 44 | hajm har bir tilda: PhD 5 000, DSc 7 500 so‘z (titul va ishlar ro‘yxati hisobga kirmaydi) |
 | 45 | bet va matn ko‘rinishi |
 
-**Titul varag‘ini tayyorlaydi** (“Titul” bo‘limi, 1–4-ilovalar): mavzu, ism, ixtisoslik va boshqa ma’lumot bir marta kiritiladi. Dissertatsiyada ham, avtoreferatda ham **Titulni qo‘yish yoki yangilash** ni bosing. Ma’lumot faqat shu kompyuterda saqlanadi.
+**Titul va boblarni joylashtiradi** (“Tuzilma” bo‘limi):
+
+- **Titul va boblarni joylashtirish:** titul (1–4-ilovalar) va yetishmagan qismlarni uslubi bilan o‘z o‘rniga qo‘yadi, har birini yangi betdan. PhD uchun 3 ta, DSc uchun 4 ta bob. Yozgan matningizga tegmaydi, qayta bossangiz ikkinchi marta qo‘ymaydi.
+- **Yangi bob**, **Yangi paragraf (§):** keyingi raqami bilan qo‘yadi, nomini darhol yozasiz.
+- **Tayyor sarlavhalarga uslub berish:** qo‘lda yozilgan `KIRISH`, `I BOB. …`, `§ 1.1. …` ga Word’ning Heading 1 va 2 uslublarini beradi, shunda ular mundarijaga tushadi.
+
+Titul ma’lumoti (mavzu, ism, ixtisoslik) bir marta kiritiladi va faqat shu kompyuterda saqlanadi.
 
 **Formatlaydi:** A4 va hoshiyalar, asosiy matn, bet raqami. Titul, sarlavhalar, jadvallar, adabiyotlar ro‘yxati va ilovalarga tegmaydi.
 
@@ -64,7 +70,7 @@ Hujjatda plagin raqamlari bo‘lsa, keyingi ochishda plagin ham o‘zi ishga tus
 - Mendeley guruhlarining (Groups) kutubxonasi yuklanmaydi, faqat shaxsiy kutubxona.
 - Hujjatni `.docx` da saqlang. `.doc` da havolalar oddiy matnga aylanadi.
 - Bitta hujjatda Mendeley Cite bilan birga ishlatmang: ikkalasi alohida raqamlaydi.
-- Tekshirmaydi: har qism yangi betdan boshlanishi, formulalar raqami, avtoreferat matnlarining mazmunan mosligi.
+- Tekshirmaydi: qo‘lda yozilgan qismlar yangi betdan boshlanishi, formulalar raqami, avtoreferat matnlarining mazmunan mosligi.
 - Qoidalarda avtoreferat sarlavhalari faqat o‘zbekcha berilgan. Inglizcha INTRODUCTION, MAIN CONTENT, CONCLUSION plagin tanlagan tarjima, kengashingiz boshqacha talab qilishi mumkin.
 
 ## O‘rnatish
@@ -94,7 +100,7 @@ Avval hujjat nusxasida sinang.
 6. Ctrl+Z ni bir-ikki marta bosing. Raqam eski holiga qaytadi va o‘zi qayta yozilmaydi.
 7. “Rasm, jadval” da bitta rasmga nom va havola qo‘ying, keyin rasmni nomi bilan boshqa joyga ko‘chiring.
 8. Hujjatni yopib, qayta oching va abzasni yana ko‘chiring.
-9. “Titul” da maydonlarni to‘ldirib, titulni qo‘ying. Mavzuni o‘zgartirib, tugmani yana bosing: faqat mavzu almashadi.
+9. Bo‘sh hujjatda “Tuzilma” ni oching, titul ma’lumotini to‘ldiring va **Titul va boblarni joylashtirish** ni bosing. Mavzuni o‘zgartirib, yana bosing: faqat mavzu almashadi.
 10. Avtoreferat shablonini ochib, titulni bosing (ma’lumot tayyor turadi), keyin ishlar ro‘yxatini qo‘ying.
 
 ## Muammo chiqsa
@@ -118,7 +124,8 @@ Avval hujjat nusxasida sinang.
 - `manbalar.js`: Mendeley yozuvini CSL’ga o‘girish, havola va ro‘yxat matni, hujjatdagisi bilan solishtirish
 - `hujjat.js`: Word hujjatiga yozish va o‘qish, oynaga bog‘liq emas
 - `oyna.html`, `oyna.js`, `oyna.css`: plagin oynasi
-- `titul-oyna.js`: “Titul” bo‘limi
+- `tuzilma.js`: qismlar, yangi bob va paragraf rejasi, ularning ko‘rinishi
+- `titul-oyna.js`: “Tuzilma” bo‘limi
 - `adabiyotlar.js`: “Adabiyotlar” bo‘limi
 - `avto.js`: tugmasiz yangilash
 - `mendeley.html`, `mendeley-kirish.js`: Mendeley’ga kirish oynasi

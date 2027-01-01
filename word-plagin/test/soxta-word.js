@@ -20,6 +20,7 @@
     tartibsiz: false, // content control'lar hujjatdagi tartibda kelmaydi
     kuzatuv: "Off", // Track Changes
     kursorYopishadi: false, // belgi ortiga qo'yilgan kursor uning ichida qoladi
+    ooxmlBosh: false, // insertOoxml oxiriga bo'sh abzas qo'shadi
     htmlXato: false, htmlBuzadi: false, htmlUslub: false, // insertHtml: yiqiladi, matnni buzadi, CSS ni qo'llaydi
     satr: "\r", // abzas oxiri qaysi belgi bilan keladi
     savedYoq: false, // Document.saved yo'q
@@ -112,8 +113,8 @@
       return null;
     }
     function tanla(a, b) {
-      if (tanlov) { uz(tanlov.s); uz(tanlov.e); }
       const e = keyin(b, { t: "m" }), s = keyin(a, { t: "m" });
+      if (tanlov) { uz(tanlov.s); uz(tanlov.e); } // a yoki b eski belgining o'zi bo'lishi mumkin
       tanlov = new Joy(s, e);
     }
 
@@ -174,6 +175,8 @@
         if (x1 <= y1 && x2 >= y2) return "Contains";
         return x1 < y1 ? "OverlapsBefore" : "OverlapsAfter";
       }
+      InsertOoxml(xml, qayer) { if (qayer !== "Start") throw new XatoWord("NotImplemented"); return ooxmlQoy(xml, this.s.prev); }
+      ExpandTo(b) { const a = this; return joy((a.s.i < b.s.i ? a : b).s, (a.e.i > b.e.i ? a : b).e.prev); }
       Delete() { ochir(this.s, this.e); }
       Select() {
         const a = this.ortida && C.kursorYopishadi ? this.ortida.gt.prev : null;
@@ -246,6 +249,7 @@
         return { Whole: () => joy(s, p), Content: () => joy(s, p.prev), Start: () => joy(s, s), End: () => joy(p.prev, p.prev), After: () => joy(p, p) }[qayer || "Whole"]();
       }
       get TableNestingLevel() { let d = 0; for (let n = this.p; n; n = n.prev) d += { "T<": 1, "T>": -1 }[n.t] || 0; return d; }
+      GetPreviousOrNullObject() { let n = abzasBoshi(this.p); while (n && n.t !== "p") n = n.prev; return n ? new Abzas(n) : null; }
       get IsListItem() { return Boolean(this.p.pr.list); }
       get ListItemOrNullObject() { return this.p.pr.list ? { ListString: this.p.pr.list } : null; }
       DetachFromList() { if (!this.p.pr.list) throw new XatoWord("InvalidArgument"); this.p.pr.list = null; ozgar(); }
@@ -307,15 +311,11 @@
       GetByIdOrNullObject(id) { return this.a.find((x) => x.Id === id) || null; }
     }
 
-    const butun = (q) => [q.bosh, q.oxir];
-    const tana = { // Body
-      get Paragraphs() { return new Toplam(turdagi(...butun(qissalar.body), "p").map((p) => new Abzas(p))); },
-      get ContentControls() { return new Toplam(belgilari(...butun(qissalar.body))); },
-      InsertOoxml(xml, qayer) { // oddiy abzas, matn bo'lagi va satr ichidagi content control
-        if (qayer !== "Start") throw new XatoWord("NotImplemented");
+    /** insertOoxml: oddiy abzas, matn bo'lagi va satr ichidagi content control. a tugunidan keyin qo'yadi. */
+    function ooxmlQoy(xml, a) {
         const xos = (t, n) => (t.match(new RegExp(`<w:${n}\\b[^>]*?w:val="([^"]*)"`)) || [])[1];
         const ochiq = (t) => t.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&amp;/g, "&");
-        let x = qissalar.body.bosh;
+        let x = a;
         for (const [, p] of xml.matchAll(/<w:p>([\s\S]*?)<\/w:p>/g)) {
           let f = SHRIFT, c = null;
           for (const [b] of p.matchAll(/<w:sdt>|<\/w:sdt>|<w:tag [^>]*>|<w:r>[\s\S]*?<\/w:r>/g)) {
@@ -327,11 +327,20 @@
               for (const h of ochiq((b.match(/<w:t [^>]*>([^<]*)/) || ["", b.includes("<w:br") ? "\f" : ""])[1])) x = keyin(x, { t: "ch", c: h, f });
             }
           }
-          x = keyin(x, { t: "p", pr: Object.assign({}, ABZAS, { Alignment: "Centered", SpaceBefore: +p.match(/w:before="(\d+)"/)[1] / 20, SpaceAfter: 0 }), f });
+          x = keyin(x, { t: "p", pr: Object.assign({}, ABZAS, { StyleBuiltIn: ((p.match(/<w:pStyle w:val="(\w+)"/) || [])[1] || "Normal"), Betdan: p.includes("<w:pageBreakBefore/>"),
+            Alignment: { center: "Centered", both: "Justified" }[xos(p, "jc")], SpaceBefore: +p.match(/w:before="(\d+)"/)[1] / 20, SpaceAfter: 0 }), f });
         }
         ozgar();
-        return joy(qissalar.body.bosh, x);
-      },
+        if (C.ooxmlBosh) x = keyin(x, { t: "p", pr: nusxa(ABZAS), f: SHRIFT }); // Word oxiriga bo'sh abzas qo'shib qo'yishi mumkin
+        return joy(a, x);
+    }
+
+    const butun = (q) => [q.bosh, q.oxir];
+    const tana = { // Body
+      get Paragraphs() { return new Toplam(turdagi(...butun(qissalar.body), "p").map((p) => new Abzas(p))); },
+      get ContentControls() { return new Toplam(belgilari(...butun(qissalar.body))); },
+      InsertOoxml(xml, qayer) { return ooxmlQoy(xml, qayer === "Start" ? qissalar.body.bosh : qissalar.body.oxir.prev); },
+      GetRange(qayer) { const { bosh, oxir } = qissalar.body; return qayer === "Start" ? joy(bosh, bosh) : joy(bosh, oxir.prev); },
     };
     const hujjat = { // Document
       get Body() { return tana; },
