@@ -1,0 +1,28 @@
+* { box-sizing: border-box; }
+body { margin: 0; font: 14px/1.45 "Segoe UI", system-ui, sans-serif; color: #1f2328; background: #fff; }
+main { padding: 14px; }
+h1 { font-size: 17px; margin: 0; }
+h2 { font-size: 14px; margin: 0 0 6px; }
+section { border-top: 1px solid #dfe3e8; padding: 12px 0; }
+.izoh { color: #57606a; font-size: 12px; margin: 4px 0 8px; }
+.oxir { border-top: 1px solid #dfe3e8; padding-top: 10px; margin-top: 12px; }
+label { display: block; margin: 6px 0; }
+.juft { display: grid; grid-template-columns: 1fr 1.6fr; gap: 8px; }
+select, input[type=text] { width: 100%; font: inherit; padding: 5px 6px; border: 1px solid #8c959f; border-radius: 4px; background: #fff; color: inherit; }
+.belgi { display: flex; gap: 8px; align-items: flex-start; }
+.belgi input { margin-top: 3px; }
+button { display: block; width: 100%; font: inherit; padding: 8px; margin-top: 8px; border: 1px solid #185abd; border-radius: 4px; background: #fff; color: #185abd; cursor: pointer; }
+button.asosiy { background: #185abd; color: #fff; }
+button:disabled { opacity: .5; cursor: default; }
+:focus-visible { outline: 2px solid #185abd; outline-offset: 2px; }
+#holat { min-height: 20px; white-space: pre-line; }
+#holat:not(:empty) { border-top: 1px solid #dfe3e8; padding-top: 10px; font-weight: 600; }
+#natija { list-style: none; margin: 8px 0 0; padding: 0; }
+#natija li { border-bottom: 1px solid #eaeef2; padding: 8px 0; overflow-wrap: anywhere; }
+.tur { font-size: 12px; font-weight: 600; }
+.xato .tur { color: #b42318; } .tavsiya .tur { color: #8a5300; } .malumot .tur { color: #57606a; }
+#natija button { width: auto; display: inline; border: 0; padding: 0; margin: 2px 0 0; text-decoration: underline; }
+details { border-top: 1px solid #dfe3e8; padding: 10px 0; }
+summary { cursor: pointer; font-weight: 600; }
+.stil { display: grid; grid-template-columns: 1fr auto; gap: 6px; align-items: end; }
+.stil button { width: auto; margin: 6px 0; padding: 5px 10px; }

@@ -63,3 +63,7 @@ OAK Rayosatining 2026-yil 23-dekabrdagi 393/1-son qarori (ro‘yxat raqami 4012,
 Qoidalar adabiyot tavsifining tinish belgilarini belgilamaydi, shuning uchun tavsif GOST 7.1-2003 asosida.
 
 Zotero’da **Edition** maydoniga faqat raqam yozing (`2` → `2-nashr`).
+
+## Word plagini
+
+Dissertatsiyani OAK qoidalari bo‘yicha tekshiradigan va formatlaydigan plagin hamda tayyor `.dotx` shablonlar: [word-plagin](word-plagin/README.md).
