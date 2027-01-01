@@ -1,17 +1,16 @@
-/* global Office, Word, OakQoidalar, OakRaqamlash */
+/* global Office, Word, OakQoidalar, OakRaqamlash, OakHujjat */
 // @ts-check
+/* Plagin oynasi: bo'limlar, tekshirish, formatlash, rasm va jadvallar. Adabiyotlar adabiyotlar.js da */
 (function () {
   "use strict";
-  const Q = OakQoidalar, R = OakRaqamlash;
+  const Q = OakQoidalar, R = OakRaqamlash, H = OakHujjat;
   const HAVOLA = "https://raw.githubusercontent.com/obidbozorov/oak-uz-style/main/";
   const STILLAR = [["Asosiy", "OAKUZ.csl"], ["Ko‘p tilli (B. / С. / P.)", "OAKUZ-koptilli.csl"],
     ["Alifbo tartibida", "OAKUZ-alifbo.csl"], ["Kirill", "OAKUZ-kirill.csl"]];
-  const ABZAS = "items/text,items/styleBuiltIn,items/alignment,items/firstLineIndent,items/lineSpacing," +
-    "items/tableNestingLevel,items/isListItem,items/font/name,items/font/size";
 
   /** @param {string} id @returns {any} */
   const el = (id) => document.getElementById(id);
-  const betSozlamasiBor = () => Office.context.requirements.isSetSupported("WordApiDesktop", "1.3");
+  const betSozlamasiBor = () => H.bor("WordApiDesktop", "1.3");
 
   function yangi(teg, sinf, matn) {
     const e = document.createElement(teg);
@@ -25,31 +24,65 @@
     daraja: el("daraja").value, shakl: el("shakl").value, usul: el("usul").value, gumanitar: el("gumanitar").checked,
   });
 
-  /** @param {Word.Paragraph} p */
-  const model = (p) => ({
-    text: p.text, builtIn: p.styleBuiltIn, align: p.alignment, first: p.firstLineIndent, line: p.lineSpacing,
-    font: p.font.name, size: p.font.size, table: p.tableNestingLevel > 0, list: p.isListItem,
-  });
+  /** Brauzer xotirasi yopiq yoki to'la bo'lsa ham plagin ishlayveradi.
+   * Word veb-versiyasida bir kompyuterdagi turli saytlar uchun kalit boshqacha bo'ladi (partitionKey).
+   * @param {"localStorage"|"sessionStorage"} tur */
+  function xotira(tur) {
+    const nom = (k) => (Office.context.partitionKey || "") + k;
+    return {
+      ol(k) { try { return JSON.parse(window[tur].getItem(nom(k)) || "null"); } catch (e) { return null; } },
+      qoy(k, v) { try { window[tur].setItem(nom(k), JSON.stringify(v)); return true; } catch (e) { return false; } },
+      ochir(k) { try { window[tur].removeItem(nom(k)); } catch (e) { /* yopiq */ } },
+    };
+  }
 
-  /**
-   * Abzaslarni o'qiydi. Avtomatik raqamlar ("I BOB.") matnda bo'lmagani uchun sarlavhalarga qo'shib qo'yiladi.
-   * @param {Word.RequestContext} context @param {Word.ParagraphCollection} toplam
-   */
-  async function oqi(context, toplam) {
-    toplam.load(ABZAS);
-    await context.sync();
-    const raqamli = toplam.items.map((p) => {
-      if (!p.isListItem || !/^Heading/.test(p.styleBuiltIn)) return null;
-      const l = p.listItemOrNullObject;
-      l.load("listString");
-      return l;
-    });
-    if (raqamli.some(Boolean)) await context.sync();
-    return toplam.items.map((p, i) => {
-      const m = model(p), l = raqamli[i];
-      if (l && !l.isNullObject && l.listString) m.text = l.listString + " " + m.text;
-      return m;
-    });
+  // ---------- Word bilan ishlash ----------
+  // Ishlar navbat bilan bajariladi: tugma va tugmasiz yangilash bir-birining yarmida hujjatni o'zgartirmaydi
+  let navbat = Promise.resolve(), band = 0;
+  /** @param {(context: Word.RequestContext) => Promise<any>} ish @returns {Promise<any>} */
+  function wordda(ish) {
+    band += 1;
+    const r = navbat.then(() => Word.run(ish));
+    navbat = r.catch(() => null).then(() => { band -= 1; });
+    return r;
+  }
+
+  const KODLAR = /** @type {[RegExp, string][]} */ ([
+    [/^(NotAllowed|AccessDenied)$/, "Word hujjatni o‘zgartirishga ruxsat bermadi. Hujjat faqat o‘qish uchun ochilgan yoki himoyalangan bo‘lishi mumkin."],
+    [/^SearchDialogIsOpen$/, "Word’ning “Qidirish” (Find) oynasi ochiq. Uni yopib, qaytadan bosing."],
+    [/^(ItemNotFound|InvalidObjectPath|InvalidReference)$/, "Ish paytida hujjat o‘zgarib qoldi. Qaytadan bosing."],
+    [/^(ApiNotFound|NotImplemented|UnsupportedOperation)$/, "Word’ning bu versiyasida bu amal yo‘q. Word’ni yangilang yoki uning veb-versiyasidan foydalaning."],
+    [/SizeLimitExceeded|ActivityLimitReached/, "Hujjat Word veb-versiyasi uchun juda katta. Uni kompyuterdagi Word’da oching."],
+    [/ConnectionFailure|NetworkError/i, "Word bilan aloqa uzildi. Internetni tekshirib, qaytadan bosing."],
+  ]);
+  /** @param {any} e */
+  function xatoMatni(e) {
+    if (e && e.kod) return e.message; // sababi ma'lum, matni tayyor
+    if (!e || !e.code) return "Bajarilmadi: " + ((e && e.message) || e);
+    const k = KODLAR.find(([q]) => q.test(e.code));
+    return `${k ? k[1] : "Word xato qaytardi. Qaytadan bosing. Takrorlansa, hujjatni saqlab, Word’ni yopib oching."} (${e.code})`;
+  }
+
+  const ochirgan = new Map(); // tugma -> nechta ish uni o'chirib turibdi
+  function ochir(tugma, n) {
+    const k = (ochirgan.get(tugma) || 0) + n;
+    ochirgan.set(tugma, k);
+    tugma.disabled = k > 0;
+  }
+  /** Tugma ishi: tugmalar o'chib turadi, xato tushunarli qilib yoziladi.
+   * @param {() => Promise<any>} ish @param {any[]} [faqat] o'chiriladigan tugmalar, aytilmasa hammasi */
+  async function bajar(ish, faqat) {
+    const t = faqat || [...document.querySelectorAll("main button:not([role=tab])")];
+    const faol = /** @type {HTMLElement} */ (document.activeElement);
+    t.forEach((b) => ochir(b, 1));
+    try {
+      await ish();
+    } catch (e) {
+      holat(xatoMatni(e));
+    } finally {
+      t.forEach((b) => ochir(b, -1));
+      if (document.hasFocus() && document.activeElement === document.body && faol.isConnected) faol.focus();
+    }
   }
 
   /** @param {Word.RequestContext} context */
@@ -67,38 +100,42 @@
 
   // ---------- Tekshirish ----------
   async function tekshir() {
-    await Word.run(async (context) => {
-      const abzaslar = await oqi(context, context.document.body.paragraphs);
-      const bolimlar = await bolimlarniOqi(context);
+    await wordda(async (context) => {
+      const toplam = context.document.body.paragraphs, abzaslar = await H.oqi(context, toplam, true);
+      let bolimlar = null;
+      try { bolimlar = await bolimlarniOqi(context); } catch (e) { /* qolgan tekshiruv bunga bog'liq emas */ }
       const r = Q.tekshir(abzaslar, sozlama(), bolimlar);
       const n = (d) => r.filter((x) => x.daraja === d).length;
       holat(`${n("xato")} ta xato, ${n("tavsiya")} ta tavsiya.` +
         (bolimlar ? "" : "\nWord’ning bu versiyasida hoshiyalarni o‘qib bo‘lmaydi, ularni o‘zingiz tekshiring."));
-      chiqar(r, abzaslar);
+      chiqar(r, toplam.items.map((p) => p.text));
     });
   }
 
   const TUR = { xato: "Xato", tavsiya: "Tavsiya", malumot: "Ma’lumot" };
-  function chiqar(r, abzaslar) {
+  function chiqar(r, matnlar) {
     el("natija").replaceChildren(...r.map((x) => {
       const li = yangi("li", x.daraja);
       li.append(yangi("div", "tur", `${TUR[x.daraja]} · ${x.band}-band`), yangi("div", "", x.matn));
       if (x.joy !== null) {
         const b = yangi("button", "", x.soni > 1 ? "Birinchisini ko‘rsatish" : "Ko‘rsatish");
-        b.addEventListener("click", () => bajar(() => korsat(x.joy, abzaslar.length)));
+        b.addEventListener("click", () => bajar(() => korsat(x.joy, matnlar[x.joy])));
         li.append(b);
       }
       return li;
     }));
   }
 
-  async function korsat(joy, jami) {
-    await Word.run(async (context) => {
+  /** Tekshirgandan keyin hujjat o'zgargan bo'lsa, abzas matni bo'yicha eng yaqini topiladi. */
+  async function korsat(joy, matn) {
+    await wordda(async (context) => {
       const p = context.document.body.paragraphs;
       p.load("items/text");
       await context.sync();
-      if (p.items.length !== jami) { holat("Hujjat o‘zgargan. Qaytadan tekshiring."); return; }
-      p.items[joy].select();
+      const mos = p.items.map((x, i) => (x.text === matn ? i : -1)).filter((i) => i >= 0)
+        .sort((a, b) => Math.abs(a - joy) - Math.abs(b - joy));
+      if (!mos.length) { holat("Bu joy tekshirgandan keyin o‘zgargan. Qaytadan tekshiring."); return; }
+      p.items[mos[0]].select();
       await context.sync();
     });
   }
@@ -107,7 +144,7 @@
   /** @param {Word.RequestContext} context @param {boolean} belgilangan */
   async function matnniFormatla(context, belgilangan) {
     const toplam = (belgilangan ? context.document.getSelection() : context.document.body).paragraphs;
-    const a = await oqi(context, toplam);
+    const a = await H.oqi(context, toplam, true);
     const t = Q.tuzilma(a), s = sozlama();
     if (!belgilangan && !t.qismlar.length) {
       return "Matn formatlanmadi: “ANNOTATSIYA” yoki “KIRISH” kabi sarlavha topilmagani uchun titulni ajratib bo‘lmadi. Kerakli matnni belgilab, ikkinchi tugmani bosing.";
@@ -143,9 +180,9 @@
     let yotiq = 0;
     k.forEach((x) => {
       if (x.pageWidth > x.pageHeight) { yotiq += 1; return; }
-      const H = Q.ME_YOR.hoshiya;
+      const h = Q.ME_YOR.hoshiya;
       x.paperSize = "A4";
-      x.topMargin = H.top; x.bottomMargin = H.bottom; x.leftMargin = H.left; x.rightMargin = H.right;
+      x.topMargin = h.top; x.bottomMargin = h.bottom; x.leftMargin = h.left; x.rightMargin = h.right;
     });
     await context.sync();
     return "A4 va hoshiyalar o‘rnatildi." + (yotiq ? ` ${yotiq} ta yotiq bo‘limga tegilmadi.` : "");
@@ -161,11 +198,11 @@
     ostki.concat(titul).forEach((x) => x.load("text"));
     await context.sync();
     const faqatRaqam = (t) => /^[\s\d–-]*$/.test(t);
-    let band = 0;
+    let boshqa = 0;
     b.items[0].pageSetup.differentFirstPageHeaderFooter = true;
     if (titul.text && faqatRaqam(titul.text)) titul.clear();
     ostki.forEach((x) => {
-      if (!faqatRaqam(x.text)) { band += 1; return; }
+      if (!faqatRaqam(x.text)) { boshqa += 1; return; }
       x.clear();
       const p = x.paragraphs.getFirst();
       p.alignment = "Right";
@@ -175,12 +212,12 @@
       p.getRange("Content").insertField("Start", Word.FieldType.page);
     });
     await context.sync();
-    return "Bet raqamlari qo‘yildi." + (band ? ` ${band} ta bo‘limning pastki qismida matn bor, unga tegilmadi.` : "");
+    return "Bet raqamlari qo‘yildi." + (boshqa ? ` ${boshqa} ta bo‘limning pastki qismida matn bor, unga tegilmadi.` : "");
   }
 
   async function formatla(belgilangan) {
     const xabar = [];
-    await Word.run(async (context) => {
+    await wordda(async (context) => {
       const bet = el("f-bet").checked, raqam = el("f-raqam").checked;
       if (!belgilangan && (bet || raqam)) {
         if (betSozlamasiBor()) {
@@ -197,80 +234,6 @@
   }
 
   // ---------- Rasm va jadvallar ----------
-  const yangiId = () => Math.random().toString(36).slice(2, 10);
-
-  /** Raqamni yashirin "content control" ga o'raydi, shu orqali keyin yangilanadi.
-   * @param {Word.Range} joy @param {string} teg */
-  function ula(joy, teg) {
-    const c = joy.insertContentControl();
-    c.tag = teg;
-    c.title = "OAK raqami";
-    c.appearance = "Hidden";
-  }
-
-  /** @param {Word.RequestContext} context */
-  async function raqamlarniYangila(context) {
-    const toplam = context.document.body.paragraphs;
-    const a = await oqi(context, toplam);
-
-    // 1. Nomlar: oldin ulanganini topamiz, qo'lda yozilganini ulaymiz
-    const nomzod = a.map((p, i) => (Q.yozuv(p) ? toplam.items[i].contentControls : null));
-    nomzod.forEach((c) => { if (c) c.load("items/tag"); });
-    await context.sync();
-    const ids = nomzod.map((c) => {
-      const t = c && c.items.find((x) => x.tag.startsWith(R.YOZUV));
-      return t ? t.tag.slice(R.YOZUV.length) : null;
-    });
-    const reja = R.reja(a, ids, yangiId);
-    for (const y of reja.yozuvlar) {
-      if (y.eski) continue;
-      const c = nomzod[y.joy].items.find((x) => x.tag.startsWith(R.YOZUV));
-      if (c) c.tag = R.YOZUV + y.id; // nusxa ko'chirilgan nom: yangi kalit oladi
-      else ula(toplam.items[y.joy].search(y.raqam).getFirst(), R.YOZUV + y.id);
-    }
-
-    // 2. Matndagi qo'lda yozilgan ishoralar
-    const qidiruv = reja.ishoralar.map((x) => {
-      const r = toplam.items[x.joy].search(x.matn, { matchCase: true });
-      r.load("items");
-      return r;
-    });
-    await context.sync();
-    const topilgan = reja.ishoralar.map((x, k) => {
-      const r = qidiruv[k].items[x.nechanchi];
-      if (!r) return null;
-      const raqam = r.search(x.raqam).getFirst(), ota = raqam.parentContentControlOrNullObject;
-      ota.load("tag");
-      return { raqam, ota, id: x.id };
-    }).filter(Boolean);
-    await context.sync();
-    topilgan.forEach((x) => {
-      if (x.ota.isNullObject || !String(x.ota.tag).startsWith("oak-")) ula(x.raqam, R.HAVOLA + x.id);
-    });
-    await context.sync();
-
-    // 3. Hamma ulangan raqamlarni yangilash
-    const hammasi = context.document.contentControls;
-    hammasi.load("items/tag,items/text");
-    await context.sync();
-    const yangi = new Map(reja.yozuvlar.map((y) => [y.id, y.yangi]));
-    let ozgardi = 0, uzilgan = 0;
-    hammasi.items.forEach((c) => {
-      const old = [R.YOZUV, R.HAVOLA].find((o) => String(c.tag).startsWith(o));
-      if (!old) return;
-      const n = yangi.get(c.tag.slice(old.length));
-      if (!n) { if (old === R.HAVOLA) { uzilgan += 1; if (c.text !== "?") c.insertText("?", "Replace"); } return; }
-      if (c.text !== n) { c.insertText(n, "Replace"); ozgardi += 1; }
-    });
-    await context.sync();
-    royxatniChiqar(reja.yozuvlar);
-    const k = (t) => reja.yozuvlar.filter((y) => y.tur === t).length;
-    return [`${k("rasm")} ta rasm, ${k("jadval")} ta jadval. ${ozgardi} ta raqam yangilandi.`,
-      reja.noaniq.length ? `Bir xil raqamli nomlar bor edi, shu ishoralarni qo‘lda tekshiring: ${reja.noaniq.join(", ")}.` : "",
-      uzilgan ? `${uzilgan} ta havolaning rasmi yoki jadvali o‘chirilgan, raqami o‘rniga “?” qo‘yildi.` : "",
-      reja.bobsiz ? "“I BOB. …” sarlavhasi topilmadi, raqamlar bobsiz qo‘yildi." : ""].filter(Boolean).join("\n");
-  }
-
   function royxatniChiqar(yozuvlar) {
     const s = el("royxat"), tanlangan = s.value;
     s.replaceChildren(...(yozuvlar.length ? yozuvlar : [null]).map((y) => {
@@ -282,35 +245,24 @@
     }));
     if (yozuvlar.some((y) => y.id === tanlangan)) s.value = tanlangan;
   }
+  function raqamNatijasi(n) {
+    royxatniChiqar(n.yozuvlar);
+    holat([`${n.rasm} ta rasm, ${n.jadval} ta jadval. ${n.ozgardi} ta raqam yangilandi.`, ...n.izoh].join("\n"));
+  }
+  const raqamYangila = async () => raqamNatijasi(await wordda((c) => H.raqamlarniYangila(c)));
+  async function raqamAvto(saqla) {
+    const n = await wordda((c) => H.raqamlarniYangila(c, { avto: true, saqla }));
+    if (n && n.yozuvlar) royxatniChiqar(n.yozuvlar);
+    return n;
+  }
 
   const soz = (tur) => R.SOZ[el("yozuv").value][tur];
 
   async function nomQoy(tur) {
     const nom = el("nom").value.trim();
     if (!nom) { holat("Avval nomini yozing."); el("nom").focus(); return; }
-    await Word.run(async (context) => {
-      const tanlov = context.document.getSelection();
-      const abzas = (p, tekis) => { p.styleBuiltIn = Word.BuiltInStyleName.normal; p.alignment = tekis; p.firstLineIndent = 0; p.leftIndent = 0;
-        p.font.name = Q.ME_YOR.shrift; p.font.size = Q.ME_YOR.olcham; p.lineSpacing = Q.ME_YOR.qator; };
-      const jadval = tanlov.parentTableOrNullObject;
-      jadval.load("rowCount");
-      await context.sync();
-      let p;
-      if (tur === "rasm") {
-        p = tanlov.paragraphs.getLast().insertParagraph(`0-${soz("rasm")}. ${nom}`, "After");
-        abzas(p, "Centered");
-      } else {
-        const ichida = !jadval.isNullObject;
-        const n = ichida ? jadval.insertParagraph(nom, "Before") : tanlov.paragraphs.getFirst().insertParagraph(nom, "Before");
-        abzas(n, "Centered");
-        p = n.insertParagraph(`0-${soz("jadval")}`, "Before");
-        abzas(p, "Right");
-      }
-      ula(p.search("0").getFirst(), R.YOZUV + yangiId());
-      await context.sync();
-      holat(await raqamlarniYangila(context));
-      el("nom").value = "";
-    });
+    raqamNatijasi(await wordda((c) => H.nomQoy(c, tur, nom, soz(tur))));
+    el("nom").value = "";
   }
 
   async function havolaQoy(qavsda) {
@@ -318,28 +270,11 @@
     if (!o || !o.value) { holat("Avval “Raqam va havolalarni yangilash” ni bosib, ro‘yxatdan tanlang."); return; }
     const { raqam, tur } = o.dataset, kirill = el("yozuv").value === "kirill";
     const matn = qavsda ? `(${raqam}-${soz(tur)}${kirill ? "га қаранг" : "ga qarang"})` : `${raqam}-${soz(tur)}`;
-    await Word.run(async (context) => {
-      const r = context.document.getSelection().getRange("End").insertText(matn, "End");
-      ula(r.search(raqam).getFirst(), R.HAVOLA + o.value);
-      r.getRange("End").select();
-      await context.sync();
-      holat(`Havola qo‘yildi: ${matn}`);
-    });
+    await wordda((c) => H.ishoraQoy(c, matn, raqam, o.value));
+    holat(`Havola qo‘yildi: ${matn}`);
   }
 
-  // ---------- Umumiy ----------
-  async function bajar(ish) {
-    const t = document.querySelectorAll("button");
-    t.forEach((b) => { b.disabled = true; });
-    try {
-      await ish();
-    } catch (e) {
-      holat("Bajarilmadi: " + (e && e.message ? e.message : e));
-    } finally {
-      document.querySelectorAll("button").forEach((b) => { b.disabled = false; });
-    }
-  }
-
+  // ---------- Oyna ----------
   function stillarniChiqar() {
     el("stillar").append(...STILLAR.map(([nom, fayl]) => {
       const q = yangi("div", "stil"), l = yangi("label", "", nom), i = document.createElement("input");
@@ -379,21 +314,39 @@
     });
   });
 
-  // Boshqa bo'limlar (adabiyotlar.js) shu yordamchilardan foydalanadi
+  // Kompyuterdagi Word'da oyna ichidagi havola ochilmaydi yoki fayl yuklanmaydi: oddiy brauzerga beramiz
+  document.addEventListener("click", (e) => {
+    const a = /** @type {HTMLAnchorElement} */ (/** @type {Element} */ (e.target).closest("a[target=_blank]"));
+    if (!a || !H.bor("OpenBrowserWindowApi", "1.1")) return;
+    e.preventDefault();
+    Office.context.ui.openBrowserWindow(a.href);
+  });
+
+  // Boshqa fayllar (adabiyotlar.js, avto.js) shu yordamchilardan foydalanadi.
+  // Sekin tarmoqda Word ulardan oldin tayyor bo'lishi mumkin: unda ular kutmasdan boshlanadi
+  let boshlandi = false;
   const kutayotgan = [];
-  /** @type {any} */ (window).OakOyna = { el, yangi, holat, bajar, tayyor: (f) => kutayotgan.push(f) };
+  /** @type {any} */ (window).OakOyna = {
+    el, yangi, holat, bajar, wordda, xatoMatni, bandmi: () => band > 0,
+    tayyor: (f) => { if (boshlandi) f(); else kutayotgan.push(f); },
+    doimiy: xotira("localStorage"), vaqtincha: xotira("sessionStorage"),
+    avtoIshlar: [{ nom: "raqam", ish: raqamAvto }], // tugmasiz bajariladigan ishlar
+    avtoKerak: () => {}, // avto.js almashtiradi: hujjatni yangilash kerak bo'lib qoldi
+  };
 
   Office.onReady((info) => {
     stillarniChiqar();
     if (info.host !== Office.HostType.Word) { holat("Bu plagin Word ichida ishlaydi."); return; }
+    boshlandi = true;
     kutayotgan.forEach((f) => f());
-    el("tekshir").addEventListener("click", () => { holat("Tekshirilmoqda…"); el("natija").replaceChildren(); bajar(tekshir); });
-    el("hammasi").addEventListener("click", () => { holat("Formatlanmoqda…"); bajar(() => formatla(false)); });
-    el("rasm").addEventListener("click", () => bajar(() => nomQoy("rasm")));
-    el("jadval").addEventListener("click", () => bajar(() => nomQoy("jadval")));
-    el("qarang").addEventListener("click", () => bajar(() => havolaQoy(true)));
-    el("oddiy").addEventListener("click", () => bajar(() => havolaQoy(false)));
-    el("yangila").addEventListener("click", () => { holat("Yangilanmoqda…"); bajar(() => Word.run(async (c) => { holat(await raqamlarniYangila(c)); })); });
-    el("qism").addEventListener("click", () => { holat("Formatlanmoqda…"); bajar(() => formatla(true)); });
+    const ulash = (id, xabar, ish) => el(id).addEventListener("click", () => { if (xabar) holat(xabar); bajar(ish); });
+    ulash("tekshir", "Tekshirilmoqda…", () => { el("natija").replaceChildren(); return tekshir(); });
+    ulash("hammasi", "Formatlanmoqda…", () => formatla(false));
+    ulash("qism", "Formatlanmoqda…", () => formatla(true));
+    ulash("rasm", "", () => nomQoy("rasm"));
+    ulash("jadval", "", () => nomQoy("jadval"));
+    ulash("qarang", "", () => havolaQoy(true));
+    ulash("oddiy", "", () => havolaQoy(false));
+    ulash("yangila", "Yangilanmoqda…", raqamYangila);
   });
 })();

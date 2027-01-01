@@ -5,34 +5,47 @@
   const ILOVA = "29442";
   const SAHIFA = location.origin + location.pathname;
   const q = new URLSearchParams(location.search), h = new URLSearchParams(location.hash.slice(1));
-  const token = h.get("access_token");
+  const token = h.get("access_token"), rad = h.get("error") || q.get("error");
 
-  if (q.get("kir") && !token) {
-    location.replace("https://api.mendeley.com/oauth/authorize?" + new URLSearchParams({
-      client_id: ILOVA, redirect_uri: SAHIFA, response_type: "token", scope: "all", state: q.get("kir"),
-    }));
-    return;
-  }
-  // Kalit manzil satrida va tarixda qolmasin
-  if (location.hash) history.replaceState(null, "", SAHIFA);
+  // Kalit manzil satrida va tarixda qolmasin. office.js yuklangach history o'zgartirib bo'lmaydi, shuning uchun hozir
+  if (location.hash || rad) history.replaceState(null, "", SAHIFA);
+
+  const yonaltir = () => location.replace("https://api.mendeley.com/oauth/authorize?" + new URLSearchParams({
+    client_id: ILOVA, redirect_uri: SAHIFA, response_type: "token", scope: "all", state: q.get("kir") || "",
+  }));
+
+  const uzat = (javob) => {
+    try {
+      Office.context.ui.messageParent(JSON.stringify(Object.assign({ state: h.get("state") || q.get("state") }, javob)));
+    } catch (e) { /* quyidagi qo'lda uzatish yo'li qoladi */ }
+  };
 
   document.addEventListener("DOMContentLoaded", () => {
-    const xabar = document.getElementById("xabar");
+    const xabar = document.getElementById("xabar"), office = typeof Office !== "undefined";
+    if (!token && !rad && q.get("kir")) {
+      xabar.textContent = "Mendeley sahifasi ochilmoqda…";
+      // Word veb-versiyasida office.js oynani faqat birinchi sahifada taniydi va buni eslab qoladi.
+      // Uni kutmasak, qaytgan sahifa kalitni plaginga uzata olmaydi
+      let otdi = false;
+      const ot = () => { if (!otdi) { otdi = true; yonaltir(); } };
+      if (office) Office.onReady(ot);
+      setTimeout(ot, office ? 6000 : 0);
+      return;
+    }
     if (!token) {
-      xabar.textContent = "Ruxsat olinmadi: " + (h.get("error") || q.get("error") || "bu oynani plagindan oching") + ".";
+      xabar.textContent = rad === "access_denied" ? "Ruxsat berilmadi. Oynani yoping." : rad
+        ? `Mendeley kirishga ruxsat bermadi (${rad}). Oynani yopib, qaytadan urinib ko‘ring.`
+        : "Bu oynani plagindagi “Mendeley’ga kirish” tugmasi bilan oching.";
+      if (rad && office) Office.onReady(() => uzat({ rad }));
       return;
     }
     xabar.textContent = "Tayyor. Oyna o‘zi yopiladi.";
-    Office.onReady(() => {
-      try {
-        Office.context.ui.messageParent(JSON.stringify({ token, state: h.get("state"), muddat: Number(h.get("expires_in")) || 3600 }));
-      } catch (e) { /* quyidagi qo'lda uzatish yo'li qoladi */ }
-    });
+    if (office) Office.onReady(() => uzat({ token, muddat: Number(h.get("expires_in")) || 3600 }));
     setTimeout(() => {
       const kod = /** @type {HTMLInputElement} */ (document.getElementById("kod"));
       kod.value = token;
       kod.addEventListener("focus", () => kod.select());
       document.getElementById("qolda").hidden = false;
-    }, 4000);
+    }, office ? 4000 : 0);
   });
 })();

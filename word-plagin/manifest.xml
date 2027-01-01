@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <OfficeApp xmlns="http://schemas.microsoft.com/office/appforoffice/1.1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:bt="http://schemas.microsoft.com/office/officeappbasictypes/1.0" xmlns:ov="http://schemas.microsoft.com/office/taskpaneappversionoverrides" xsi:type="TaskPaneApp">
   <Id>716d3ad5-c247-45ed-b392-28a6a6bbfb2b</Id>
-  <Version>1.0.0.0</Version>
+  <Version>1.1.0.0</Version>
   <ProviderName>Obidjon Bozorov</ProviderName>
   <DefaultLocale>uz-Latn-UZ</DefaultLocale>
-  <DisplayName DefaultValue="OAK formatlash yordamchisi"/>
-  <Description DefaultValue="Dissertatsiyani OAK qoidalari (ro‘yxat raqami 4012) bo‘yicha formatlaydi va tekshiradi. Norasmiy yordamchi."/>
+  <DisplayName DefaultValue="OAK yordamchisi"/>
+  <Description DefaultValue="Dissertatsiyani OAK qoidalari (ro‘yxat raqami 4012) bo‘yicha tekshiradi va formatlaydi, rasm, jadval va adabiyotlarni raqamlaydi. Norasmiy yordamchi."/>
   <IconUrl DefaultValue="https://obidbozorov.github.io/oak-uz-style/word-plagin/assets/belgi-32.png"/>
   <HighResolutionIconUrl DefaultValue="https://obidbozorov.github.io/oak-uz-style/word-plagin/assets/belgi-64.png"/>
   <SupportUrl DefaultValue="https://github.com/obidbozorov/oak-uz-style"/>
@@ -24,6 +24,10 @@
   <VersionOverrides xmlns="http://schemas.microsoft.com/office/taskpaneappversionoverrides" xsi:type="VersionOverridesV1_0">
     <Hosts>
       <Host xsi:type="Document">
+        <!-- Oyna yopiq bo'lsa ham raqamlar yangilanib turadi. Buni bilmaydigan Word bu qismni o'tkazib yuboradi -->
+        <Runtimes>
+          <Runtime resid="Oyna.Url" lifetime="long"/>
+        </Runtimes>
         <DesktopFormFactor>
           <ExtensionPoint xsi:type="PrimaryCommandSurface">
             <OfficeTab id="TabHome">
@@ -46,7 +50,7 @@
                     <bt:Image size="80" resid="Belgi.80"/>
                   </Icon>
                   <Action xsi:type="ShowTaskpane">
-                    <TaskpaneId>OakOyna</TaskpaneId>
+                    <TaskpaneId>Office.AutoShowTaskpaneWithDocument</TaskpaneId>
                     <SourceLocation resid="Oyna.Url"/>
                   </Action>
                 </Control>
@@ -67,10 +71,10 @@
       </bt:Urls>
       <bt:ShortStrings>
         <bt:String id="Guruh.Nom" DefaultValue="Dissertatsiya"/>
-        <bt:String id="Tugma.Nom" DefaultValue="OAK tekshiruvi"/>
+        <bt:String id="Tugma.Nom" DefaultValue="OAK yordamchisi"/>
       </bt:ShortStrings>
       <bt:LongStrings>
-        <bt:String id="Tugma.Izoh" DefaultValue="Hujjatni OAK qoidalari bo‘yicha tekshirish va formatlash oynasini ochadi."/>
+        <bt:String id="Tugma.Izoh" DefaultValue="Tekshirish, formatlash, rasm va jadval raqamlari, Mendeley’dan havola va adabiyotlar ro‘yxati."/>
       </bt:LongStrings>
     </Resources>
   </VersionOverrides>

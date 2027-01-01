@@ -1,4 +1,4 @@
-/* Mendeley yozuvlarini CSL'ga o'girish, havola va ro'yxat matnini tuzish. Word'ga bog'liq emas. */
+/* Mendeley yozuvlarini CSL'ga o'girish, havola va ro'yxat matnini tuzish, hujjatdagisi bilan solishtirish. Word'ga bog'liq emas. */
 (function (root, factory) {
   if (typeof module === "object" && module.exports) module.exports = factory();
   else root.OakManbalar = factory();
@@ -15,29 +15,53 @@
     film: "motion_picture", bill: "bill",
   };
 
-  const toza = (s) => String(s == null ? "" : s).replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
+  const oddiy = (s) => String(s == null ? "" : s).replace(/[\u200b\ufeff]/g, "").replace(/\s+/g, " ").trim();
+  // Import qilingan yozuvlarda <i> teglari, &amp; va BibTeX qavslari uchraydi
+  const toza = (s) => oddiy(oddiy(s).replace(/<\/?[a-z][^>]*>/gi, "").replace(/&amp;/g, "&").replace(/[{}]/g, ""));
   const shaxslar = (a) => (a || []).map((x) => {
     const family = toza(x.last_name), given = toza(x.first_name);
     return given ? { family, given } : { literal: family };
   }).filter((x) => x.family || x.literal);
 
-  /** Manba tili: "uz", "ru" yoki "en". Language to'ldirilmagan bo'lsa, sarlavhadan taxmin qilinadi. */
-  function til(language, matn) {
+  // ---------- Manba tili ----------
+  const INGLIZ = /(^|[^a-z'‘’ʻʼ`])(the|of|and|in|on|to|for|with|from|by)(?![a-z'‘’ʻʼ`])/;
+  // "iy" va "u" siz "q" ingliz tilida uchramaydi. "King's" dagi "g'" esa o'zbekcha emas
+  const OZBEK = /iy|q(?!u)|[og]['‘’ʻʼ`](?!s(?![a-z]))[a-z]|(^|[^a-z])(va|uchun|bilan|haqida|asosida|orqali|hamda|x[aeiou][a-z]+|[a-z]+(lar|lari|larni|ligi))(?![a-z])/;
+  const INGLIZGA_OXSHASH = /w|c(?!h)|ph|th|gh|[à-žß]|[ts]ions?(?![a-z])|[^aeiou\W]y(?![a-z])|(^|[^a-z])(learning|machines?|deep|data|analysis|management|development|markets?)(?![a-z])/;
+  function lotin(t) {
+    if (INGLIZ.test(t)) return "en";
+    if (OZBEK.test(t)) return "uz";
+    return INGLIZGA_OXSHASH.test(t) ? "en" : null;
+  }
+  /** "uz", "ru" yoki "en". Language to'ldirilmagan bo'lsa, sarlavhadan, u ham bilinmasa jurnal yoki nashriyot nomidan taxmin qilinadi. */
+  function til(language, matn, atrof) {
     const l = toza(language).toLowerCase();
     if (/^(uz|o['‘ʻ’`]?zb|ўзб|узб)/.test(l)) return "uz";
     if (/^(ru|рус)/.test(l)) return "ru";
     if (/^(en|ingl|англ|инг)/.test(l)) return "en";
-    const t = toza(matn).toLowerCase();
-    if (/[а-яё]/.test(t)) return /[ўқғҳ]/.test(t) || /(^|\s)(ва|учун|билан|бўйича)(\s|$)/.test(t) ? "uz" : "ru";
-    if (/[og]['‘’ʻʼ`]/.test(t) || /(^|\s)(va|uchun|bilan|haqida|asosida|orqali|hamda|masalalari|tahlili|rivojlantirish|takomillashtirish)(\s|$|[.,:;])/.test(t)) return "uz";
-    if (/(^|\s)(the|of|and|in|for|on|with|from|to|an?|by|at)(\s|$)/.test(t)) return "en";
-    return "uz";
+    const t = toza(matn).replace(/\bO['’](?=[A-Z][a-z])/g, "O").toLowerCase(); // O'Brien o'zbekcha emas
+    if (/[а-яё]/.test(t)) return /[ўқғҳ]/.test(t) || /(^|\s)(ва|учун|билан)(\s|$)|(лари|ларни|нинг|лиги)(?![а-я])/.test(t) ? "uz" : "ru";
+    return lotin(t) || lotin(toza(atrof).toLowerCase()) || "uz";
   }
 
   function nashr(e) {
     const t = toza(Array.isArray(e) ? e[0] : e);
     const m = t.match(/^(\d+)\s*(?:-?\s*(?:nashri?|нашри?|e|е|st|nd|rd|th)?\.?\s*(?:изд\.?|издание|ed\.?|edition)?)$/i);
     return m ? m[1] : t;
+  }
+
+  // ---------- Bet, bob ----------
+  const B = "(?:betlar|bet|b|бетлар|бет|б|стр|с|c|pp|p)";
+  const BET_OLDI = new RegExp(`^${B}\\.?\\s*(?=\\d)`, "i"), BET_ORTI = new RegExp(`([^\\p{L}])${B}\\.?$`, "iu");
+  /** "25-26-b.", "B. 25–26" yoki "25–26" -> "25-26" */
+  const bet = (s) => toza(s).replace(/[[\]]/g, "").replace(/;/g, ",")
+    .replace(BET_OLDI, "").replace(BET_ORTI, "$1").replace(/\s*[–—-]\s*/g, "-").replace(/[-\s]+$/, "");
+  const BOSHQA = { bob: "chapter", "боб": "chapter", "bo'lim": "section", "бўлим": "section", xatboshi: "paragraph", "хатбоши": "paragraph",
+    jild: "volume", "жилд": "volume", qism: "part", "қисм": "part" };
+  /** Havoladagi joy: bet yoki "2-bob" kabi yozuv (28-band). */
+  function joy(s) {
+    const t = bet(s), m = t.replace(/[‘’ʻʼ`]/g, "'").match(/^(\S+)-([^\d\s]+)$/), label = m && BOSHQA[m[2].toLowerCase()];
+    return label ? { locator: m[1], label } : { locator: t, label: "page" };
   }
 
   /** Mendeley API hujjatini CSL yozuviga o'giradi. */
@@ -52,7 +76,7 @@
     qosh("container-title", d.source);
     qosh("volume", d.volume);
     qosh("issue", d.issue);
-    qosh("page", toza(d.pages).replace(/^(?:pp?|с|b|б)\.\s*/i, ""));
+    qosh("page", bet(d.pages));
     qosh("publisher", d.publisher || d.institution);
     qosh("publisher-place", d.city);
     qosh("edition", nashr(d.edition));
@@ -63,19 +87,25 @@
     if (d.year) c.issued = { "date-parts": [[d.year, d.month, d.day].slice(0, d.month ? (d.day ? 3 : 2) : 1)] };
     const a = toza(d.accessed).match(/^(\d{4})-(\d\d)-(\d\d)/);
     if (a) c.accessed = { "date-parts": [[+a[1], +a[2], +a[3]]] };
-    c.language = { uz: "uz", ru: "ru", en: "en-GB" }[til(d.language, d.title)];
+    c.language = { uz: "uz", ru: "ru", en: "en-GB" }[til(d.language, d.title, [d.source, d.publisher, d.institution].join(" "))];
     return c;
   }
 
-  /** "25-26-b." yoki "25–26" -> "25-26" */
-  const bet = (s) => toza(s).replace(/\s*-?\s*(?:b|б|с|p)\.?$/i, "").replace(/\s*[–—-]\s*/g, "-");
-
-  const qidiruvMatni = (c) => [c.title, c["container-title"], (c.issued ? c.issued["date-parts"][0][0] : ""),
-    ...(c.author || c.editor || []).map((x) => x.literal || `${x.family} ${x.given}`)].join(" ")
-    .toLowerCase().replace(/[‘’ʻʼ`]/g, "'");
+  const yil = (c) => (c.issued ? c.issued["date-parts"][0][0] : "");
+  const ismlar = (c) => (c.author || c.editor || []).map((x) => x.literal || `${x.family} ${x.given}`);
+  // Tutuq belgisi va harf ustidagi belgilar farq qilmaydi: "Ozturk" deb yozilsa, "Öztürk" ham topiladi
+  const qidiruvga = (s) => toza(s).normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/[‘’ʻʼ`]/g, "'");
+  const matnlar = new WeakMap(); // katta kutubxonada har bosilgan harfda qaytadan tayyorlanmasin
+  function qidiruvMatni(c) {
+    if (!matnlar.has(c)) matnlar.set(c, " " + qidiruvga([c.title, c["container-title"], yil(c), ...ismlar(c)].join(" ")).replace(/[^\p{L}\p{N}']+/gu, " "));
+    return matnlar.get(c);
+  }
+  /** Hamma so'z uchraydigan manbalar. So'z boshidan mos kelgani oldin turadi. */
   function qidir(royxat, soz) {
-    const s = toza(soz).toLowerCase().replace(/[‘’ʻʼ`]/g, "'").split(" ").filter(Boolean);
-    return royxat.filter((c) => { const m = qidiruvMatni(c); return s.every((x) => m.includes(x)); });
+    const s = qidiruvga(soz).split(/[^\p{L}\p{N}']+/u).filter(Boolean);
+    const mos = royxat.map((c) => ({ c, m: qidiruvMatni(c) })).filter((x) => s.every((w) => x.m.includes(w)));
+    const boshidan = (x) => s.every((w) => x.m.includes(" " + w));
+    return [...mos.filter(boshidan), ...mos.filter((x) => !boshidan(x))].map((x) => x.c);
   }
 
   /**
@@ -83,7 +113,7 @@
    * @param {{stil:string, lokal:Object<string,string>}} manba
    * @param {Object<string,object>} yozuvlar  id -> CSL
    * @param {{id:string, bet?:string}[][]} havolalar  hujjatdagi tartibda
-   * @returns {{havolalar:string[], royxat:string[]}}
+   * @returns {{havolalar:string[], royxat:{id:string, raqam:string, matn:string}[]}}
    */
   function tuz(CSL, manba, yozuvlar, havolalar) {
     if (!havolalar.length) return { havolalar: [], royxat: [] };
@@ -93,14 +123,132 @@
     }, manba.stil);
     const r = e.rebuildProcessorState(havolalar.map((h, i) => ({
       citationID: "h" + i,
-      citationItems: h.map((x) => (x.bet ? { id: x.id, locator: bet(x.bet), label: "page" } : { id: x.id })),
+      citationItems: h.map((x) => (x.bet ? Object.assign({ id: x.id }, joy(x.bet)) : { id: x.id })),
       properties: { noteIndex: 0 },
     })), "text");
     const matn = [];
     r.forEach((x) => { matn[+x[0].slice(1)] = x[2]; });
     e.setOutputFormat("text");
-    return { havolalar: matn, royxat: e.makeBibliography()[1].map((x) => x.trim().replace(/^(\d+\.)\s+/, "$1 ")) };
+    const [p, qatorlar] = e.makeBibliography();
+    return { havolalar: matn, royxat: qatorlar.map((x, i) => {
+      const m = oddiy(x).match(/^(\d+)\.\s*(.*)$/);
+      return { id: String(p.entry_ids[i][0]), raqam: m[1], matn: m[2] };
+    }) };
   }
 
-  return { cslga, til, nashr, bet, qidir, tuz };
+  // ---------- Hujjatdagi havola ----------
+  // Manba ma'lumoti "content control" tegida turadi: bob boshqa faylga ko'chirilsa ham havola ishlayveradi.
+  // Tarkibi: [{ c: CSL yozuvi, b: bet, l: foydalanuvchi tanlagan til }]
+  const TEG = "oak-manba2-";
+  const joyla = (m) => TEG + btoa([...new TextEncoder().encode(JSON.stringify(m))].map((x) => String.fromCharCode(x)).join(""));
+  function och(teg) {
+    if (!String(teg).startsWith(TEG)) return null;
+    try {
+      const m = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(teg.slice(TEG.length)), (x) => x.charCodeAt(0))));
+      return Array.isArray(m) && m.length && m.every((x) => x.c && x.c.id) ? m : null;
+    } catch (e) { return null; }
+  }
+
+  const SOF = /^(?:\d+|[ivxlc]+)(?:\s*[-,]\s*(?:\d+|[ivxlc]+))*$/i;
+  /** "[1; 25–26-b.; 3–5]" -> { soni: 4, joylar: ["25-26"] }. Plagin yozadigan shaklda bo'lmasa null. */
+  function ajrat(havola) {
+    let soni = 0;
+    const joylar = [];
+    for (const q of oddiy(havola).replace(/^\[|\]$/g, "").split(/\s*;\s*/)) {
+      const s = q.match(/^(\d+)(?:\s*[-–—]\s*(\d+))?$/), j = joy(q);
+      if (s) soni += s[2] ? Math.max(0, +s[2] - +s[1] + 1) : 1;
+      else if (soni && SOF.test(j.locator) && (j.label !== "page" || BET_ORTI.test(q))) joylar.push(bet(q));
+      else return null;
+    }
+    return soni ? { soni, joylar } : null;
+  }
+
+  const YANGI = "[…]"; // hali to'ldirilmagan havola
+  /** Matni o'chirilgan "content control": Word uning o'rniga "Click or tap here to enter text." deb yozib qo'yadi. */
+  const boshmi = (matn) => /^($|click or tap|click here|место для ввода|щелкните)/i.test(oddiy(matn));
+  /**
+   * Hujjatdagi havola plagin yozgan holidami?
+   *   "oz"      ha (raqami eskirgan bo'lishi mumkin)
+   *   "bet"     yagona manbaning beti qo'lda o'zgartirilgan, yangisi `bet` da
+   *   "bosh"    matni o'chirilgan
+   *   "kuzatuv" Track Changes tufayli eski va yangi matn yonma-yon turibdi
+   *   "qolda"   qo'lda boshqacha yozilgan
+   * `havola`: qavsdagi qism; `ortiqcha`: "content control" ichida yana boshqa matn ham bor.
+   */
+  function solishtir(matn, m) {
+    const t = oddiy(matn), q = t.match(/\[[^[\]]*\]/g) || [], havola = q[0] || "";
+    const r = (tur, bet1) => ({ tur, havola, ortiqcha: t !== havola, bet: bet1 || "" });
+    if (boshmi(t)) return r("bosh");
+    if (havola === YANGI) return r("oz");
+    const a = ajrat(havola);
+    if (!a) return r("qolda");
+    if (q.length > 1 && q.every(ajrat) && !oddiy(t.replace(/\[[^[\]]*\]/g, ""))) return r("kuzatuv");
+    const kerak = m.filter((x) => x.b).map((x) => bet(x.b)).sort(), bor = a.joylar.slice().sort();
+    if (a.soni === m.length && String(kerak) === String(bor)) return r("oz");
+    return a.soni === 1 && m.length === 1 && bor.length < 2 ? r("bet", bor[0]) : r("qolda");
+  }
+
+  // ---------- Takror manbalar ----------
+  const sodda = (s) => toza(s).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "");
+  /**
+   * Bir asarning ikki nusxasi (masalan, ikki kishining boblari birlashtirilganda) ro'yxatda bir marta chiqsin.
+   * @returns {{asosiy: Object<string,string>, shubhali: string[][]}} id -> asosiy nusxa id si; o'xshash, lekin aniq emas juftlar
+   */
+  function takrorlar(yozuvlar) {
+    const asosiy = {}, korilgan = new Map(), shubhali = [];
+    Object.keys(yozuvlar).forEach((id) => {
+      const c = yozuvlar[id], doi = (c.DOI || "").toLowerCase(), nom = sodda(c.title) + yil(c);
+      asosiy[id] = id;
+      const oldingi = (doi && korilgan.get(doi)) || korilgan.get(nom);
+      if (oldingi) {
+        const o = yozuvlar[oldingi], farq = (...k) => k.some((x) => c[x] && o[x] && sodda(c[x]) !== sodda(o[x]));
+        const bir = doi && o.DOI ? doi === o.DOI.toLowerCase()
+          : c.type === o.type && sodda(ismlar(c)[0]) === sodda(ismlar(o)[0]) && !farq("volume", "issue", "edition", "page", "container-title", "publisher");
+        if (bir) { asosiy[id] = oldingi; return; }
+        if (!farq("volume", "edition")) shubhali.push([oldingi, id]);
+      }
+      if (doi) korilgan.set(doi, id);
+      if (!korilgan.has(nom)) korilgan.set(nom, id);
+    });
+    return { asosiy, shubhali };
+  }
+
+  // ---------- Ro'yxatdagi qo'lda tuzatilgan qatorlar ----------
+  const raqamsiz = (q) => oddiy(q).replace(/^\d+\.\s*/, "");
+  const sozlar = (s) => new Set(oddiy(s).toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean));
+  function oxshash(a, b) {
+    const x = sozlar(a), y = sozlar(b);
+    let n = 0;
+    x.forEach((s) => { if (y.has(s)) n += 1; });
+    return x.size + y.size ? 2 * n / (x.size + y.size) : 0;
+  }
+  /**
+   * @param {string[]} hozir  ro'yxatning hujjatdagi qatorlari
+   * @param {Object<string,{a:string, q?:string}>} asos  plagin yozgan qatorlar (a) va saqlangan tuzatishlar (q)
+   * @returns {Object<string,string>|null} manba id si -> qo'lda tuzatilgan qator; begona qator bo'lsa null
+   */
+  function tuzatishlar(hozir, asos) {
+    const egasi = new Map(), topildi = new Set(), r = {};
+    Object.keys(asos).forEach((id) => { if (asos[id].q) egasi.set(oddiy(asos[id].q), id); egasi.set(oddiy(asos[id].a), id); });
+    const notanish = hozir.map(raqamsiz).filter((q) => {
+      const id = q && egasi.get(q);
+      if (!id) return Boolean(q);
+      topildi.add(id);
+      if (q !== oddiy(asos[id].a)) r[id] = q;
+      return false;
+    });
+    for (const q of notanish) {
+      let eng = null, ball = 0.5;
+      Object.keys(asos).forEach((id) => {
+        const b = topildi.has(id) ? 0 : oxshash(q, asos[id].q || asos[id].a);
+        if (b > ball) { ball = b; eng = id; }
+      });
+      if (!eng) return null;
+      topildi.add(eng);
+      r[eng] = q;
+    }
+    return r;
+  }
+
+  return { TEG, YANGI, cslga, til, nashr, bet, joy, qidir, tuz, joyla, och, boshmi, ajrat, solishtir, takrorlar, tuzatishlar, oddiy };
 });

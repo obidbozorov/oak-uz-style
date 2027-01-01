@@ -1,5 +1,5 @@
 * { box-sizing: border-box; }
-body { margin: 0; font: 14px/1.45 "Segoe UI", system-ui, sans-serif; color: #1f2328; background: #fff; }
+body { margin: 0; overflow-y: scroll; font: 14px/1.45 "Segoe UI", system-ui, sans-serif; color: #1f2328; background: #fff; }
 main { padding: 14px; }
 h1 { font-size: 17px; margin: 0; }
 h2 { font-size: 14px; margin: 0 0 6px; }
@@ -28,7 +28,9 @@ summary { cursor: pointer; font-weight: 600; }
 .stil { display: grid; grid-template-columns: 1fr auto; gap: 6px; align-items: end; }
 .stil button { width: auto; margin: 6px 0; padding: 5px 10px; }
 [hidden] { display: none !important; }
-.tablar { display: flex; gap: 2px; margin-top: 10px; border-bottom: 1px solid #8c959f; }
+.avto { border-top: 1px solid #dfe3e8; padding-top: 4px; }
+.avto .izoh { margin: 0; }
+.tablar { display: flex; gap: 2px; margin-top: 8px; border-bottom: 1px solid #8c959f; }
 .tablar button { flex: 1 1 auto; width: auto; margin: 0; padding: 7px 4px; border: 0; border-bottom: 3px solid transparent; border-radius: 0; color: #1f2328; font-size: 13px; }
 .tablar button[aria-selected=true] { border-bottom-color: #185abd; color: #185abd; font-weight: 600; }
 .tablar ~ #holat:not(:empty) { border: 0; padding: 10px 0 4px; }
@@ -40,6 +42,7 @@ summary { cursor: pointer; font-weight: 600; }
 #m-natija:empty { display: none; }
 .manba { border: 0; border-bottom: 1px solid #eaeef2; border-radius: 0; margin: 0; text-align: left; color: #1f2328; }
 .hisob { display: flex; align-items: center; justify-content: space-between; gap: 8px; overflow-wrap: anywhere; }
+#m-sana { display: block; margin: 0; }
 .hisob button { width: auto; flex: none; margin: 0; padding: 4px 10px; }
 .manba:hover { background: #f3f6fb; }
 .manba .izoh { display: block; margin: 0; }

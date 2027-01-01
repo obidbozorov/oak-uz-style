@@ -98,6 +98,19 @@ test("mavjud bo‘lmagan rasmga ishora", () => {
   a[8] = M("Kirish [1; 2-b.] (?-rasmga qarang)."); bor(muammo(a), /havola qolgan/);
 });
 
+test("ishoralar: bir nechta raqam, uzilmas chiziqcha", () => {
+  const i = (t) => Q.ishoralar(t).map((x) => `${x.raqam}:${x.tur}:${x.matn}`);
+  assert.deepEqual(i("1.1 va 1.2-rasmlarda, 2.1, 2.2 hamda 2.3-jadvallar"), ["1.1:rasm:1.1", "1.2:rasm:1.2-rasm", "2.1:jadval:2.1", "2.2:jadval:2.2", "2.3:jadval:2.3-jadval"]);
+  assert.deepEqual(i("qiymat 0.5, 1.2-rasmda"), ["1.2:rasm:1.2-rasm"]); // birlikda oldingi son ishora emas
+  assert.deepEqual(i("1.2\u2011rasm, 1.3 – расмга"), ["1.2:rasm:1.2", "1.3:rasm:1.3 – расм"]);
+  assert.deepEqual(i("2-rasmiy nashr, 11.1.2024 yil"), []);
+});
+
+test("rasm chegarasiz jadval katagida bo‘lishi mumkin", () => {
+  assert.deepEqual(Q.yozuv(M("1.2-rasm. Sxema", { table: true })), { raqam: "1.2", tur: "rasm" });
+  for (const t of ["1.2-rasm", "1.2-rasmda ko‘rsatilgan", "1.2-jadval. Nomi"]) assert.equal(Q.yozuv(M(t, { table: true })), null, t);
+});
+
 test("hajm: gumanitar yo‘nalishda 30 foiz", () => {
   const a = togri(); a[11] = uzun(70000);
   bor(muammo(a), /hajm taxminan 70 \d{3} so‘z/);

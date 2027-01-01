@@ -26,6 +26,13 @@ test("nusxa ko‘chirilgan nom yangi kalit oladi", () => {
   assert.deepEqual(r.yozuvlar.map((y) => [y.id, y.eski]), [["k", true], ["y1", false]]);
 });
 
+test("jadval katagidagi nom", () => {
+  const a = [S("I BOB. A"), M("1.5-rasm. X", { table: true }), M("1.1", { table: true }), M("1.7-jadval", { table: true }), M("1.5 va 1.6-rasmlar"), M("1.6-rasm. Y")];
+  assert.deepEqual(yangi(reja(a)), ["1.1-rasm", "1.2-rasm"]);
+  assert.deepEqual(reja(a).ishoralar.map((x) => [x.joy, x.raqam, x.id]), [[4, "1.5", "y1"], [4, "1.6", "y2"]]);
+  assert.deepEqual(yangi(reja(a, [, , , "k"])), ["1.1-rasm", "1.1-jadval", "1.2-rasm"]); // oldin ulangan nom
+});
+
 test("ilovadagi qo‘lda yozilgan nomga tegilmaydi, tahliliy qismda bobsiz", () => {
   const r = reja([S("UMUMLASHTIRUVCHI ILMIY-TAHLILIY QISM"), M("4-rasm. X"), S("ILOVALAR"), M("1-rasm. I")]);
   assert.deepEqual([yangi(r), r.bobsiz], [["1-rasm"], false]);

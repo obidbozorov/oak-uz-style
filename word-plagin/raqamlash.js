@@ -19,7 +19,8 @@
     const { joylar, boblar } = Q.tuzilma(abzaslar);
     const yozuvlar = [], hisob = {}, korilgan = new Set(), egalar = new Map();
     abzaslar.forEach((p, i) => {
-      const y = Q.yozuv(p), j = joylar[i];
+      // Oldin ulangan nom jadval katagida bo'lsa ham nom
+      const y = Q.yozuv(ids[i] ? Object.assign({}, p, { table: false }) : p), j = joylar[i];
       if (!y || ["mundarija", "adabiyotlar"].includes(j.qism)) return;
       const kalit = y.tur + y.raqam;
       // Ilovalarga bob raqami talabi tatbiq etilmaydi: qo'lda yozilganiga tegmaymiz
@@ -30,7 +31,7 @@
       const id = eski ? ids[i] : yangiId();
       korilgan.add(id);
       const keyingi = abzaslar[i + 1] || { text: "" };
-      const qoldi = p.text.replace(/^\s*[\d.]+\s*[-–]\s*\p{L}+[\s.:–—]*/u, "").trim();
+      const qoldi = p.text.replace(/^\s*[\d.]+\s*[-–\u2011\u001E]\s*\p{L}+[\s.:–—]*/u, "").trim();
       yozuvlar.push({ joy: i, tur: y.tur, raqam: y.raqam, yangi: bobda ? `${j.bob}.${hisob[h]}` : `${hisob[h]}`, id, eski,
         nom: (qoldi || (y.tur === "jadval" ? keyingi.text : "")).trim().slice(0, 60) });
       egalar.set(kalit, (egalar.get(kalit) || []).concat(id));

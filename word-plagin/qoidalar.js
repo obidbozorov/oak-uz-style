@@ -41,6 +41,7 @@
 
   const norm = (s) => String(s || "")
     .replace(/[\u02BB\u02BC\u2018\u2019\u0060\u00B4\u02B9]/g, "'")
+    .replace(/[\u2011\u001E]/g, "-") // uzilmas chiziqcha
     .replace(/[\u00A0\s]+/g, " ").trim();
 
   // Ba'zi Word versiyalari abzas matniga Zotero/Mendeley maydon kodini ham qo'shadi
@@ -111,18 +112,27 @@
 
   /** "1.1-rasm. Nomi" yoki "1.1-jadval" yozuvimi? "1.1-rasm asosida..." kabi gap uchun null. */
   function yozuv(p) {
-    if (p.table) return null;
     const t = norm(p.text), m = t.match(RASM_YOKI_JADVAL);
     if (!m || t.length > 300) return null;
     const qoldi = t.slice(m[0].length);
+    // Rasm bilan nomini chegarasiz jadval katagiga joylashtirish odati bor. Katakdagi boshqa raqamlar nom emas
+    if (p.table && !(turi(m[2]) === "rasm" && /^\s*[.:–—]\s*\S/.test(qoldi))) return null;
     const ajralgan = /^\s*([.:–—]|$)/.test(qoldi) || /^(Centered|Right)$/.test(p.align || "") || p.builtIn === "Caption";
     return ajralgan ? { raqam: m[1], tur: turi(m[2]) } : null;
   }
 
-  /** Matndagi "1.1-rasmga", "(2.3-jadvalga qarang)" kabi ishoralar. */
+  // "1.1 va 1.2-rasmlar" da birinchi raqam ham ishora. Birlikda ("0.5, 1.2-rasmda") u oddiy son bo'lishi mumkin
+  const ISHORA = /(^|[^\d.])((?:\d+(?:\.\d+)+\s*(?:,|;|va|ва|hamda|ҳамда|[-–])\s*)*)(\d+(?:\.\d+)*)(\s*[-–\u2011\u001E]\s*)(rasm|расм|jadval|жадвал)(?!iy|ий)(lar|лар)?/giu;
+
+  /** Matndagi "1.1-rasmga", "(2.3-jadvalga qarang)", "1.1 va 1.2-rasmlar" kabi ishoralar. matn: Word qidiradigan qism. */
   function ishoralar(text) {
-    const re = /(?<![\d.])(\d+(?:\.\d+)*)\s*[-–]\s*(rasm|расм|jadval|жадвал)(?!iy|ий)/giu;
-    return [...String(text).matchAll(re)].map((m) => ({ raqam: m[1], tur: turi(m[2]), matn: m[0], orni: m.index }));
+    const r = [];
+    for (const m of String(text).matchAll(ISHORA)) {
+      const tur = turi(m[5]), boshi = m.index + m[1].length, asosiy = boshi + m[2].length;
+      if (m[6]) for (const n of m[2].matchAll(/\d+(?:\.\d+)+/g)) r.push({ raqam: n[0], tur, matn: n[0], orni: boshi + n.index });
+      r.push({ raqam: m[3], tur, matn: /[\u2011\u001E]/.test(m[4]) ? m[3] : m[3] + m[4] + m[5], orni: asosiy });
+    }
+    return r;
   }
 
   /** Formatlash kerak bo'lgan oddiy matn abzasimi? */
@@ -283,7 +293,7 @@
     const hisob = {};
     abzaslar.forEach((p, i) => {
       const j = joylar[i];
-      if (!["bob", "tahliliy"].includes(j.qism) || (maqolali && j.qism === "bob") || p.table && !/jadval|жадвал/i.test(p.text)) return;
+      if (!["bob", "tahliliy"].includes(j.qism) || (maqolali && j.qism === "bob") || (p.table && !/jadval|жадвал/i.test(p.text) && !yozuv(p))) return;
       const t = norm(p.text);
       const teskari = t.match(/^(rasm|расм|jadval|жадвал)\s*(?:№\s*)?(\d+(?:\.\d+)*)/iu);
       if (teskari && t.length < 250) {

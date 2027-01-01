@@ -1,6 +1,6 @@
-# OAK formatlash yordamchisi (Word plagini)
+# OAK yordamchisi (Word plagini)
 
-Dissertatsiyani OAK qoidalari (ro‘yxat raqami 4012, 2027-yil 1-yanvardan amalda) bo‘yicha tekshiradi va formatlaydi. Norasmiy yordamchi, OAK mahsuloti emas. Hujjat matni hech qayerga yuborilmaydi.
+Dissertatsiyani OAK qoidalari (ro‘yxat raqami 4012, 2027-yil 1-yanvardan amalda) bo‘yicha tekshiradi va formatlaydi, rasm, jadval va adabiyotlarni raqamlaydi. Norasmiy yordamchi, OAK yoki Mendeley mahsuloti emas. Hujjat matni hech qayerga yuborilmaydi.
 
 ## Nima qiladi
 
@@ -18,42 +18,92 @@ Dissertatsiyani OAK qoidalari (ro‘yxat raqami 4012, 2027-yil 1-yanvardan amald
 
 **Formatlaydi:** A4 va hoshiyalar, asosiy matn, bet raqami. Titul, sarlavhalar, jadvallar, adabiyotlar ro‘yxati va ilovalarga tegmaydi.
 
-**Rasm va jadvallarni raqamlaydi:** nomni talabga mos joyga qo‘yadi (`1.1-rasm. …` pastda va o‘rtada, `1.1-jadval` yuqori o‘ngda), matnga `(1.1-rasmga qarang)` havolasini qo‘shadi. Rasm qo‘shilsa yoki ko‘chirilsa, **Raqam va havolalarni yangilash** hammasini qayta raqamlaydi. O‘chirilgan rasmga havolada `?` chiqadi.
+**Rasm va jadvallarni raqamlaydi:** nomni talabga mos joyga qo‘yadi (`1.1-rasm. …` pastda va o‘rtada, `1.1-jadval` yuqori o‘ngda), matnga `(1.1-rasmga qarang)` havolasini qo‘shadi. Qo‘lda yozilgan nom va havolalar **Raqam va havolalarni yangilash** birinchi marta bosilganda ulanadi. O‘chirilgan rasmga havolada `?` chiqadi.
 
-**Mendeley'dan havola qo‘yadi** (“Adabiyotlar” bo‘limi):
+**Mendeley’dan havola qo‘yadi** (“Adabiyotlar” bo‘limi):
 
-1. **Mendeley’ga kirish** ni bosing, o‘z Mendeley hisobingiz bilan kirib, ruxsat bering. Ruxsat bir soat amal qiladi. Har kim faqat o‘z kutubxonasini ko‘radi.
+1. **Mendeley’ga kirish** ni bosing va o‘z hisobingiz bilan kiring. Har kim faqat o‘z kutubxonasini ko‘radi.
 2. Manbani qidirib tanlang, kerak bo‘lsa betini yozing (`25-26`) va tilini to‘g‘rilang.
-3. Kursorni matnga qo‘yib, **Havolani kursor turgan joyga qo‘yish** ni bosing.
-4. **Ro‘yxatni qo‘yish yoki yangilash** ro‘yxatni sarlavha ostiga yozadi. Havola o‘chirilsa yoki ko‘chirilsa, shu tugmani yana bosing.
+3. Kursorni matnga qo‘yib, **Havolani kursor turgan joyga qo‘yish** ni bosing. Kursor tayyor havola ustida bo‘lsa, manba o‘sha qavsga qo‘shiladi.
+4. **Ro‘yxatni qo‘yish yoki yangilash** ro‘yxatni sarlavha ostiga yozadi. Bu bir marta qilinadi, keyin u o‘zi yangilanadi.
 
-Kursor eski havola ichida bo‘lsa, o‘sha havola almashtiriladi. Bitta hujjatda Mendeley Cite bilan birga ishlatmang: ikkalasi alohida raqamlaydi. Manbalar ma'lumoti hujjatning o‘zida saqlanadi, Mendeley'ga hech narsa yozilmaydi.
+Betni yoki manbani almashtirish uchun kursorni havola ustiga qo‘yib, **Kursordagi havolani o‘zgartirish** ni bosing. Kutubxona nusxasi kompyuterda saqlanadi, shuning uchun har safar kirish shart emas. Umumiy kompyuterda ish tugagach **Chiqish** ni bosing.
 
-**Tekshirmaydi:** har qism yangi betdan boshlanishi, formulalar raqami, titul varag‘i, avtoreferat.
+## Tugmasiz yangilanish
 
-Hoshiya va bet raqami uchun kompyuterdagi yangi Word (WordApiDesktop 1.3) kerak. Word’ning boshqa versiyalarida [OAK-PhD.dotx](OAK-PhD.dotx) yoki [OAK-DSc.dotx](OAK-DSc.dotx) shablonidan boshlang.
+Word plaginlarga “hujjat saqlandi” degan xabar bermaydi. Shuning uchun plagin saqlashni kutmaydi: havola, rasm yoki abzas qo‘shilsa, ko‘chirilsa yoki o‘chirilsa, siz yozishdan 3 soniya to‘xtaganingizda raqamlar va ro‘yxatni o‘zi yangilaydi.
+
+- Hujjatni shu orada saqlagan bo‘lsangiz, yangilangan raqamlar bilan yana bir marta saqlaydi (kompyuterdagi Word’da). Nomsiz yangi hujjatni o‘zi saqlamaydi.
+- Kursor raqam yoki ro‘yxat ichida tursa, kutadi.
+- Yangilanishni Ctrl+Z bilan qaytarsangiz, uni qayta yozmaydi.
+- Ro‘yxatda qo‘lda tuzatgan qatoringiz saqlanadi.
+- Xohlamasangiz, oyna tepasidagi **Raqamlar va ro‘yxat o‘zi yangilansin** belgisini olib qo‘ying.
+
+Hujjatda plagin raqamlari bo‘lsa, keyingi ochishda plagin ham o‘zi ishga tushadi. Yangi Word’da buning uchun oyna ochiq turishi shart emas.
+
+## Cheklovlar
+
+- Hoshiya va bet raqami uchun Microsoft 365’ning yangi versiyasi kerak (Windows 2507, Mac 16.99). Boshqasida [OAK-PhD.dotx](OAK-PhD.dotx) yoki [OAK-DSc.dotx](OAK-DSc.dotx) shablonidan boshlang.
+- Havolalar faqat asosiy matnda ishlaydi: satr osti izohi, kolontitul va yozuv maydonida (text box) emas.
+- Rasm matn qatorida tursin: Layout Options → In Line with Text.
+- Mendeley guruhlarining (Groups) kutubxonasi yuklanmaydi, faqat shaxsiy kutubxona.
+- Hujjatni `.docx` da saqlang. `.doc` da havolalar oddiy matnga aylanadi.
+- Bitta hujjatda Mendeley Cite bilan birga ishlatmang: ikkalasi alohida raqamlaydi.
+- Tekshirmaydi: har qism yangi betdan boshlanishi, formulalar raqami, titul varag‘i, avtoreferat.
 
 ## O‘rnatish
 
-Plagin fayllari GitHub Pages’da turadi. Repozitoriy egasi uni bir marta yoqadi: **Settings → Pages → Deploy from a branch → main, / (root)**.
+[manifest.xml](manifest.xml) faylini yuklab oling (sahifadagi **Download raw file** tugmasi).
 
-Keyin har bir foydalanuvchi [manifest.xml](manifest.xml) faylini yuklab oladi:
+- **Word veb-versiyasi:** Home → Add-ins → More Settings → Upload My Add-in, so‘ng `manifest.xml`. Plagin faqat shu brauzerda qoladi.
+- **Windows:**
+  1. Faylni bo‘sh papkaga qo‘ying. Papka ustida o‘ng tugma → Properties → Sharing → Share, o‘zingizni tanlab Share ni bosing va chiqqan `\\kompyuter\papka` manzilini nusxalang.
+  2. Word’da File → Options → Trust Center → Trust Center Settings → Trusted Add-in Catalogs. Manzilni Catalog Url ga qo‘yib, Add catalog ni bosing, **Show in Menu** ni belgilang, OK.
+  3. Word’ni yopib oching: Home → Add-ins → Advanced → SHARED FOLDER → OAK yordamchisi → Add.
+- **Mac:** faylni `~/Library/Containers/com.microsoft.Word/Data/Documents/wef` papkasiga qo‘ying (bo‘lmasa yarating), Word’ni yopib oching: Home → Add-ins.
 
-- **Word veb-versiyasi:** Home → Add-ins → More Add-ins → My Add-ins → Upload My Add-in, so‘ng `manifest.xml`.
-- **Mac:** faylni `~/Library/Containers/com.microsoft.Word/Data/Documents/wef` papkasiga qo‘ying (bo‘lmasa yarating), Word’ni qayta oching, Home → Add-ins.
-- **Windows:** faylni umumiy (shared) papkaga qo‘ying. Word’da File → Options → Trust Center → Trust Center Settings → Trusted Add-in Catalogs bo‘limiga papkaning tarmoq manzilini (`\\kompyuter\papka`) qo‘shing, “Show in Menu” ni belgilang va Word’ni qayta oching. So‘ng Home → Add-ins → More Add-ins → Shared Folder.
+Home yorlig‘ida **OAK yordamchisi** tugmasi paydo bo‘ladi. Birinchi versiyani o‘rnatgan bo‘lsangiz, yangi `manifest.xml` ni qaytadan o‘rnating.
 
-Home yorlig‘ida **OAK tekshiruvi** tugmasi paydo bo‘ladi.
+Ishlaydi: Word veb-versiyasi, Microsoft 365, Office 2021 va 2024, Mac, iPad. Word 2016 va 2019 ning korporativ (volume) nusxasi eski brauzer dvigatelini ishlatadi, plagin unda ochilmaydi. WPS Office va LibreOffice’da ham ishlamaydi.
+
+## Birinchi sinov
+
+Avval hujjat nusxasida sinang.
+
+1. Oynani oching, **Hujjatni tekshirish** ni bosing. Xato va tavsiyalar chiqadi, hujjat o‘zgarmaydi.
+2. “Adabiyotlar” da Mendeley’ga kiring. Kutubxona yuklanadi, kirish oynasi o‘zi yopiladi.
+3. Ikki abzasga bittadan havola, keyin ro‘yxatni qo‘ying.
+4. Abzaslardan birini kesib, ikkinchisidan oldin joylang va 5 soniya kuting. Raqamlar va ro‘yxat o‘rni almashadi.
+5. Yana bir abzasni ko‘chirib, darhol Ctrl+S ni bosing. Oyna tepasida “yangilandi va saqlandi” chiqadi (kompyuterdagi Word’da).
+6. Ctrl+Z ni bir-ikki marta bosing. Raqam eski holiga qaytadi va o‘zi qayta yozilmaydi.
+7. “Rasm, jadval” da bitta rasmga nom va havola qo‘ying, keyin rasmni nomi bilan boshqa joyga ko‘chiring.
+8. Hujjatni yopib, qayta oching va abzasni yana ko‘chiring.
+
+## Muammo chiqsa
+
+| Holat | Yechim |
+|---|---|
+| Oyna bo‘sh yoki “appsforoffice.microsoft.com” deb yozilgan | Internet yoki tarmoq to‘sig‘i. Administrator `appsforoffice.microsoft.com`, `obidbozorov.github.io`, `*.mendeley.com` va `*.elsevier.com` ga ruxsat berishi kerak |
+| “Eski brauzer dvigateli” deb yozilgan | Word’ni yangilang yoki “Microsoft Edge WebView2 Runtime” ni o‘rnating |
+| Kirish oynasi ochilmadi | Brauzerda pop-up oynalarga ruxsat bering |
+| Kirish oynasi yopilmadi | Undagi kodni “Kirish oynasi yopilmadimi?” maydoniga ko‘chiring |
+| “Track Changes” haqida yozuv | Review → Track Changes ni o‘chirib, tugmani qayta bosing |
+| Yangilanish to‘xtadi | Sababi oyna tepasida yoziladi. Belgini olib, qayta qo‘ying |
+| Boshqa xato | Qavs ichidagi kod bilan [Issues](https://github.com/obidbozorov/oak-uz-style/issues) ga yozing |
 
 ## Ishlab chiqish
 
 - `qoidalar.js`: tekshiruv qoidalari, Word’ga bog‘liq emas
 - `raqamlash.js`: rasm va jadvallarni raqamlash rejasi
-- `manbalar.js`: Mendeley yozuvini CSL'ga o‘girish, havola va ro‘yxat matni
+- `manbalar.js`: Mendeley yozuvini CSL’ga o‘girish, havola va ro‘yxat matni, hujjatdagisi bilan solishtirish
+- `hujjat.js`: Word hujjatiga yozish va o‘qish, oynaga bog‘liq emas
+- `oyna.html`, `oyna.js`, `oyna.css`: plagin oynasi
 - `adabiyotlar.js`: “Adabiyotlar” bo‘limi
-- `mendeley.html`, `mendeley-kirish.js`: Mendeley'ga kirish oynasi
+- `avto.js`: tugmasiz yangilash
+- `mendeley.html`, `mendeley-kirish.js`: Mendeley’ga kirish oynasi
   - `ILOVA` raqami plaginning o‘zini bildiradi, shaxsiy hisobni emas. U maxfiy emas, hamma foydalanuvchi uchun bitta. Plaginni boshqa manzilga ko‘chirsangiz, [dev.mendeley.com](https://dev.mendeley.com) da yangi ilova ochib, raqamni `mendeley-kirish.js` da almashtiring.
 - `vendor/`: [citeproc-js](https://github.com/Juris-M/citeproc-js) 2.5.0 (Frank Bennett, CPAL 1.0 yoki AGPL 3) va CSL tarjima fayllari (CC BY-SA 3.0), o‘zgartirilmagan
-- `oyna.html`, `oyna.js`, `oyna.css`: plagin oynasi
 - `node --test word-plagin/test/*.test.js`: testlar
 - `python3 word-plagin/tools/shablon.py`: shablonlarni qayta yasash
+
+Fayllar GitHub Pages’da turadi (`main` branchdan). Yangi versiyada `manifest.xml` dagi raqamni va HTML fayllardagi `?v=` ni birga oshiring, aks holda Word eski nusxani ishlatishi mumkin. Testlar buni tekshiradi.

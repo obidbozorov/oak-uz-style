@@ -3,19 +3,26 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>OAK formatlash yordamchisi</title>
-<link rel="stylesheet" href="oyna.css">
+<title>OAK yordamchisi</title>
+<link rel="stylesheet" href="oyna.css?v=1.1.0">
 <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
-<script src="qoidalar.js" defer></script>
-<script src="raqamlash.js" defer></script>
-<script src="manbalar.js" defer></script>
-<script src="oyna.js" defer></script>
-<script src="adabiyotlar.js" defer></script>
+<script src="qoidalar.js?v=1.1.0" defer></script>
+<script src="raqamlash.js?v=1.1.0" defer></script>
+<script src="manbalar.js?v=1.1.0" defer></script>
+<script src="hujjat.js?v=1.1.0" defer></script>
+<script src="oyna.js?v=1.1.0" defer></script>
+<script src="adabiyotlar.js?v=1.1.0" defer></script>
+<script src="avto.js?v=1.1.0" defer></script>
 </head>
 <body>
 <main>
-  <h1>OAK formatlash yordamchisi</h1>
+  <h1>OAK yordamchisi</h1>
   <p class="izoh">Qoidalar: ro‘yxat raqami 4012, 2027-yil 1-yanvardan amalda.</p>
+
+  <div class="avto">
+    <label class="belgi"><input type="checkbox" id="avto" checked> Raqamlar va ro‘yxat o‘zi yangilansin</label>
+    <p id="avto-holat" class="izoh" role="status" aria-live="polite"></p>
+  </div>
 
   <div role="tablist" aria-label="Bo‘limlar" class="tablar">
     <button role="tab" id="t-tekshir" aria-controls="p-tekshir" aria-selected="true">Tekshirish</button>
@@ -60,7 +67,7 @@
   <details>
     <summary>Tayyor shablon</summary>
     <p class="izoh">Yangi dissertatsiyani shu shablondan boshlash eng oson yo‘l:
-      <a href="OAK-PhD.dotx" download>PhD</a>, <a href="OAK-DSc.dotx" download>DSc</a>.</p>
+      <a href="OAK-PhD.dotx" target="_blank" rel="noopener">PhD</a>, <a href="OAK-DSc.dotx" target="_blank" rel="noopener">DSc</a>.</p>
   </details>
   </div>
 
@@ -73,7 +80,7 @@
       <button id="rasm">Rasm nomini qo‘yish</button>
       <button id="jadval">Jadval nomini qo‘yish</button>
     </div>
-    <p class="izoh">Kursorni rasm turgan qatorga yoki jadval ichiga qo‘ying. Raqam bob bo‘yicha o‘zi qo‘yiladi.</p>
+    <p class="izoh">Kursorni rasm turgan qatorga yoki jadval ichiga qo‘ying. Raqam bob bo‘yicha o‘zi qo‘yiladi. Rasm matn qatorida tursin (Layout Options → In Line with Text).</p>
     <label>Matndan havola berish
       <select id="royxat"><option value="">Avval ro‘yxatni yangilang</option></select></label>
     <div class="ikki">
@@ -83,7 +90,7 @@
     <label>Yozuv
       <select id="yozuv"><option value="lotin">Lotin</option><option value="kirill">Kirill</option></select></label>
     <button id="yangila" class="asosiy">Raqam va havolalarni yangilash</button>
-    <p class="izoh">Rasm qo‘shilsa, o‘chirilsa yoki ko‘chirilsa bosing. Qo‘lda yozilgan “1.1-rasm” kabi nom va havolalar ham ulanadi.</p>
+    <p class="izoh">Birinchi marta bosganingizda qo‘lda yozilgan “1.1-rasm” kabi nom va havolalar ulanadi. Keyin ular o‘zi yangilanib turadi.</p>
   </section>
   </div>
 
@@ -92,7 +99,7 @@
     <h2 id="s5">Mendeley kutubxonasi</h2>
     <p id="m-tushuntir" class="izoh">O‘zingizning Mendeley hisobingiz bilan kirasiz. Parolni faqat Mendeley sahifasi so‘raydi, plagin uni ko‘rmaydi va faqat kutubxonangizni o‘qiydi.</p>
     <div id="m-hisob" class="hisob" hidden>
-      <span id="m-ism"></span>
+      <span><span id="m-ism"></span><span id="m-sana" class="izoh"></span></span>
       <button id="m-chiq">Chiqish</button>
     </div>
     <button id="m-kir" class="asosiy">Mendeley’ga kirish</button>
@@ -109,13 +116,17 @@
     </div>
     <ul id="m-savat"></ul>
     <button id="m-qoy" class="asosiy" hidden>Havolani kursor turgan joyga qo‘yish</button>
+    <button id="m-bekor" hidden>Bekor qilish</button>
+    <button id="m-tahrir">Kursordagi havolani o‘zgartirish</button>
+    <p class="izoh">Kursor tayyor havola ustida tursa, tanlangan manba o‘sha qavsga qo‘shiladi.</p>
   </section>
   <section aria-labelledby="s6">
     <h2 id="s6">Adabiyotlar ro‘yxati</h2>
     <label>Ko‘rinishi
       <select id="m-stil"></select></label>
     <button id="m-royxat">Ro‘yxatni qo‘yish yoki yangilash</button>
-    <p class="izoh">Ro‘yxat “FOYDALANILGAN ADABIYOTLAR RO‘YXATI” sarlavhasi ostiga qo‘yiladi. Havolani o‘chirsangiz yoki ko‘chirsangiz, shu tugmani bosing.</p>
+    <button id="m-boshidan" hidden>Ro‘yxatni boshidan yozish</button>
+    <p class="izoh">Ro‘yxat “FOYDALANILGAN ADABIYOTLAR RO‘YXATI” sarlavhasi ostiga qo‘yiladi va o‘zi yangilanib turadi. Qo‘lda tuzatgan qatorlaringiz saqlanadi, “boshidan yozish” ularni ham almashtiradi.</p>
   </section>
   <details>
     <summary>Mendeley Cite yoki Zotero ishlatsangiz</summary>
@@ -126,5 +137,16 @@
 
   <p class="izoh oxir">Norasmiy yordamchi, OAK yoki Mendeley mahsuloti emas. Hujjatingiz matni hech qayerga yuborilmaydi. Havolalarni <a href="https://github.com/Juris-M/citeproc-js" target="_blank" rel="noopener">citeproc-js</a> (Frank Bennett) tuzadi.</p>
 </main>
+<script>
+  // Eski brauzer dvigateli yoki to'silgan tarmoqda oyna sababsiz jim qolmasin. Bu qism eski dvigatelda ham ishlashi kerak
+  (function () {
+    var x = "";
+    try { new Function("async () => ({ ...{} }); /\\p{L}/u")(); if (!document.body.replaceChildren || !"".matchAll) throw 0; } catch (e) {
+      x = "Bu Word plagin oynasini eski brauzer dvigatelida ochdi, plagin unda ishlamaydi. Word’ni yangilang, Windows’da “Microsoft Edge WebView2 Runtime” ni o‘rnating yoki Word veb-versiyasidan foydalaning.";
+    }
+    if (!x && !window.Office) x = "Microsoft fayli yuklanmadi (appsforoffice.microsoft.com). Internetni tekshirib, oynani yopib qayta oching. Tarmoq administratori bu saytni to‘sib qo‘ygan bo‘lishi ham mumkin.";
+    if (x) document.getElementById("holat").appendChild(document.createTextNode(x));
+  })();
+</script>
 </body>
 </html>
