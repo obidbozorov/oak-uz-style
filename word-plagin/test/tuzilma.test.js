@@ -16,6 +16,18 @@ test("bo‘sh hujjatga qo‘yilgan tuzilmani tekshiruvning o‘zi to‘g‘ri de
   }
 });
 
+test("har bobda 3 ta paragraf va bob bo‘yicha xulosalar", () => {
+  const q = (yozuv) => reja([P("")], { yozuv })[0].qatorlar.filter((x) => x[0] === 2).map((x) => x[1]);
+  assert.deepEqual(q("lotin").slice(0, 5), ["§ 1.1. [Paragraf nomi]", "§ 1.2. [Paragraf nomi]", "§ 1.3. [Paragraf nomi]", "I bob bo‘yicha xulosalar", "§ 2.1. [Paragraf nomi]"]);
+  assert.equal(q("lotin").length, 12); assert.equal(q("kirill")[7], "II боб бўйича хулосалар");
+});
+
+test("bob xulosalari yangi bob deb sanalmaydi", () => {
+  for (const t of ["I bob bo‘yicha xulosalar", "I BOB BO‘YICHA XULOSALAR", "I боб бўйича хулосалар", "1-bob bo'yicha xulosa."]) for (const builtIn of ["Heading1", "Heading2", "Normal"])
+    assert.equal(Q.tuzilma([S("KIRISH"), S("I BOB. A"), P(t, { builtIn, align: "Centered" }), P("x")]).boblar.length, 1, t);
+  assert.equal(Q.tuzilma([S("KIRISH"), S("I BOB. BOZOR BO‘YICHA XULOSALAR TAHLILI")]).boblar.length, 1);
+});
+
 test("faqat yetishmagani, o‘z o‘rniga", () => {
   const a = [S("KIRISH"), P("x"), S("I BOB. A"), P("y"), S("XULOSA"), P("z"), S("ILOVALAR")];
   assert.deepEqual(reja(a).map((g) => [g.oldin, g.nomlar]), [[0, ["ANNOTATSIYA", "MUNDARIJA"]], [4, ["2 ta bob"]], [6, ["FOYDALANILGAN ADABIYOTLAR RO‘YXATI"]]]);
@@ -33,12 +45,15 @@ test("yangi bob va paragraf", () => {
   assert.deepEqual(y("bob", "lotin", -1), [6, "III BOB", "III BOB. [BOB NOMI]"]);
   assert.deepEqual(y("paragraf", "lotin", 3), [4, "§ 1.2", "§ 1.2. [Paragraf nomi]"]);
   assert.deepEqual(y("paragraf", "kirill", -1), [6, "§ 2.1", "§ 2.1. [Параграф номи]"]);
+  const x = [S("KIRISH"), S("I BOB. A"), P("§ 1.1. Bir"), P("I bob bo‘yicha xulosalar", { builtIn: "Heading2" }), P("matn"), S("XULOSA")]; // kursor xulosalar ichida bo'lsa ham
+  for (const k of [2, 4, -1]) assert.deepEqual([Z.yangi(x, "paragraf", "lotin", k)].map((r) => [r.oldin, r.sarlavha]), [[3, "§ 1.2"]]);
+  assert.equal(Z.yangi(x, "bob", "lotin", 0).sarlavha, "II BOB");
   assert.throws(() => Z.yangi([S("KIRISH")], "paragraf", "lotin", 0), /bob topilmadi/);
   assert.equal(Z.yangi([S("KIRISH"), P("a"), S("XULOSA")], "bob", "lotin", 0).oldin, 2);
   assert.equal(Z.yangi([P("")], "bob", "lotin", 0).oldin, null);
 });
 
 test("qo‘lda yozilgan sarlavhalar topiladi, oddiy gap va mundarija qatorlari yo‘q", () => {
-  const a = [P("TITUL"), P("MUNDARIJA"), P("§ 1.1. Nom ... 5"), P("KIRISH"), P("I BOB. A"), P("§ 1.1. Nom"), P("1.2-§. Nom"), P("§ 1.1 da aytilganidek, matn."), P("Xulosa"), P("XULOSA")];
+  const a = [P("TITUL"), P("MUNDARIJA"), P("§ 1.1. Nom ... 5"), P("KIRISH"), P("I BOB. A"), P("§ 1.1. Nom"), P("1.2-§. Nom"), P("§ 1.1 da aytilganidek, matn."), P("Xulosa"), P("XULOSA"), P("I bob bo‘yicha xulosalar")];
   assert.deepEqual([...Z.sarlavhalar(a)], [[1, 1], [3, 1], [4, 1], [5, 2], [6, 2], [9, 1]]);
 });

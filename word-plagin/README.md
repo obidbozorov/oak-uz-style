@@ -29,7 +29,7 @@ Avtoreferatni o‘zi taniydi (titulidagi “AVTOREFERATI” yoki “ASOSIY MAZMU
 
 **Titul va boblarni joylashtiradi** (“Tuzilma” bo‘limi):
 
-- **Titul va boblarni joylashtirish:** titul (1–4-ilovalar) va yetishmagan qismlarni uslubi bilan o‘z o‘rniga qo‘yadi, har birini yangi betdan. PhD uchun 3 ta, DSc uchun 4 ta bob. Yozgan matningizga tegmaydi, qayta bossangiz ikkinchi marta qo‘ymaydi.
+- **Titul va boblarni joylashtirish:** titul (1–4-ilovalar) va yetishmagan qismlarni uslubi bilan o‘z o‘rniga qo‘yadi, har birini yangi betdan. PhD uchun 3 ta, DSc uchun 4 ta bob, har birida 3 ta paragraf va oxirida “I bob bo‘yicha xulosalar”. Yozgan matningizga tegmaydi, qayta bossangiz ikkinchi marta qo‘ymaydi.
 - **Yangi bob**, **Yangi paragraf (§):** keyingi raqami bilan qo‘yadi, nomini darhol yozasiz.
 - **Tayyor sarlavhalarga uslub berish:** qo‘lda yozilgan `KIRISH`, `I BOB. …`, `§ 1.1. …` ga Word’ning Heading 1 va 2 uslublarini beradi, shunda ular mundarijaga tushadi.
 

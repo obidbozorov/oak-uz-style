@@ -68,9 +68,12 @@
   }
 
   const BOB = /^(?:([IVXLC]+|\d+)\s*[-–.]?\s*(?:BOB|БОБ)|(?:ГЛАВА|CHAPTER)\s+([IVXLC]+|\d+))(?=[\s.:]|$)/i;
+  /** "I bob bo'yicha xulosalar": bob oxiridagi sarlavha, yangi bob emas */
+  const BOB_XULOSASI = /^(?:[IVXLC]+|\d+)\s*[-–.]?\s*(?:bob|боб)(?:ga|га)?\s+(?:bo'yicha|бўйича|yuzasidan|юзасидан|oid|оид)\s+(?:xulosa|хулоса)(?:lar|лар)?[.:]?$/i;
+  const bobXulosasi = (p) => !p.table && BOB_XULOSASI.test(norm(p.text));
   function bobRaqami(p) {
     const t = norm(p.text);
-    if (t.length > 250) return null;
+    if (t.length > 250 || BOB_XULOSASI.test(t)) return null;
     const m = t.match(BOB);
     if (!m) return null;
     const sarlavha = /^Heading/.test(p.builtIn || "");
@@ -347,7 +350,7 @@
         }
       });
       abzaslar.forEach((p, i) => {
-        if (joylar[i].qism === "bob" && p.builtIn === "Heading2" && !/§/.test(p.text) && norm(p.text)) {
+        if (joylar[i].qism === "bob" && p.builtIn === "Heading2" && !/§/.test(p.text) && norm(p.text) && !bobXulosasi(p)) {
           qosh("xato", 27, `paragrafda “§” belgisi yo‘q: “${qisqa(p.text)}”`, i);
         }
       });
@@ -432,6 +435,6 @@
     return saralash(r);
   }
 
-  return { ME_YOR, tekshir, tuzilma, oddiyMatn, yozuv, ishoralar, havola, qismTuri, rim, sozSoni, norm, qisqa, son,
+  return { ME_YOR, tekshir, tuzilma, oddiyMatn, yozuv, ishoralar, havola, qismTuri, bobXulosasi, rim, sozSoni, norm, qisqa, son,
     topilmalar, saralash, betTekshir, korinishTekshir, titulTekshir, boshHarfTekshir, ishoraTekshir };
 });

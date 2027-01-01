@@ -133,17 +133,19 @@ def dissertatsiya(d, daraja, t, bosh):
     t("[Kirish matni]")
     for i in range(3 if daraja == "PhD" else 4):
         bosh(f"{RIM[i]} BOB. [BOB NOMI]")
-        for j in (1, 2):
+        for j in (1, 2, 3):
             d.add_paragraph(f"§ {i + 1}.{j}. [Paragraf nomi]", "Heading 2")
             t("[Matn]")
-        if i == 0:
-            t("[Rasm shu yerga qo‘yiladi]", "OAK rasm nomi")
-            t("1.1-rasm. [Rasm nomi]", "OAK rasm nomi")
-            t("1.1-jadval", "OAK jadval raqami")
-            t("[Jadval nomi]", "OAK jadval nomi")
-            j = d.add_table(2, 3, "Table Grid")
-            for k in range(3):
-                j.cell(0, k).text = f"[Ustun {k + 1}]"
+            if (i, j) == (0, 1):
+                t("[Rasm shu yerga qo‘yiladi]", "OAK rasm nomi")
+                t("1.1-rasm. [Rasm nomi]", "OAK rasm nomi")
+                t("1.1-jadval", "OAK jadval raqami")
+                t("[Jadval nomi]", "OAK jadval nomi")
+                jadval = d.add_table(2, 3, "Table Grid")
+                for k in range(3):
+                    jadval.cell(0, k).text = f"[Ustun {k + 1}]"
+        d.add_paragraph(f"{RIM[i]} bob bo‘yicha xulosalar", "Heading 2")
+        t("[Bob bo‘yicha xulosalar matni]")
     bosh("XULOSA")
     t("1. [Xulosa]")
     bosh("FOYDALANILGAN ADABIYOTLAR RO‘YXATI")

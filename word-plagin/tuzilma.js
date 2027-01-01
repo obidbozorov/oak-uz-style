@@ -18,7 +18,7 @@
       asosiy: [[1, "ASOSIY MAZMUN"], ...["Tadqiqot usullari", "Ilmiy yangilik", "Tadqiqot natijalari", "Natijalarning ishonchliligi", "Qo‘llanish doirasi", "Ilmiy va amaliy ahamiyati"]
         .flatMap((x) => [[2, x], [0, "[Matn]"]])],
       ishlar: [[1, "E’LON QILINGAN ILMIY ISHLAR RO‘YXATI"], [0, "[Ishlar ro‘yxatini plagin shu yerga qo‘yadi]"]],
-      bob: "BOB", bobNomi: "[BOB NOMI]", parNomi: "[Paragraf nomi]", matn: "[Matn]",
+      bob: "BOB", xulosasi: "bob bo‘yicha xulosalar", xulosaMatni: "[Bob bo‘yicha xulosalar matni]", bobNomi: "[BOB NOMI]", parNomi: "[Paragraf nomi]", matn: "[Matn]",
     },
     kirill: {
       annotatsiya: [[1, "АННОТАЦИЯ"], [0, "[Аннотация матни]"], [0, "Калит сўзлар: [сўз, сўз, сўз]."]],
@@ -31,7 +31,7 @@
       asosiy: [[1, "АСОСИЙ МАЗМУН"], ...["Тадқиқот усуллари", "Илмий янгилик", "Тадқиқот натижалари", "Натижаларнинг ишончлилиги", "Қўлланиш доираси", "Илмий ва амалий аҳамияти"]
         .flatMap((x) => [[2, x], [0, "[Матн]"]])],
       ishlar: [[1, "ЭЪЛОН ҚИЛИНГАН ИЛМИЙ ИШЛАР РЎЙХАТИ"], [0, "[Ishlar ro‘yxatini plagin shu yerga qo‘yadi]"]],
-      bob: "БОБ", bobNomi: "[БОБ НОМИ]", parNomi: "[Параграф номи]", matn: "[Матн]",
+      bob: "БОБ", xulosasi: "боб бўйича хулосалар", xulosaMatni: "[Боб бўйича хулосалар матни]", bobNomi: "[БОБ НОМИ]", parNomi: "[Параграф номи]", matn: "[Матн]",
     },
   };
   const INGLIZ = { kirish: [[1, "INTRODUCTION"], [0, "[Text]"]], asosiy: [[1, "MAIN CONTENT"], [0, "[Text]"]], xulosa: [[1, "CONCLUSION"], [0, "1. [Text]"]] };
@@ -49,7 +49,8 @@
     return r;
   }
   const paragraf = (s, b, n) => [[2, `§ ${b}.${n}. ${s.parNomi}`], [0, s.matn]];
-  const bobQatorlari = (s, n) => [[1, `${rim(n)} ${s.bob}. ${s.bobNomi}`], ...paragraf(s, n, 1), ...paragraf(s, n, 2)];
+  const bobQatorlari = (s, n) => [[1, `${rim(n)} ${s.bob}. ${s.bobNomi}`], ...[1, 2, 3].flatMap((i) => paragraf(s, n, i)),
+    [2, `${rim(n)} ${s.xulosasi}`], [0, s.xulosaMatni]];
 
   const xato = (matn) => Object.assign(new Error(matn), { kod: "holat" });
 
@@ -88,7 +89,7 @@
     const a = t.qismlar.concat(t.boblar).map((x) => x.joy).filter((j) => j > joy);
     return a.length ? Math.min(...a) : null;
   };
-  /** Yangi bob oxirgi bobdan keyin, yangi paragraf kursor turgan (bo'lmasa oxirgi) bobning oxirida. @param {number} kursor abzas indeksi, -1: noma'lum */
+  /** Yangi bob oxirgi bobdan keyin, yangi paragraf kursor turgan (bo'lmasa oxirgi) bobning oxirida, bob xulosalaridan oldin. @param {number} kursor abzas indeksi, -1: noma'lum */
   function yangi(abzaslar, nima, yozuv, kursor) {
     const s = SOZ[yozuv], t = Q.tuzilma(abzaslar), n = t.boblar.length;
     if (t.avtoreferat) throw xato("Avtoreferat boblarga bo‘linmaydi.");
@@ -99,13 +100,14 @@
     if (!n) throw xato("Hujjatda bob topilmadi. Avval “Yangi bob” ni bosing.");
     const b = (t.joylar[kursor] || {}).bob || n;
     const bor = abzaslar.filter((p, i) => t.joylar[i].bob === b && paragrafmi(p)).length;
-    return { oldin: keyingiQism(t, t.boblar[b - 1].joy), qatorlar: paragraf(s, b, bor + 1), nomi: s.parNomi, sarlavha: `§ ${b}.${bor + 1}` };
+    const xulosasi = abzaslar.findIndex((p, i) => t.joylar[i].bob === b && Q.bobXulosasi(p));
+    return { oldin: xulosasi < 0 ? keyingiQism(t, t.boblar[b - 1].joy) : xulosasi, qatorlar: paragraf(s, b, bor + 1), nomi: s.parNomi, sarlavha: `§ ${b}.${bor + 1}` };
   }
 
   /** "§ 1.1. Nomi", "1.1-§. Nomi" yoki Heading 2 dagi sarlavha */
   function paragrafmi(p) {
     const t = Q.norm(p.text);
-    if (!t || p.table || t.length > 250) return false;
+    if (!t || p.table || t.length > 250 || Q.bobXulosasi(p)) return false;
     return p.builtIn === "Heading2" || /^(§\s*\d+(\.\d+)*|\d+(\.\d+)*\.?\s*-?\s*§)[\s.]*\p{Lu}/u.test(t);
   }
   /** Sarlavhalarning darajasi: abzas indeksi -> 1 yoki 2 */
@@ -113,7 +115,7 @@
     const { joylar } = Q.tuzilma(abzaslar), r = new Map();
     abzaslar.forEach((p, i) => {
       if (joylar[i].tur) r.set(i, 1);
-      else if (["bob", "kirish", "asosiy", "tahliliy"].includes(joylar[i].qism) && paragrafmi(p)) r.set(i, 2);
+      else if (["bob", "kirish", "asosiy", "tahliliy"].includes(joylar[i].qism) && (paragrafmi(p) || Q.bobXulosasi(p))) r.set(i, 2);
     });
     return r;
   }
