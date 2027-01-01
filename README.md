@@ -21,6 +21,24 @@ Tekshirish va yuklash qismlari
 | [OAKUZ-alifbo.csl](https://raw.githubusercontent.com/obidbozorov/oak-uz-style/main/OAKUZ-alifbo.csl) | alifbo | lotin: `[1; 25–26-b.]` |
 | [OAKUZ-kirill.csl](https://raw.githubusercontent.com/obidbozorov/oak-uz-style/main/OAKUZ-kirill.csl) | havola ketma-ketligi | kirill: `[1; 25–26-б.]` |
 
+## Mendeley Cite’da ulash
+
+1. Word’da **Mendeley Cite → Citation Settings** bo‘limida stilni almashtirishni tanlang.
+2. Boshqa stil qidirish oynasida **Add custom style** ni bosing.
+3. Yuqoridagi jadvaldan kerakli fayl havolasini qo‘ying va **Update citation style** ni bosing.
+
+Til sozlamasi English bo‘lib qolsa ham atamalar o‘zbekcha chiqadi. Russian tanlansa, ruscha chiqadi.
+
+Mendeley’da maydonlarni to‘ldirish:
+
+| Manba | Maydon |
+|---|---|
+| Kitob, dissertatsiya, hisobot hajmi | **Pages**: `240` → `240 b.` |
+| Nashr | **Edition**: faqat raqam, `2` → `2-nashr` |
+| Dissertatsiya turi | **Genre**: `Iqtisodiyot fanlari doktori (DSc) dissertatsiyasi` |
+| Qonun raqami | **Statute Number**: `O‘RQ-637` |
+| Patent bergan idora | **Issuer** |
+
 ## Qaysi talabga mos
 
 OAK Rayosatining 2026-yil 23-dekabrdagi 393/1-son qarori (ro‘yxat raqami 4012, 2027-yil 1-yanvardan amalda):
