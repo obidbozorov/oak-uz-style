@@ -90,18 +90,7 @@ Ishlaydi: Word veb-versiyasi, Microsoft 365, Office 2021 va 2024, Mac, iPad. Wor
 
 ## Birinchi sinov
 
-Avval hujjat nusxasida sinang.
-
-1. Oynani oching, **Hujjatni tekshirish** ni bosing. Xato va tavsiyalar chiqadi, hujjat o‘zgarmaydi.
-2. “Adabiyotlar” da Mendeley’ga kiring. Kutubxona yuklanadi, kirish oynasi o‘zi yopiladi.
-3. Ikki abzasga bittadan havola, keyin ro‘yxatni qo‘ying.
-4. Abzaslardan birini kesib, ikkinchisidan oldin joylang va 5 soniya kuting. Raqamlar va ro‘yxat o‘rni almashadi.
-5. Yana bir abzasni ko‘chirib, darhol Ctrl+S ni bosing. Oyna tepasida “yangilandi va saqlandi” chiqadi (kompyuterdagi Word’da).
-6. Ctrl+Z ni bir-ikki marta bosing. Raqam eski holiga qaytadi va o‘zi qayta yozilmaydi.
-7. “Rasm, jadval” da bitta rasmga nom va havola qo‘ying, keyin rasmni nomi bilan boshqa joyga ko‘chiring.
-8. Hujjatni yopib, qayta oching va abzasni yana ko‘chiring.
-9. Bo‘sh hujjatda “Tuzilma” ni oching, titul ma’lumotini to‘ldiring va **Titul va boblarni joylashtirish** ni bosing. Mavzuni o‘zgartirib, yana bosing: faqat mavzu almashadi.
-10. Avtoreferat shablonini ochib, titulni bosing (ma’lumot tayyor turadi), keyin ishlar ro‘yxatini qo‘ying.
+Qadamma-qadam yo‘riqnoma: [SINOV.md](SINOV.md). Avval bo‘sh hujjatda yoki nusxada sinang.
 
 ## Muammo chiqsa
 
