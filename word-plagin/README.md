@@ -103,7 +103,7 @@ Avval hujjat nusxasida sinang.
 - `mendeley.html`, `mendeley-kirish.js`: Mendeley’ga kirish oynasi
   - `ILOVA` raqami plaginning o‘zini bildiradi, shaxsiy hisobni emas. U maxfiy emas, hamma foydalanuvchi uchun bitta. Plaginni boshqa manzilga ko‘chirsangiz, [dev.mendeley.com](https://dev.mendeley.com) da yangi ilova ochib, raqamni `mendeley-kirish.js` da almashtiring.
 - `vendor/`: [citeproc-js](https://github.com/Juris-M/citeproc-js) 2.5.0 (Frank Bennett, CPAL 1.0 yoki AGPL 3) va CSL tarjima fayllari (CC BY-SA 3.0), o‘zgartirilmagan
-- `node --test word-plagin/test/*.test.js`: testlar
+- `node --test word-plagin/test/*.test.js`: testlar. `hujjat.test.js` Word o‘rniga `soxta-word.js` da ishlaydi: u Microsoft’ning haqiqiy Word kutubxonasi so‘rovlarini xotiradagi hujjatda bajaradi. Kutubxona bir marta yuklab olinadi (`test/.kesh`), internet bo‘lmasa bu testlar o‘tkazib yuboriladi
 - `python3 word-plagin/tools/shablon.py`: shablonlarni qayta yasash
 
 Fayllar GitHub Pages’da turadi (`main` branchdan). Yangi versiyada `manifest.xml` dagi raqamni va HTML fayllardagi `?v=` ni birga oshiring, aks holda Word eski nusxani ishlatishi mumkin. Testlar buni tekshiradi.

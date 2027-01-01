@@ -16,6 +16,12 @@ test("ishora eski raqam bo‘yicha ulanadi", () => {
   assert.deepEqual(r.ishoralar.map((x) => [x.nechanchi, x.id]), [[0, "y1"], [2, "y1"]]);
 });
 
+test("matn rasmdan oldin yozilgan: ishora yangi qo‘yilgan nomga ulanadi", () => {
+  const a = (k) => [S("I BOB. A"), M("1.1-rasmda va 1.2-rasmda"), M(k + "-rasm. X"), M("1.1-rasm. Y")];
+  assert.deepEqual(reja(a("0")).ishoralar.map((x) => [x.raqam, x.id]), [["1.1", "y2"]]); // 1.1 oldingi egasida qoladi
+  assert.deepEqual(reja([S("I BOB. A"), M("1.1-rasmda"), M("0-rasm. X")]).ishoralar.map((x) => x.id), ["y1"]);
+});
+
 test("bir xil raqamli ikki nom: ishora ulanmaydi, xabar beriladi", () => {
   const r = reja([S("I BOB. A"), M("1.1-rasm. X"), M("1.1-rasm. Y"), M("1.1-rasmda")]);
   assert.deepEqual([r.ishoralar.length, r.noaniq], [0, ["1.1-rasm"]]);

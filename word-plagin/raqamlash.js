@@ -41,7 +41,9 @@
     abzaslar.forEach((p, i) => {
       if (["mundarija", "adabiyotlar"].includes(joylar[i].qism) || Q.yozuv(p)) return;
       Q.ishoralar(p.text).forEach((x) => {
-        const e = egalar.get(x.tur + x.raqam);
+        // Matn rasmdan oldin yozilgan bo'lsa, ishora endi qo'yilayotgan nomga ("0-rasm") tegishli
+        const qoyilgan = yozuvlar.find((y) => y.raqam === "0" && y.tur === x.tur && y.yangi === x.raqam);
+        const e = egalar.get(x.tur + x.raqam) || (qoyilgan && [qoyilgan.id]);
         if (!e) return;
         if (e.length > 1) { noaniq.add(`${x.raqam}-${x.tur}`); return; }
         if (!e[0]) return;
