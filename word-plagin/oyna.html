@@ -8,12 +8,23 @@
 <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
 <script src="qoidalar.js" defer></script>
 <script src="raqamlash.js" defer></script>
+<script src="manbalar.js" defer></script>
 <script src="oyna.js" defer></script>
+<script src="adabiyotlar.js" defer></script>
 </head>
 <body>
 <main>
   <h1>OAK formatlash yordamchisi</h1>
   <p class="izoh">Qoidalar: ro‘yxat raqami 4012, 2027-yil 1-yanvardan amalda.</p>
+
+  <div role="tablist" aria-label="Bo‘limlar" class="tablar">
+    <button role="tab" id="t-tekshir" aria-controls="p-tekshir" aria-selected="true">Tekshirish</button>
+    <button role="tab" id="t-rasm" aria-controls="p-rasm" aria-selected="false">Rasm, jadval</button>
+    <button role="tab" id="t-adabiyot" aria-controls="p-adabiyot" aria-selected="false">Adabiyotlar</button>
+  </div>
+  <div id="holat" role="status" aria-live="polite"></div>
+
+  <div role="tabpanel" id="p-tekshir" aria-labelledby="t-tekshir">
 
   <section aria-labelledby="s1">
     <h2 id="s1">Dissertatsiya</h2>
@@ -44,6 +55,16 @@
     <p class="izoh">Titul, sarlavhalar, jadvallar, adabiyotlar ro‘yxati va ilovalar matniga tegilmaydi. Avval hujjat nusxasini saqlang.</p>
   </section>
 
+  <ol id="natija"></ol>
+
+  <details>
+    <summary>Tayyor shablon</summary>
+    <p class="izoh">Yangi dissertatsiyani shu shablondan boshlash eng oson yo‘l:
+      <a href="OAK-PhD.dotx" download>PhD</a>, <a href="OAK-DSc.dotx" download>DSc</a>.</p>
+  </details>
+  </div>
+
+  <div role="tabpanel" id="p-rasm" aria-labelledby="t-rasm" hidden>
   <section aria-labelledby="s4">
     <h2 id="s4">Rasm va jadvallar</h2>
     <label>Nomi
@@ -64,21 +85,41 @@
     <button id="yangila" class="asosiy">Raqam va havolalarni yangilash</button>
     <p class="izoh">Rasm qo‘shilsa, o‘chirilsa yoki ko‘chirilsa bosing. Qo‘lda yozilgan “1.1-rasm” kabi nom va havolalar ham ulanadi.</p>
   </section>
+  </div>
 
-  <div id="holat" role="status" aria-live="polite"></div>
-  <ol id="natija"></ol>
-
+  <div role="tabpanel" id="p-adabiyot" aria-labelledby="t-adabiyot" hidden>
+  <section aria-labelledby="s5">
+    <h2 id="s5">Mendeley kutubxonasi</h2>
+    <button id="m-kir" class="asosiy">Mendeley’ga kirish</button>
+    <details class="kichik">
+      <summary>Kirish oynasi yopilmadimi?</summary>
+      <label>Oynadagi kodni shu yerga qo‘ying
+        <input type="text" id="m-kod" autocomplete="off"></label>
+    </details>
+    <div id="m-qidiruv" hidden>
+      <label>Qidirish
+        <input type="text" id="m-soz" placeholder="Muallif, nom yoki yil"></label>
+      <ul id="m-natija"></ul>
+      <p id="m-soni" class="izoh"></p>
+    </div>
+    <ul id="m-savat"></ul>
+    <button id="m-qoy" class="asosiy" hidden>Havolani kursor turgan joyga qo‘yish</button>
+  </section>
+  <section aria-labelledby="s6">
+    <h2 id="s6">Adabiyotlar ro‘yxati</h2>
+    <label>Ko‘rinishi
+      <select id="m-stil"></select></label>
+    <button id="m-royxat">Ro‘yxatni qo‘yish yoki yangilash</button>
+    <p class="izoh">Ro‘yxat “FOYDALANILGAN ADABIYOTLAR RO‘YXATI” sarlavhasi ostiga qo‘yiladi. Havolani o‘chirsangiz yoki ko‘chirsangiz, shu tugmani bosing.</p>
+  </section>
   <details>
-    <summary>Adabiyotlar stili (Mendeley, Zotero)</summary>
+    <summary>Mendeley Cite yoki Zotero ishlatsangiz</summary>
     <p class="izoh">Havolani nusxalab, Mendeley Cite’da <b>Add custom style</b> ga qo‘ying. Zotero uchun faylni yuklab, sozlamalardagi <b>Cite → Styles → +</b> orqali o‘rnating.</p>
     <div id="stillar"></div>
   </details>
-  <details>
-    <summary>Tayyor shablon</summary>
-    <p class="izoh">Yangi dissertatsiyani shu shablondan boshlash eng oson yo‘l:
-      <a href="OAK-PhD.dotx" download>PhD</a>, <a href="OAK-DSc.dotx" download>DSc</a>.</p>
-  </details>
-  <p class="izoh oxir">Norasmiy yordamchi, OAK mahsuloti emas. Hujjatingiz hech qayerga yuborilmaydi.</p>
+  </div>
+
+  <p class="izoh oxir">Norasmiy yordamchi, OAK yoki Mendeley mahsuloti emas. Hujjatingiz matni hech qayerga yuborilmaydi. Havolalarni <a href="https://github.com/Juris-M/citeproc-js" target="_blank" rel="noopener">citeproc-js</a> (Frank Bennett) tuzadi.</p>
 </main>
 </body>
 </html>

@@ -20,6 +20,15 @@ Dissertatsiyani OAK qoidalari (ro‘yxat raqami 4012, 2027-yil 1-yanvardan amald
 
 **Rasm va jadvallarni raqamlaydi:** nomni talabga mos joyga qo‘yadi (`1.1-rasm. …` pastda va o‘rtada, `1.1-jadval` yuqori o‘ngda), matnga `(1.1-rasmga qarang)` havolasini qo‘shadi. Rasm qo‘shilsa yoki ko‘chirilsa, **Raqam va havolalarni yangilash** hammasini qayta raqamlaydi. O‘chirilgan rasmga havolada `?` chiqadi.
 
+**Mendeley'dan havola qo‘yadi** (“Adabiyotlar” bo‘limi):
+
+1. **Mendeley’ga kirish** ni bosing va ruxsat bering. Ruxsat bir soat amal qiladi.
+2. Manbani qidirib tanlang, kerak bo‘lsa betini yozing (`25-26`) va tilini to‘g‘rilang.
+3. Kursorni matnga qo‘yib, **Havolani kursor turgan joyga qo‘yish** ni bosing.
+4. **Ro‘yxatni qo‘yish yoki yangilash** ro‘yxatni sarlavha ostiga yozadi. Havola o‘chirilsa yoki ko‘chirilsa, shu tugmani yana bosing.
+
+Kursor eski havola ichida bo‘lsa, o‘sha havola almashtiriladi. Bitta hujjatda Mendeley Cite bilan birga ishlatmang: ikkalasi alohida raqamlaydi. Manbalar ma'lumoti hujjatning o‘zida saqlanadi, Mendeley'ga hech narsa yozilmaydi.
+
 **Tekshirmaydi:** har qism yangi betdan boshlanishi, formulalar raqami, titul varag‘i, avtoreferat.
 
 Hoshiya va bet raqami uchun kompyuterdagi yangi Word (WordApiDesktop 1.3) kerak. Word’ning boshqa versiyalarida [OAK-PhD.dotx](OAK-PhD.dotx) yoki [OAK-DSc.dotx](OAK-DSc.dotx) shablonidan boshlang.
@@ -40,6 +49,10 @@ Home yorlig‘ida **OAK tekshiruvi** tugmasi paydo bo‘ladi.
 
 - `qoidalar.js`: tekshiruv qoidalari, Word’ga bog‘liq emas
 - `raqamlash.js`: rasm va jadvallarni raqamlash rejasi
+- `manbalar.js`: Mendeley yozuvini CSL'ga o‘girish, havola va ro‘yxat matni
+- `adabiyotlar.js`: “Adabiyotlar” bo‘limi
+- `mendeley.html`, `mendeley-kirish.js`: Mendeley'ga kirish oynasi
+- `vendor/`: [citeproc-js](https://github.com/Juris-M/citeproc-js) 2.5.0 (Frank Bennett, CPAL 1.0 yoki AGPL 3) va CSL tarjima fayllari (CC BY-SA 3.0), o‘zgartirilmagan
 - `oyna.html`, `oyna.js`, `oyna.css`: plagin oynasi
 - `node --test word-plagin/test/*.test.js`: testlar
 - `python3 word-plagin/tools/shablon.py`: shablonlarni qayta yasash

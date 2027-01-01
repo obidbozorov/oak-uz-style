@@ -27,3 +27,20 @@ details { border-top: 1px solid #dfe3e8; padding: 10px 0; }
 summary { cursor: pointer; font-weight: 600; }
 .stil { display: grid; grid-template-columns: 1fr auto; gap: 6px; align-items: end; }
 .stil button { width: auto; margin: 6px 0; padding: 5px 10px; }
+[hidden] { display: none !important; }
+.tablar { display: flex; gap: 2px; margin-top: 10px; border-bottom: 1px solid #8c959f; }
+.tablar button { flex: 1 1 auto; width: auto; margin: 0; padding: 7px 4px; border: 0; border-bottom: 3px solid transparent; border-radius: 0; color: #1f2328; font-size: 13px; }
+.tablar button[aria-selected=true] { border-bottom-color: #185abd; color: #185abd; font-weight: 600; }
+.tablar ~ #holat:not(:empty) { border: 0; padding: 10px 0 4px; }
+[role=tabpanel] > section:first-child { border-top: 0; }
+.kichik { border: 0; padding: 6px 0; font-size: 12px; }
+.kichik summary { font-weight: 400; color: #57606a; }
+#m-natija, #m-savat { list-style: none; margin: 0; padding: 0; }
+#m-natija { max-height: 260px; overflow-y: auto; border: 1px solid #dfe3e8; border-radius: 4px; }
+#m-natija:empty { display: none; }
+.manba { border: 0; border-bottom: 1px solid #eaeef2; border-radius: 0; margin: 0; text-align: left; color: #1f2328; }
+.manba:hover { background: #f3f6fb; }
+.manba .izoh { display: block; margin: 0; }
+.tanlangan { background: #f3f6fb; border-radius: 4px; padding: 8px; margin-top: 8px; overflow-wrap: anywhere; }
+.uch { display: grid; grid-template-columns: 1fr 1fr auto; gap: 6px; margin-top: 6px; }
+.uch button { width: auto; margin: 0; padding: 4px 9px; }

@@ -358,9 +358,35 @@
     }));
   }
 
+  const tablar = [...document.querySelectorAll("[role=tab]")];
+  function tabOch(t) {
+    tablar.forEach((x) => {
+      const ochiq = x === t;
+      x.setAttribute("aria-selected", String(ochiq));
+      /** @type {HTMLElement} */ (x).tabIndex = ochiq ? 0 : -1;
+      el(x.getAttribute("aria-controls")).hidden = !ochiq;
+    });
+    holat("");
+  }
+  tablar.forEach((t, i) => {
+    t.addEventListener("click", () => tabOch(t));
+    t.addEventListener("keydown", (/** @type {KeyboardEvent} */ e) => {
+      const q = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+      if (!q) return;
+      const k = /** @type {HTMLElement} */ (tablar[(i + q + tablar.length) % tablar.length]);
+      tabOch(k);
+      k.focus();
+    });
+  });
+
+  // Boshqa bo'limlar (adabiyotlar.js) shu yordamchilardan foydalanadi
+  const kutayotgan = [];
+  /** @type {any} */ (window).OakOyna = { el, yangi, holat, bajar, tayyor: (f) => kutayotgan.push(f) };
+
   Office.onReady((info) => {
     stillarniChiqar();
     if (info.host !== Office.HostType.Word) { holat("Bu plagin Word ichida ishlaydi."); return; }
+    kutayotgan.forEach((f) => f());
     el("tekshir").addEventListener("click", () => { holat("Tekshirilmoqda…"); el("natija").replaceChildren(); bajar(tekshir); });
     el("hammasi").addEventListener("click", () => { holat("Formatlanmoqda…"); bajar(() => formatla(false)); });
     el("rasm").addEventListener("click", () => bajar(() => nomQoy("rasm")));
