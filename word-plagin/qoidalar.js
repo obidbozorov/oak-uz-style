@@ -107,6 +107,24 @@
   const ASOSIY = new Set(["annotatsiya", "kirish", "tahliliy", "bob", "xulosa", "belgilar"]);
   const RASM_YOKI_JADVAL = /^(\d+(?:\.\d+)*)\s*[-–]\s*(rasm|расм|jadval|жадвал)(?![\p{L}])/iu;
 
+  const turi = (soz) => (/^[rр]/iu.test(soz) ? "rasm" : "jadval");
+
+  /** "1.1-rasm. Nomi" yoki "1.1-jadval" yozuvimi? "1.1-rasm asosida..." kabi gap uchun null. */
+  function yozuv(p) {
+    if (p.table) return null;
+    const t = norm(p.text), m = t.match(RASM_YOKI_JADVAL);
+    if (!m || t.length > 300) return null;
+    const qoldi = t.slice(m[0].length);
+    const ajralgan = /^\s*([.:–—]|$)/.test(qoldi) || /^(Centered|Right)$/.test(p.align || "") || p.builtIn === "Caption";
+    return ajralgan ? { raqam: m[1], tur: turi(m[2]) } : null;
+  }
+
+  /** Matndagi "1.1-rasmga", "(2.3-jadvalga qarang)" kabi ishoralar. */
+  function ishoralar(text) {
+    const re = /(?<![\d.])(\d+(?:\.\d+)*)\s*[-–]\s*(rasm|расм|jadval|жадвал)(?!iy|ий)/giu;
+    return [...String(text).matchAll(re)].map((m) => ({ raqam: m[1], tur: turi(m[2]), matn: m[0], orni: m.index }));
+  }
+
   /** Formatlash kerak bo'lgan oddiy matn abzasimi? */
   function oddiyMatn(p, joy) {
     return !p.table && !joy.tur && ASOSIY.has(joy.qism) &&
@@ -273,10 +291,9 @@
         qosh("xato", nom === "rasm" ? 30 : 31, `“${teskari[0]}” o‘rniga “${teskari[2]}-${nom}” yoziladi`, i);
         return;
       }
-      const m = t.match(RASM_YOKI_JADVAL);
-      // "1.1-rasmda ko'rinib turibdiki" gap, "1.1-rasm. Nomi" esa yozuv
-      if (!m || t.length > 300) return;
-      const nom = /^[rр]/iu.test(m[2]) ? "rasm" : "jadval", band = nom === "rasm" ? 30 : 31;
+      const y = yozuv(p);
+      if (!y) return;
+      const m = [null, y.raqam], nom = y.tur, band = nom === "rasm" ? 30 : 31;
       const kalit = nom + j.qism + j.bob;
       hisob[kalit] = (hisob[kalit] || 0) + 1;
       const kerak = j.qism === "bob" ? `${j.bob}.${hisob[kalit]}` : `${hisob[kalit]}`;
@@ -285,6 +302,18 @@
       if (nom === "jadval" && p.align && p.align !== "Right" && t.replace(RASM_YOKI_JADVAL, "").replace(/[\s.]/g, "") === "") {
         qosh("xato", 31, `“${m[1]}-jadval” raqami o‘ng burchakda emas`, i);
       }
+    });
+
+    // --- 33-band: matnda ko'rsatilgan rasm yoki jadval hujjatda bormi
+    const borlar = new Set(abzaslar.map(yozuv).filter(Boolean).map((y) => y.tur + y.raqam));
+    abzaslar.forEach((p, i) => {
+      if (!ASOSIY.has(joylar[i].qism) || (maqolali && joylar[i].qism === "bob") || yozuv(p)) return;
+      if (/\?\s*-\s*(rasm|расм|jadval|жадвал)/iu.test(p.text)) {
+        qosh("xato", 33, "o‘chirilgan rasm yoki jadvalga havola qolgan (“?” belgisi)", i);
+      }
+      ishoralar(tozala(p.text)).forEach((x) => {
+        if (!borlar.has(x.tur + x.raqam)) qosh("xato", 33, `matnda “${x.raqam}-${x.tur}” ko‘rsatilgan, lekin hujjatda topilmadi`, i);
+      });
     });
 
     // --- 36-band: ilovalar
@@ -332,5 +361,5 @@
     return r.map((x, i) => [x, i]).sort((a, b) => og[a[0].daraja] - og[b[0].daraja] || a[1] - b[1]).map((x) => x[0]);
   }
 
-  return { ME_YOR, tekshir, tuzilma, oddiyMatn, havola, qismTuri, rim, sozSoni };
+  return { ME_YOR, tekshir, tuzilma, oddiyMatn, yozuv, ishoralar, havola, qismTuri, rim, sozSoni };
 });

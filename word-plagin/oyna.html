@@ -7,6 +7,7 @@
 <link rel="stylesheet" href="oyna.css">
 <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
 <script src="qoidalar.js" defer></script>
+<script src="raqamlash.js" defer></script>
 <script src="oyna.js" defer></script>
 </head>
 <body>
@@ -41,6 +42,27 @@
     <button id="hammasi">Butun hujjatni formatlash</button>
     <button id="qism">Faqat belgilangan matnni</button>
     <p class="izoh">Titul, sarlavhalar, jadvallar, adabiyotlar ro‘yxati va ilovalar matniga tegilmaydi. Avval hujjat nusxasini saqlang.</p>
+  </section>
+
+  <section aria-labelledby="s4">
+    <h2 id="s4">Rasm va jadvallar</h2>
+    <label>Nomi
+      <input type="text" id="nom" placeholder="Masalan: Tadqiqot bosqichlari"></label>
+    <div class="ikki">
+      <button id="rasm">Rasm nomini qo‘yish</button>
+      <button id="jadval">Jadval nomini qo‘yish</button>
+    </div>
+    <p class="izoh">Kursorni rasm turgan qatorga yoki jadval ichiga qo‘ying. Raqam bob bo‘yicha o‘zi qo‘yiladi.</p>
+    <label>Matndan havola berish
+      <select id="royxat"><option value="">Avval ro‘yxatni yangilang</option></select></label>
+    <div class="ikki">
+      <button id="qarang">(1.1-rasmga qarang)</button>
+      <button id="oddiy">1.1-rasm</button>
+    </div>
+    <label>Yozuv
+      <select id="yozuv"><option value="lotin">Lotin</option><option value="kirill">Kirill</option></select></label>
+    <button id="yangila" class="asosiy">Raqam va havolalarni yangilash</button>
+    <p class="izoh">Rasm qo‘shilsa, o‘chirilsa yoki ko‘chirilsa bosing. Qo‘lda yozilgan “1.1-rasm” kabi nom va havolalar ham ulanadi.</p>
   </section>
 
   <div id="holat" role="status" aria-live="polite"></div>

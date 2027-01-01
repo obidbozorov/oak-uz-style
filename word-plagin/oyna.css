@@ -8,6 +8,7 @@ section { border-top: 1px solid #dfe3e8; padding: 12px 0; }
 .oxir { border-top: 1px solid #dfe3e8; padding-top: 10px; margin-top: 12px; }
 label { display: block; margin: 6px 0; }
 .juft { display: grid; grid-template-columns: 1fr 1.6fr; gap: 8px; }
+.ikki { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 select, input[type=text] { width: 100%; font: inherit; padding: 5px 6px; border: 1px solid #8c959f; border-radius: 4px; background: #fff; color: inherit; }
 .belgi { display: flex; gap: 8px; align-items: flex-start; }
 .belgi input { margin-top: 3px; }

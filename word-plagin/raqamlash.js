@@ -1,0 +1,58 @@
+/* Rasm va jadvallarni raqamlash rejasi (30, 31 va 33-bandlar). Word'ga bog'liq emas. */
+(function (root, factory) {
+  if (typeof module === "object" && module.exports) module.exports = factory(require("./qoidalar.js"));
+  else root.OakRaqamlash = factory(root.OakQoidalar);
+})(typeof self !== "undefined" ? self : this, function (Q) {
+  "use strict";
+
+  const YOZUV = "oak-yozuv-", HAVOLA = "oak-havola-";
+  const SOZ = { lotin: { rasm: "rasm", jadval: "jadval" }, kirill: { rasm: "расм", jadval: "жадвал" } };
+
+  /**
+   * @param {object[]} abzaslar  qoidalar.js dagi abzaslar
+   * @param {(string|null)[]} ids  abzasdagi oldin ulangan nomning kaliti
+   * @param {() => string} yangiId
+   * @returns yozuvlar: {joy, tur, raqam, yangi, id, eski, nom};
+   *   ishoralar: {joy, matn, nechanchi, raqam, id}; noaniq: ikki xil nomga mos kelgan raqamlar
+   */
+  function reja(abzaslar, ids, yangiId) {
+    const { joylar, boblar } = Q.tuzilma(abzaslar);
+    const yozuvlar = [], hisob = {}, korilgan = new Set(), egalar = new Map();
+    abzaslar.forEach((p, i) => {
+      const y = Q.yozuv(p), j = joylar[i];
+      if (!y || ["mundarija", "adabiyotlar"].includes(j.qism)) return;
+      const kalit = y.tur + y.raqam;
+      // Ilovalarga bob raqami talabi tatbiq etilmaydi: qo'lda yozilganiga tegmaymiz
+      if (j.qism === "ilovalar" && !ids[i]) { egalar.set(kalit, (egalar.get(kalit) || []).concat(null)); return; }
+      const bobda = j.qism === "bob", h = y.tur + (bobda ? j.bob : j.qism);
+      hisob[h] = (hisob[h] || 0) + 1;
+      const eski = Boolean(ids[i]) && !korilgan.has(ids[i]);
+      const id = eski ? ids[i] : yangiId();
+      korilgan.add(id);
+      const keyingi = abzaslar[i + 1] || { text: "" };
+      const qoldi = p.text.replace(/^\s*[\d.]+\s*[-–]\s*\p{L}+[\s.:–—]*/u, "").trim();
+      yozuvlar.push({ joy: i, tur: y.tur, raqam: y.raqam, yangi: bobda ? `${j.bob}.${hisob[h]}` : `${hisob[h]}`, id, eski,
+        nom: (qoldi || (y.tur === "jadval" ? keyingi.text : "")).trim().slice(0, 60) });
+      egalar.set(kalit, (egalar.get(kalit) || []).concat(id));
+    });
+
+    const ishoralar = [], noaniq = new Set();
+    abzaslar.forEach((p, i) => {
+      if (["mundarija", "adabiyotlar"].includes(joylar[i].qism) || Q.yozuv(p)) return;
+      Q.ishoralar(p.text).forEach((x) => {
+        const e = egalar.get(x.tur + x.raqam);
+        if (!e) return;
+        if (e.length > 1) { noaniq.add(`${x.raqam}-${x.tur}`); return; }
+        if (!e[0]) return;
+        // Word qidiruvi "11.1-rasm" ichidagi "1.1-rasm" ni ham topadi, shuning uchun nechanchi ekanini sanaymiz
+        let nechanchi = 0;
+        for (let k = p.text.indexOf(x.matn); k !== -1 && k < x.orni; k = p.text.indexOf(x.matn, k + x.matn.length)) nechanchi += 1;
+        ishoralar.push({ joy: i, matn: x.matn, nechanchi, raqam: x.raqam, id: e[0] });
+      });
+    });
+    return { yozuvlar, ishoralar, noaniq: [...noaniq], bobsiz: yozuvlar.length > 0 && !boblar.length &&
+      !joylar.some((j) => j.qism === "tahliliy") };
+  }
+
+  return { YOZUV, HAVOLA, SOZ, reja };
+});

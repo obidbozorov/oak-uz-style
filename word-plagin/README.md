@@ -14,8 +14,11 @@ Dissertatsiyani OAK qoidalari (ro‘yxat raqami 4012, 2027-yil 1-yanvardan amald
 | 21 | hajm, so‘zda (taxminan) |
 | 23 | A4, hoshiyalar, shrift, qator oralig‘i, xatboshi |
 | 30, 31, 36 | rasm, jadval va ilovalar raqami |
+| 33 | hujjatda yo‘q rasm yoki jadvalga havola |
 
 **Formatlaydi:** A4 va hoshiyalar, asosiy matn, bet raqami. Titul, sarlavhalar, jadvallar, adabiyotlar ro‘yxati va ilovalarga tegmaydi.
+
+**Rasm va jadvallarni raqamlaydi:** nomni talabga mos joyga qo‘yadi (`1.1-rasm. …` pastda va o‘rtada, `1.1-jadval` yuqori o‘ngda), matnga `(1.1-rasmga qarang)` havolasini qo‘shadi. Rasm qo‘shilsa yoki ko‘chirilsa, **Raqam va havolalarni yangilash** hammasini qayta raqamlaydi. O‘chirilgan rasmga havolada `?` chiqadi.
 
 **Tekshirmaydi:** har qism yangi betdan boshlanishi, formulalar raqami, titul varag‘i, avtoreferat.
 
@@ -36,6 +39,7 @@ Home yorlig‘ida **OAK tekshiruvi** tugmasi paydo bo‘ladi.
 ## Ishlab chiqish
 
 - `qoidalar.js`: tekshiruv qoidalari, Word’ga bog‘liq emas
+- `raqamlash.js`: rasm va jadvallarni raqamlash rejasi
 - `oyna.html`, `oyna.js`, `oyna.css`: plagin oynasi
 - `node --test word-plagin/test/*.test.js`: testlar
 - `python3 word-plagin/tools/shablon.py`: shablonlarni qayta yasash

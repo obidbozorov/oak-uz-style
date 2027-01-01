@@ -87,8 +87,15 @@ test("rasm va jadval", () => {
   const a = togri(); a[13] = M("1.4-rasm. Sxema", { first: 0 }); a[15] = M("Jadval 2.1", { first: 0, align: "Right" });
   const r = muammo(a);
   bor(r, /“1\.4-rasm” raqami “1\.2-rasm”/); bor(r, /nomi o‘rtada emas/); bor(r, /“2\.1-jadval” yoziladi/);
-  const g = togri(); g[13] = M("1.1-rasmda ko‘rinib turibdiki, o‘sish bor.");
+  const g = togri(); g[13] = M("1.1-rasmda ko‘rinib turibdiki, 1.1-rasm asosida.");
+  g.splice(14, 0, M("1.1-rasm asosida xulosa qilamiz (2.1-jadvalga qarang). 2-rasmiy nashr."));
   assert.deepEqual(muammo(g), []);
+});
+
+test("mavjud bo‘lmagan rasmga ishora", () => {
+  const a = togri(); a[8] = M("Kirish [1; 2-b.] (1.7-rasmga qarang).");
+  bor(muammo(a), /“1\.7-rasm” ko‘rsatilgan/);
+  a[8] = M("Kirish [1; 2-b.] (?-rasmga qarang)."); bor(muammo(a), /havola qolgan/);
 });
 
 test("hajm: gumanitar yo‘nalishda 30 foiz", () => {
