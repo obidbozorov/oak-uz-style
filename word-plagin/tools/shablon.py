@@ -1,12 +1,13 @@
-"""OAK-PhD.dotx va OAK-DSc.dotx shablonlarini yasaydi: python3 word-plagin/tools/shablon.py (python-docx kerak)."""
+"""Dissertatsiya va avtoreferat shablonlarini yasaydi: python3 word-plagin/tools/shablon.py (python-docx va node kerak)."""
 import io
+import subprocess
 import zipfile
 from pathlib import Path
 
 from docx import Document
 from docx.enum.style import WD_STYLE_TYPE
 from docx.enum.text import WD_ALIGN_PARAGRAPH as AL
-from docx.oxml import OxmlElement
+from docx.oxml import OxmlElement, parse_xml
 from docx.oxml.ns import qn
 from docx.shared import Cm, Pt, RGBColor
 
@@ -49,7 +50,16 @@ def maydon(p, kod, matn=""):
             r._r.append(e)
 
 
-def yasa(daraja, boblar):
+def titul(d, tur, daraja):
+    """Titul varag'i plagindagi bilan bir xil: titul.js"""
+    kod = f"console.log(require({str(JOY / 'titul.js')!r}).abzaslarXml({tur!r}, {daraja!r}, 'lotin'))"
+    x = subprocess.run(["node", "-e", kod], check=True, capture_output=True, text=True, encoding="utf8").stdout
+    w = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
+    for p in list(parse_xml(f'<w:body xmlns:w="{w}">{x}</w:body>')):
+        d.element.body.insert_element_before(p, "w:sectPr")
+
+
+def yasa(tur, daraja, fayl, qismlar):
     d = Document()
     s = d.sections[0]
     s.page_width, s.page_height = Cm(21), Cm(29.7)
@@ -93,8 +103,26 @@ def yasa(daraja, boblar):
     def bosh(x):
         return d.add_paragraph(x, "Heading 1")
 
-    shakl = "1-ilovasidagi" if daraja == "PhD" else "2-ilovasidagi"
-    t(f"[Titul varag‘ini Qoidalarning {shakl} shakl bo‘yicha to‘ldiring]", "OAK titul")
+    titul(d, tur, daraja)
+    qismlar(d, daraja, t, bosh)
+
+    c = d.core_properties
+    c.title, c.author, c.comments = f"{daraja} {tur}", "", ""
+    til = u.element.find(".//" + qn("w:lang"))
+    if til is not None:
+        til.set(qn("w:val"), "uz-Latn-UZ")
+
+    b = io.BytesIO()
+    d.save(b)
+    with zipfile.ZipFile(b) as kir, zipfile.ZipFile(JOY / fayl, "w", zipfile.ZIP_DEFLATED) as chiq:
+        for n in kir.namelist():
+            x = kir.read(n)
+            if n == "[Content_Types].xml":
+                x = x.replace(b"wordprocessingml.document.main+xml", b"wordprocessingml.template.main+xml")
+            chiq.writestr(n, x)
+
+
+def dissertatsiya(d, daraja, t, bosh):
     bosh("ANNOTATSIYA")
     t("[Annotatsiya matni]")
     t("Kalit so‘zlar: [so‘z, so‘z, so‘z].")
@@ -103,7 +131,7 @@ def yasa(daraja, boblar):
            "[Mundarijani yangilash: shu yerni bosing va F9 tugmasini bosing]")
     bosh("KIRISH")
     t("[Kirish matni]")
-    for i in range(boblar):
+    for i in range(3 if daraja == "PhD" else 4):
         bosh(f"{RIM[i]} BOB. [BOB NOMI]")
         for j in (1, 2):
             d.add_paragraph(f"§ {i + 1}.{j}. [Paragraf nomi]", "Heading 2")
@@ -126,21 +154,41 @@ def yasa(daraja, boblar):
     t("1-ilova", "OAK jadval raqami")
     t("[Ilova sarlavhasi]. Kerak bo‘lmasa, bu qismni o‘chiring.", "OAK jadval nomi")
 
-    c = d.core_properties
-    c.title, c.author, c.comments = f"{daraja} dissertatsiyasi", "", ""
-    til = u.element.find(".//" + qn("w:lang"))
-    if til is not None:
-        til.set(qn("w:val"), "uz-Latn-UZ")
 
-    b = io.BytesIO()
-    d.save(b)
-    with zipfile.ZipFile(b) as kir, zipfile.ZipFile(JOY / f"OAK-{daraja}.dotx", "w", zipfile.ZIP_DEFLATED) as chiq:
-        for n in kir.namelist():
-            x = kir.read(n)
-            if n == "[Content_Types].xml":
-                x = x.replace(b"wordprocessingml.document.main+xml", b"wordprocessingml.template.main+xml")
-            chiq.writestr(n, x)
+def avtoreferat(d, daraja, t, bosh):
+    def bulim(x):
+        d.add_paragraph(x, "Heading 2")
+
+    bosh("KIRISH")
+    for x in ("Mavzuning dolzarbligi", "Hal etilayotgan muammo", "Tadqiqot maqsadi", "Tadqiqot vazifalari"):
+        bulim(x)
+        t("[Matn]")
+    bosh("ASOSIY MAZMUN")
+    for x in ("Tadqiqot usullari", "Ilmiy yangilik", "Tadqiqot natijalari"):
+        bulim(x)
+        t("[Matn]")
+    t("[Rasm shu yerga qo‘yiladi]", "OAK rasm nomi")
+    t("1-rasm. [Rasm nomi]", "OAK rasm nomi")
+    t("1-jadval", "OAK jadval raqami")
+    t("[Jadval nomi]", "OAK jadval nomi")
+    j = d.add_table(2, 3, "Table Grid")
+    for k in range(3):
+        j.cell(0, k).text = f"[Ustun {k + 1}]"
+    for x in ("Natijalarning ishonchliligi", "Qo‘llanish doirasi", "Ilmiy va amaliy ahamiyati"):
+        bulim(x)
+        t("[Matn]")
+    bosh("XULOSA")
+    t("1. [Xulosa, taklif yoki tavsiya]")
+    bosh("INTRODUCTION")
+    t("[O‘zbekcha matnning inglizcha tarjimasi, mazmuni bir xil bo‘ladi]")
+    bosh("MAIN CONTENT")
+    t("[Text]")
+    bosh("CONCLUSION")
+    t("1. [Text]")
+    bosh("E’LON QILINGAN ILMIY ISHLAR RO‘YXATI")
+    t("[Ishlar ro‘yxatini plagin shu yerga qo‘yadi]", "OAK manba")
 
 
-yasa("PhD", 3)
-yasa("DSc", 4)
+for dr in ("PhD", "DSc"):
+    yasa("dissertatsiya", dr, f"OAK-{dr}.dotx", dissertatsiya)
+    yasa("avtoreferat", dr, f"OAK-{dr}-avtoreferat.dotx", avtoreferat)

@@ -66,4 +66,4 @@ Zotero’da **Edition** maydoniga faqat raqam yozing (`2` → `2-nashr`).
 
 ## Word plagini
 
-Dissertatsiyani OAK qoidalari bo‘yicha tekshiradigan va formatlaydigan plagin hamda tayyor `.dotx` shablonlar: [word-plagin](word-plagin/README.md).
+Dissertatsiya va avtoreferatni OAK qoidalari bo‘yicha tekshiradigan, formatlaydigan va titul varag‘ini tayyorlaydigan plagin hamda tayyor `.dotx` shablonlar: [word-plagin](word-plagin/README.md).

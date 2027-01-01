@@ -313,3 +313,59 @@ sinov("avtomatik raqamlangan bob, bo‘shagan ishora, Ctrl+Z", async () => {
   assert.equal((await raqamla({ avto: true })).bekor, true); assert.equal(W.chiz(), surildi);
   assert.equal((await raqamla()).ozgardi, 5);
 });
+
+// ---------- Titul va avtoreferat ----------
+const QIYMAT = { tashkilot: "Milliy universitet", muallif: "Karimov Anvar", mavzu: "Mavzu & nom", ixtisoslik: "08.00.05 – Iqtisodiyot", tarmoq: "Iqtisodiyot", rahbar: "Aliyev B.", uok: "330", shahar: "Toshkent", yil: "2027" };
+const titul = (q) => Word.run((c) => H.titulQoy(c, Object.assign({ tur: "dissertatsiya", daraja: "PhD", yozuv: "lotin", qiymatlar: QIYMAT }, q)));
+const satrlar = () => W.abzaslar().map((p) => p.matn);
+for (const [nom, xulq] of Object.entries({ "1.3": { api: 1.3 }, "1.6": {}, veb: { web: true }, kuzatuv: { kuzatuv: "TrackAll" } })) {
+  sinov(`titul qo‘yiladi, keyin yangilanadi: ${nom}`, async () => {
+    hujjat([S("KIRISH"), "Matn."], xulq);
+    const n = await titul();
+    assert.equal(n.yangi, true);
+    assert.deepEqual(satrlar(), ["MILLIY UNIVERSITET", "Qo‘lyozma huquqida", "UO‘K: 330", "KARIMOV ANVAR", "MAVZU & NOM", "08.00.05 – Iqtisodiyot", "Iqtisodiyot fanlari bo‘yicha falsafa doktori (PhD)",
+      "ilmiy darajasini olish uchun tayyorlangan", "DISSERTATSIYA", "Ilmiy rahbar: Aliyev B.", "Toshkent shahri – 2027 yil\f", "KIRISH", "Matn."]);
+    const k = await titul({ qiymatlar: Object.assign({}, QIYMAT, { mavzu: "Yangi mavzu", rahbar: "" }) });
+    assert.deepEqual([k.yangi, k.maydon, k.izoh], [false, 1, ""]);
+    assert.equal(satrlar()[4], "YANGI MAVZU"); assert.equal(satrlar()[9], "Ilmiy rahbar: Aliyev B."); // bo'sh maydon eskisini o'chirmaydi
+    assert.equal(W.abzaslar()[4].olcham, 14); assert.equal(W.kuzatuv, xulq.kuzatuv || "Off");
+    assert.equal((await titul()).maydon, 1); assert.equal((await titul()).maydon, 0);
+    for (const q of [{ daraja: "DSc" }, { tur: "avtoreferat" }, { yozuv: "kirill" }]) bor((await titul(q)).izoh, /boshqa shaklda/);
+  });
+}
+
+sinov("titul eski shablondagi o‘rinbosarni almashtiradi, qo‘lda yozilganini aytadi", async () => {
+  hujjat([O("[Titul varag‘ini Qoidalarning 1-ilovasidagi shakl bo‘yicha to‘ldiring]"), S("KIRISH")]);
+  await titul({ tur: "avtoreferat" });
+  yoq(W.chiz(), /Titul varag|\f/); bor(W.chiz(), /¶AVTOREFERATI¶/);
+  hujjat([O("MENING TITULIM"), S("KIRISH")]);
+  bor((await titul()).izoh, /eski titul/);
+  hujjat([""]);
+  assert.equal((await titul()).izoh, ""); yoq(W.chiz(), /\f/);
+});
+
+sinov("titul maydoni ichidagi kursor boshqa ishlarga xalaqit bermaydi", async () => {
+  hujjat([S("KIRISH"), "Gap bir."]);
+  await titul(); W.kursor("MAVZU", { ichida: true }); W.kursor("Gap bir");
+  await qoy([{ c: A }]); bor(W.chiz(), /Gap bir⟦\[1\]⟧/);
+});
+
+const IR = "E’LON QILINGAN ILMIY ISHLAR RO‘YXATI", ISH = ["I bo‘lim", "1. Alfa.", "II bo‘lim", "2. Beta."];
+for (const [nom, xulq] of Object.entries(HAMMASI)) sinov(`e’lon qilingan ishlar: ${nom}`, async () => {
+  hujjat([S("KIRISH"), S("ASOSIY MAZMUN"), S(IR), "[Ishlar ro‘yxatini plagin shu yerga qo‘yadi]"], xulq);
+  const q = (a) => Word.run((c) => H.ishlarQoy(c, a));
+  assert.equal(await q(ISH), "");
+  const r = W.abzaslar().filter((p) => p.matn).slice(3);
+  assert.deepEqual(r.map((p) => p.matn), ISH);
+  assert.deepEqual(r.map((p) => [p.Alignment, p.qalin]), [["Centered", true], ["Justified", false], ["Centered", true], ["Justified", false]]);
+  await q(ISH.slice(0, 2));
+  assert.deepEqual(satrlar().filter(Boolean).slice(3), ISH.slice(0, 2));
+  assert.equal(W.belgilar().length, 1);
+});
+
+sinov("e’lon qilingan ishlar: sarlavha yo‘q yoki eski ro‘yxat bor", async () => {
+  hujjat([S("KIRISH")]);
+  await assert.rejects(Word.run((c) => H.ishlarQoy(c, ISH)), /sarlavhasi topilmadi/);
+  hujjat([S("KIRISH"), S("ASOSIY MAZMUN"), S(IR), "1. Eski ish."]);
+  bor(await Word.run((c) => H.ishlarQoy(c, ISH)), /eski ro‘yxat/); bor(W.chiz(), /1\. Eski ish\./);
+});

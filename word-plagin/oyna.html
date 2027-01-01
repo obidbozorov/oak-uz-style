@@ -4,15 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>OAK yordamchisi</title>
-<link rel="stylesheet" href="oyna.css?v=1.1.0">
+<link rel="stylesheet" href="oyna.css?v=1.2.0">
 <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
-<script src="qoidalar.js?v=1.1.0" defer></script>
-<script src="raqamlash.js?v=1.1.0" defer></script>
-<script src="manbalar.js?v=1.1.0" defer></script>
-<script src="hujjat.js?v=1.1.0" defer></script>
-<script src="oyna.js?v=1.1.0" defer></script>
-<script src="adabiyotlar.js?v=1.1.0" defer></script>
-<script src="avto.js?v=1.1.0" defer></script>
+<script src="qoidalar.js?v=1.2.0" defer></script>
+<script src="raqamlash.js?v=1.2.0" defer></script>
+<script src="manbalar.js?v=1.2.0" defer></script>
+<script src="titul.js?v=1.2.0" defer></script>
+<script src="avtoreferat.js?v=1.2.0" defer></script>
+<script src="hujjat.js?v=1.2.0" defer></script>
+<script src="oyna.js?v=1.2.0" defer></script>
+<script src="titul-oyna.js?v=1.2.0" defer></script>
+<script src="adabiyotlar.js?v=1.2.0" defer></script>
+<script src="avto.js?v=1.2.0" defer></script>
 </head>
 <body>
 <main>
@@ -26,6 +29,7 @@
 
   <div role="tablist" aria-label="Bo‘limlar" class="tablar">
     <button role="tab" id="t-tekshir" aria-controls="p-tekshir" aria-selected="true">Tekshirish</button>
+    <button role="tab" id="t-titul" aria-controls="p-titul" aria-selected="false">Titul</button>
     <button role="tab" id="t-rasm" aria-controls="p-rasm" aria-selected="false">Rasm, jadval</button>
     <button role="tab" id="t-adabiyot" aria-controls="p-adabiyot" aria-selected="false">Adabiyotlar</button>
   </div>
@@ -35,7 +39,7 @@
   <div role="tabpanel" id="p-tekshir" aria-labelledby="t-tekshir">
 
   <section aria-labelledby="s1">
-    <h2 id="s1">Dissertatsiya</h2>
+    <h2 id="s1">Ish haqida</h2>
     <div class="juft">
       <label>Daraja
         <select id="daraja"><option value="PhD">PhD</option><option value="DSc">DSc</option></select></label>
@@ -49,7 +53,7 @@
 
   <section aria-labelledby="s2">
     <h2 id="s2">Tekshirish</h2>
-    <p class="izoh">Hujjatga o‘zgartirish kiritilmaydi.</p>
+    <p class="izoh">Hujjatga o‘zgartirish kiritilmaydi. Avtoreferat ochiq bo‘lsa, plagin uni o‘zi taniydi va 37–46-bandlar bo‘yicha tekshiradi.</p>
     <button id="tekshir" class="asosiy">Hujjatni tekshirish</button>
     <ol id="natija"></ol>
   </section>
@@ -66,9 +70,27 @@
 
   <details>
     <summary>Tayyor shablon</summary>
-    <p class="izoh">Yangi dissertatsiyani shu shablondan boshlash eng oson yo‘l:
-      <a href="OAK-PhD.dotx" target="_blank" rel="noopener">PhD</a>, <a href="OAK-DSc.dotx" target="_blank" rel="noopener">DSc</a>.</p>
+    <p class="izoh">Shablondan boshlash eng oson yo‘l. Titul varag‘i ham ichida.<br>
+      Dissertatsiya: <a href="OAK-PhD.dotx" target="_blank" rel="noopener">PhD</a>, <a href="OAK-DSc.dotx" target="_blank" rel="noopener">DSc</a>.
+      Avtoreferat: <a href="OAK-PhD-avtoreferat.dotx" target="_blank" rel="noopener">PhD</a>, <a href="OAK-DSc-avtoreferat.dotx" target="_blank" rel="noopener">DSc</a>.</p>
   </details>
+  </div>
+
+  <div role="tabpanel" id="p-titul" aria-labelledby="t-titul" hidden>
+  <section aria-labelledby="s7">
+    <h2 id="s7">Titul varag‘i</h2>
+    <div class="juft">
+      <label>Daraja
+        <select id="t-daraja"><option value="PhD">PhD</option><option value="DSc">DSc</option></select></label>
+      <label>Hujjat
+        <select id="t-tur"><option value="dissertatsiya">Dissertatsiya</option><option value="avtoreferat">Avtoreferat</option></select></label>
+    </div>
+    <label>Yozuv
+      <select id="t-yozuv"><option value="lotin">Lotin</option><option value="kirill">Kirill</option></select></label>
+    <div id="t-maydonlar"></div>
+    <button id="t-qoy" class="asosiy">Titulni qo‘yish yoki yangilash</button>
+    <p class="izoh">Ma’lumot shu kompyuterda saqlanadi: avtoreferatni ochib, yana bir marta bosish kifoya. Bosh harflarni plagin o‘zi qo‘yadi. Bo‘sh qoldirgan joyingizga tegilmaydi.</p>
+  </section>
   </div>
 
   <div role="tabpanel" id="p-rasm" aria-labelledby="t-rasm" hidden>
@@ -128,6 +150,16 @@
     <button id="m-boshidan" hidden>Ro‘yxatni boshidan yozish</button>
     <p class="izoh">Ro‘yxat “FOYDALANILGAN ADABIYOTLAR RO‘YXATI” sarlavhasi ostiga qo‘yiladi va o‘zi yangilanib turadi. Qo‘lda tuzatgan qatorlaringiz saqlanadi, “boshidan yozish” ularni ham almashtiradi.</p>
   </section>
+  <details id="i-bolim" hidden>
+    <summary>Avtoreferat: e’lon qilingan ishlar</summary>
+    <p class="izoh">O‘z ishlaringizni ikki bo‘limga ajrating (42-band). I bo‘lim: daraja talabiga hisobga olinadigan ishlar va patentlar. II bo‘lim: mavzu bo‘yicha boshqa ishlar.</p>
+    <label>Qidirish
+      <input type="text" id="i-soz" placeholder="Familiyangiz"></label>
+    <ul id="i-natija"></ul>
+    <p id="i-soni" class="izoh" role="status"></p>
+    <button id="i-qoy">Ishlar ro‘yxatini qo‘yish yoki yangilash</button>
+    <p class="izoh">Ro‘yxat “E’LON QILINGAN ILMIY ISHLAR RO‘YXATI” sarlavhasi ostiga, har bir bo‘limda sana tartibida yoziladi. Qayta bosganda butun ro‘yxat yangidan yoziladi, qo‘lda tuzatganlaringiz ham almashadi.</p>
+  </details>
   <details>
     <summary>Mendeley Cite yoki Zotero ishlatsangiz</summary>
     <p class="izoh">Havolani nusxalab, Mendeley Cite’da <b>Add custom style</b> ga qo‘ying. Zotero uchun faylni yuklab, sozlamalardagi <b>Cite → Styles → +</b> orqali o‘rnating.</p>

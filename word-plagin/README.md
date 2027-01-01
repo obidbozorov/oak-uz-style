@@ -1,6 +1,6 @@
 # OAK yordamchisi (Word plagini)
 
-Dissertatsiyani OAK qoidalari (ro‘yxat raqami 4012, 2027-yil 1-yanvardan amalda) bo‘yicha tekshiradi va formatlaydi, rasm, jadval va adabiyotlarni raqamlaydi. Norasmiy yordamchi, OAK yoki Mendeley mahsuloti emas. Hujjat matni hech qayerga yuborilmaydi.
+Dissertatsiya va avtoreferatni OAK qoidalari (ro‘yxat raqami 4012, 2027-yil 1-yanvardan amalda) bo‘yicha tekshiradi va formatlaydi, titul varag‘ini tayyorlaydi, rasm, jadval va adabiyotlarni raqamlaydi. Norasmiy yordamchi, OAK yoki Mendeley mahsuloti emas. Hujjat matni hech qayerga yuborilmaydi.
 
 ## Nima qiladi
 
@@ -8,6 +8,7 @@ Dissertatsiyani OAK qoidalari (ro‘yxat raqami 4012, 2027-yil 1-yanvardan amald
 
 | Band | Tekshiruv |
 |---|---|
+| 4, 37 | titulda to‘ldirilmagan joylar |
 | 5, 26 | tarkibiy qismlar, kalit so‘zlar, bosh harflar |
 | 10, 27 | boblar soni (PhD 3, DSc 4), rim raqamlari, `§` belgisi |
 | 17, 28 | havola shakli `[1; 25–26-b.]`, ro‘yxatda yo‘q yoki havola qilinmagan manbalar |
@@ -15,6 +16,18 @@ Dissertatsiyani OAK qoidalari (ro‘yxat raqami 4012, 2027-yil 1-yanvardan amald
 | 23 | A4, hoshiyalar, shrift, qator oralig‘i, xatboshi |
 | 30, 31, 36 | rasm, jadval va ilovalar raqami |
 | 33 | hujjatda yo‘q rasm yoki jadvalga havola |
+
+Avtoreferatni o‘zi taniydi (titulidagi “AVTOREFERATI” yoki “ASOSIY MAZMUN” sarlavhasidan) va bularni tekshiradi:
+
+| Band | Tekshiruv |
+|---|---|
+| 38, 46 | qismlar: KIRISH, ASOSIY MAZMUN, XULOSA, E’LON QILINGAN ILMIY ISHLAR RO‘YXATI |
+| 42 | ishlar ro‘yxatining ikki bo‘limi, raqamlari va xronologik tartibi |
+| 43 | rasm va jadvallar bobsiz raqamlangani (`1-rasm`, `1-jadval`) |
+| 44 | hajm har bir tilda: PhD 5 000, DSc 7 500 so‘z (titul va ishlar ro‘yxati hisobga kirmaydi) |
+| 45 | bet va matn ko‘rinishi |
+
+**Titul varag‘ini tayyorlaydi** (“Titul” bo‘limi, 1–4-ilovalar): mavzu, ism, ixtisoslik va boshqa ma’lumot bir marta kiritiladi. Dissertatsiyada ham, avtoreferatda ham **Titulni qo‘yish yoki yangilash** ni bosing. Ma’lumot faqat shu kompyuterda saqlanadi.
 
 **Formatlaydi:** A4 va hoshiyalar, asosiy matn, bet raqami. Titul, sarlavhalar, jadvallar, adabiyotlar ro‘yxati va ilovalarga tegmaydi.
 
@@ -26,6 +39,8 @@ Dissertatsiyani OAK qoidalari (ro‘yxat raqami 4012, 2027-yil 1-yanvardan amald
 2. Manbani qidirib tanlang, kerak bo‘lsa betini yozing (`25-26`) va tilini to‘g‘rilang.
 3. Kursorni matnga qo‘yib, **Havolani kursor turgan joyga qo‘yish** ni bosing. Kursor tayyor havola ustida bo‘lsa, manba o‘sha qavsga qo‘shiladi.
 4. **Ro‘yxatni qo‘yish yoki yangilash** ro‘yxatni sarlavha ostiga yozadi. Bu bir marta qilinadi, keyin u o‘zi yangilanadi.
+
+**Avtoreferatdagi ishlar ro‘yxatini tuzadi:** “Adabiyotlar” bo‘limi pastidagi **Avtoreferat: e’lon qilingan ishlar** ni oching, o‘z ishlaringiz yonida I yoki II bo‘limni tanlang va **Ishlar ro‘yxatini qo‘yish yoki yangilash** ni bosing. Ishlar har bir bo‘limda sana tartibida yoziladi.
 
 Betni yoki manbani almashtirish uchun kursorni havola ustiga qo‘yib, **Kursordagi havolani o‘zgartirish** ni bosing. Kutubxona nusxasi kompyuterda saqlanadi, shuning uchun har safar kirish shart emas. Umumiy kompyuterda ish tugagach **Chiqish** ni bosing.
 
@@ -43,13 +58,14 @@ Hujjatda plagin raqamlari bo‘lsa, keyingi ochishda plagin ham o‘zi ishga tus
 
 ## Cheklovlar
 
-- Hoshiya va bet raqami uchun Microsoft 365’ning yangi versiyasi kerak (Windows 2507, Mac 16.99). Boshqasida [OAK-PhD.dotx](OAK-PhD.dotx) yoki [OAK-DSc.dotx](OAK-DSc.dotx) shablonidan boshlang.
+- Hoshiya va bet raqami uchun Microsoft 365’ning yangi versiyasi kerak (Windows 2507, Mac 16.99). Boshqasida shablondan boshlang: dissertatsiya [PhD](OAK-PhD.dotx), [DSc](OAK-DSc.dotx), avtoreferat [PhD](OAK-PhD-avtoreferat.dotx), [DSc](OAK-DSc-avtoreferat.dotx).
 - Havolalar faqat asosiy matnda ishlaydi: satr osti izohi, kolontitul va yozuv maydonida (text box) emas.
 - Rasm matn qatorida tursin: Layout Options → In Line with Text.
 - Mendeley guruhlarining (Groups) kutubxonasi yuklanmaydi, faqat shaxsiy kutubxona.
 - Hujjatni `.docx` da saqlang. `.doc` da havolalar oddiy matnga aylanadi.
 - Bitta hujjatda Mendeley Cite bilan birga ishlatmang: ikkalasi alohida raqamlaydi.
-- Tekshirmaydi: har qism yangi betdan boshlanishi, formulalar raqami, titul varag‘i, avtoreferat.
+- Tekshirmaydi: har qism yangi betdan boshlanishi, formulalar raqami, avtoreferat matnlarining mazmunan mosligi.
+- Qoidalarda avtoreferat sarlavhalari faqat o‘zbekcha berilgan. Inglizcha INTRODUCTION, MAIN CONTENT, CONCLUSION plagin tanlagan tarjima, kengashingiz boshqacha talab qilishi mumkin.
 
 ## O‘rnatish
 
@@ -78,6 +94,8 @@ Avval hujjat nusxasida sinang.
 6. Ctrl+Z ni bir-ikki marta bosing. Raqam eski holiga qaytadi va o‘zi qayta yozilmaydi.
 7. “Rasm, jadval” da bitta rasmga nom va havola qo‘ying, keyin rasmni nomi bilan boshqa joyga ko‘chiring.
 8. Hujjatni yopib, qayta oching va abzasni yana ko‘chiring.
+9. “Titul” da maydonlarni to‘ldirib, titulni qo‘ying. Mavzuni o‘zgartirib, tugmani yana bosing: faqat mavzu almashadi.
+10. Avtoreferat shablonini ochib, titulni bosing (ma’lumot tayyor turadi), keyin ishlar ro‘yxatini qo‘ying.
 
 ## Muammo chiqsa
 
@@ -94,10 +112,13 @@ Avval hujjat nusxasida sinang.
 ## Ishlab chiqish
 
 - `qoidalar.js`: tekshiruv qoidalari, Word’ga bog‘liq emas
+- `avtoreferat.js`: avtoreferat tekshiruvi
+- `titul.js`: titul varag‘ining to‘rt shakli, shablonlar ham shundan yasaladi
 - `raqamlash.js`: rasm va jadvallarni raqamlash rejasi
 - `manbalar.js`: Mendeley yozuvini CSL’ga o‘girish, havola va ro‘yxat matni, hujjatdagisi bilan solishtirish
 - `hujjat.js`: Word hujjatiga yozish va o‘qish, oynaga bog‘liq emas
 - `oyna.html`, `oyna.js`, `oyna.css`: plagin oynasi
+- `titul-oyna.js`: “Titul” bo‘limi
 - `adabiyotlar.js`: “Adabiyotlar” bo‘limi
 - `avto.js`: tugmasiz yangilash
 - `mendeley.html`, `mendeley-kirish.js`: Mendeley’ga kirish oynasi

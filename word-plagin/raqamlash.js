@@ -16,16 +16,16 @@
    *   ishoralar: {joy, matn, nechanchi, raqam, id}; noaniq: ikki xil nomga mos kelgan raqamlar
    */
   function reja(abzaslar, ids, yangiId) {
-    const { joylar, boblar } = Q.tuzilma(abzaslar);
+    const { joylar, boblar, avtoreferat } = Q.tuzilma(abzaslar);
     const yozuvlar = [], hisob = {}, korilgan = new Set(), egalar = new Map();
     abzaslar.forEach((p, i) => {
       // Oldin ulangan nom jadval katagida bo'lsa ham nom
       const y = Q.yozuv(ids[i] ? Object.assign({}, p, { table: false }) : p), j = joylar[i];
-      if (!y || ["mundarija", "adabiyotlar"].includes(j.qism)) return;
+      if (!y || ["mundarija", "adabiyotlar", "ishlar"].includes(j.qism)) return;
       const kalit = y.tur + y.raqam;
       // Ilovalarga bob raqami talabi tatbiq etilmaydi: qo'lda yozilganiga tegmaymiz
       if (j.qism === "ilovalar" && !ids[i]) { egalar.set(kalit, (egalar.get(kalit) || []).concat(null)); return; }
-      const bobda = j.qism === "bob", h = y.tur + (bobda ? j.bob : j.qism);
+      const bobda = j.qism === "bob", h = y.tur + (avtoreferat ? "" : bobda ? j.bob : j.qism); // avtoreferatda butun hujjat bo'yicha (43-band)
       hisob[h] = (hisob[h] || 0) + 1;
       const eski = Boolean(ids[i]) && !korilgan.has(ids[i]);
       const id = eski ? ids[i] : yangiId();
@@ -39,7 +39,7 @@
 
     const ishoralar = [], noaniq = new Set();
     abzaslar.forEach((p, i) => {
-      if (["mundarija", "adabiyotlar"].includes(joylar[i].qism) || Q.yozuv(p)) return;
+      if (["mundarija", "adabiyotlar", "ishlar"].includes(joylar[i].qism) || Q.yozuv(p)) return;
       Q.ishoralar(p.text).forEach((x) => {
         // Matn rasmdan oldin yozilgan bo'lsa, ishora endi qo'yilayotgan nomga ("0-rasm") tegishli
         const qoyilgan = yozuvlar.find((y) => y.raqam === "0" && y.tur === x.tur && y.yangi === x.raqam);
@@ -53,7 +53,7 @@
         ishoralar.push({ joy: i, matn: x.matn, nechanchi, raqam: x.raqam, id: e[0] });
       });
     });
-    return { yozuvlar, ishoralar, noaniq: [...noaniq], bobsiz: yozuvlar.length > 0 && !boblar.length &&
+    return { yozuvlar, ishoralar, noaniq: [...noaniq], bobsiz: yozuvlar.length > 0 && !boblar.length && !avtoreferat &&
       !joylar.some((j) => j.qism === "tahliliy") };
   }
 

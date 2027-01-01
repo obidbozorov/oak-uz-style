@@ -1,4 +1,4 @@
-/* global Office, Word, OakQoidalar, OakRaqamlash, OakHujjat */
+/* global Office, Word, OakQoidalar, OakAvtoreferat, OakRaqamlash, OakHujjat */
 // @ts-check
 /* Plagin oynasi: bo'limlar, tekshirish, formatlash, rasm va jadvallar. Adabiyotlar adabiyotlar.js da */
 (function () {
@@ -104,9 +104,9 @@
       const toplam = context.document.body.paragraphs, abzaslar = await H.oqi(context, toplam, true);
       let bolimlar = null;
       try { bolimlar = await bolimlarniOqi(context); } catch (e) { /* qolgan tekshiruv bunga bog'liq emas */ }
-      const r = Q.tekshir(abzaslar, sozlama(), bolimlar);
+      const avto = Q.tuzilma(abzaslar).avtoreferat, r = (avto ? OakAvtoreferat : Q).tekshir(abzaslar, sozlama(), bolimlar);
       const n = (d) => r.filter((x) => x.daraja === d).length;
-      holat(`${n("xato")} ta xato, ${n("tavsiya")} ta tavsiya.` +
+      holat(`${avto ? "Avtoreferat: " : ""}${n("xato")} ta xato, ${n("tavsiya")} ta tavsiya.` +
         (bolimlar ? "" : "\nWord’ning bu versiyasida hoshiyalarni o‘qib bo‘lmaydi, ularni o‘zingiz tekshiring."));
       chiqar(r, toplam.items.map((p) => p.text));
     });

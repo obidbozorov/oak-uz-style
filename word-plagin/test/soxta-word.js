@@ -311,6 +311,27 @@
     const tana = { // Body
       get Paragraphs() { return new Toplam(turdagi(...butun(qissalar.body), "p").map((p) => new Abzas(p))); },
       get ContentControls() { return new Toplam(belgilari(...butun(qissalar.body))); },
+      InsertOoxml(xml, qayer) { // oddiy abzas, matn bo'lagi va satr ichidagi content control
+        if (qayer !== "Start") throw new XatoWord("NotImplemented");
+        const xos = (t, n) => (t.match(new RegExp(`<w:${n}\\b[^>]*?w:val="([^"]*)"`)) || [])[1];
+        const ochiq = (t) => t.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&amp;/g, "&");
+        let x = qissalar.body.bosh;
+        for (const [, p] of xml.matchAll(/<w:p>([\s\S]*?)<\/w:p>/g)) {
+          let f = SHRIFT, c = null;
+          for (const [b] of p.matchAll(/<w:sdt>|<\/w:sdt>|<w:tag [^>]*>|<w:r>[\s\S]*?<\/w:r>/g)) {
+            if (b === "<w:sdt>") { c = new Belgi(false); x = keyin(x, c.lt); }
+            else if (b === "</w:sdt>") x = keyin(x, c.gt);
+            else if (b.startsWith("<w:tag")) c.teg = ochiq(xos(b, "tag"));
+            else {
+              f = Object.assign({}, SHRIFT, { Name: "Times New Roman", Size: xos(b, "sz") / 2, Bold: xos(b, "b") === "1" });
+              for (const h of ochiq((b.match(/<w:t [^>]*>([^<]*)/) || ["", b.includes("<w:br") ? "\f" : ""])[1])) x = keyin(x, { t: "ch", c: h, f });
+            }
+          }
+          x = keyin(x, { t: "p", pr: Object.assign({}, ABZAS, { Alignment: "Centered", SpaceBefore: +p.match(/w:before="(\d+)"/)[1] / 20, SpaceAfter: 0 }), f });
+        }
+        ozgar();
+        return joy(qissalar.body.bosh, x);
+      },
     };
     const hujjat = { // Document
       get Body() { return tana; },

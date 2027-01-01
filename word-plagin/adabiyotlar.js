@@ -127,6 +127,7 @@
     xarita = new Map(a.map((c) => [c.id, c]));
     sana = vaqt;
     natija();
+    ishlarniChiqar();
   }
 
   const MENDELEY = "https://api.mendeley.com/";
@@ -306,6 +307,44 @@
     yakunla(await wordda((c) => H.havolalarniYangila(c, sozlamasi())));
   }
 
+  // ---------- Avtoreferat: e'lon qilingan ishlar ----------
+  let ishlar = new Map(); // id -> {c, b}: shu hujjat uchun tanlangan ishlar
+  const ishlarniSaqla = () => { const s = H.ombor(); s.ishlar = [...ishlar.values()]; return H.saqla(s); };
+  function ishlarniChiqar() {
+    el("i-bolim").hidden = !kutubxona.length && !ishlar.size;
+    const soz = el("i-soz").value, topilgan = soz.trim() ? M.qidir(kutubxona, soz) : kutubxona;
+    const a = [...[...ishlar.values()].map((x) => xarita.get(x.c.id) || x.c), ...topilgan.filter((c) => !ishlar.has(c.id)).slice(0, 50)];
+    el("i-natija").replaceChildren(...a.map((c) => {
+      const li = yangi("li", "ish"), nom = yangi("span", "", c.title), b = document.createElement("select"), x = ishlar.get(c.id);
+      nom.append(yangi("span", "izoh", qisqa(c)));
+      b.setAttribute("aria-label", "Bo‘lim: " + c.title);
+      [["", "—"], ["1", "I bo‘lim"], ["2", "II bo‘lim"]].forEach(([v, n]) => b.append(new Option(n, v, false, v === String(x ? x.b : ""))));
+      b.addEventListener("change", () => {
+        if (b.value) ishlar.set(c.id, { c, b: +b.value }); else ishlar.delete(c.id);
+        ishlarSoni(topilgan.length);
+        ishlarniSaqla();
+      });
+      li.append(nom, b);
+      return li;
+    }));
+    ishlarSoni(topilgan.length);
+  }
+  function ishlarSoni(jami) {
+    const n = (b) => [...ishlar.values()].filter((x) => x.b === b).length;
+    el("i-soni").textContent = `I bo‘limda ${n(1)} ta, II bo‘limda ${n(2)} ta ish.` + (jami > 50 ? " Hammasi sig‘madi, familiyangiz bilan qidiring." : "");
+  }
+  async function ishlarQoy() {
+    if (!ishlar.size) { holat("Avval ro‘yxatdagi ishlaringiz yonida I yoki II bo‘limni tanlang."); return; }
+    const { CSL, manba, nom } = await dvigatel();
+    const a = [...ishlar.values()].map((x) => ({ c: xarita.get(x.c.id) || x.c, b: x.b }));
+    const qatorlar = M.ishlarRoyxati(CSL, manba, a, /kirill/.test(nom) ? "kirill" : "lotin");
+    const izoh = await wordda((c) => H.ishlarQoy(c, qatorlar));
+    ishlar = new Map(a.map((x) => [x.c.id, x]));
+    await ishlarniSaqla();
+    const yilsiz = a.filter((x) => !x.c.issued).length;
+    holat([`Ishlar ro‘yxati qo‘yildi: ${a.length} ta ish.`, yilsiz ? `${yilsiz} ta ishning yili Mendeley’da yozilmagan, ular bo‘lim oxirida turibdi.` : "", izoh].filter(Boolean).join("\n"));
+  }
+
   OakOyna.avtoIshlar.push({ nom: "havola", ish: async (saqla) => {
     const n = await wordda((c) => H.havolalarniYangila(c, sozlamasi({ avto: true, saqla })));
     if (n && !n.kut) qabulQil(n);
@@ -314,10 +353,15 @@
 
   OakOyna.tayyor(() => {
     const stil = H.ombor().stil, nusxa = doimiy.ol(NUSXA);
+    ishlar = new Map((H.ombor().ishlar || []).map((x) => [x.c.id, x]));
+    el("i-soz").value = ((doimiy.ol("oakTitul") || {}).qiymatlar || { muallif: "" }).muallif.split(" ")[0]; // titulda yozilgan familiya
     STILLAR.forEach(([v, n]) => el("m-stil").append(new Option(n, v, false, v === stil)));
     if (nusxa && Array.isArray(nusxa.a)) { ism = nusxa.ism || ""; kutubxonaniOl(nusxa.a, nusxa.vaqt); }
     korinish();
     savat();
+    ishlarniChiqar();
+    el("i-soz").addEventListener("input", ishlarniChiqar);
+    el("i-qoy").addEventListener("click", () => { holat("Ro‘yxat yozilmoqda…"); bajar(ishlarQoy); });
     el("m-kir").addEventListener("click", () => {
       if (kirish) { kirish("Kirish bekor qilindi."); return; }
       kirVaYukla().catch((e) => holat(xatoMatni(e)));

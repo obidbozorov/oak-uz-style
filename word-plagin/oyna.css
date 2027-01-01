@@ -9,7 +9,7 @@ section { border-top: 1px solid #dfe3e8; padding: 12px 0; }
 label { display: block; margin: 6px 0; }
 .juft { display: grid; grid-template-columns: 1fr 1.6fr; gap: 8px; }
 .ikki { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-select, input[type=text] { width: 100%; font: inherit; padding: 5px 6px; border: 1px solid #8c959f; border-radius: 4px; background: #fff; color: inherit; }
+select, input[type=text], textarea { width: 100%; font: inherit; padding: 5px 6px; border: 1px solid #8c959f; border-radius: 4px; background: #fff; color: inherit; }
 .belgi { display: flex; gap: 8px; align-items: flex-start; }
 .belgi input { margin-top: 3px; }
 button { display: block; width: 100%; font: inherit; padding: 8px; margin-top: 8px; border: 1px solid #185abd; border-radius: 4px; background: #fff; color: #185abd; cursor: pointer; }
@@ -37,9 +37,10 @@ summary { cursor: pointer; font-weight: 600; }
 [role=tabpanel] > section:first-child { border-top: 0; }
 .kichik { border: 0; padding: 6px 0; font-size: 12px; }
 .kichik summary { font-weight: 400; color: #57606a; }
-#m-natija, #m-savat { list-style: none; margin: 0; padding: 0; }
-#m-natija { max-height: 260px; overflow-y: auto; border: 1px solid #dfe3e8; border-radius: 4px; }
-#m-natija:empty { display: none; }
+textarea { min-height: 62px; resize: vertical; }
+#m-natija, #i-natija, #m-savat { list-style: none; margin: 0; padding: 0; }
+#m-natija, #i-natija { max-height: 260px; overflow-y: auto; border: 1px solid #dfe3e8; border-radius: 4px; }
+#m-natija:empty, #i-natija:empty { display: none; }
 .manba { border: 0; border-bottom: 1px solid #eaeef2; border-radius: 0; margin: 0; text-align: left; color: #1f2328; }
 .hisob { display: flex; align-items: center; justify-content: space-between; gap: 8px; overflow-wrap: anywhere; }
 #m-sana { display: block; margin: 0; }
@@ -49,3 +50,5 @@ summary { cursor: pointer; font-weight: 600; }
 .tanlangan { background: #f3f6fb; border-radius: 4px; padding: 8px; margin-top: 8px; overflow-wrap: anywhere; }
 .uch { display: grid; grid-template-columns: 1fr 1fr auto; gap: 6px; margin-top: 6px; }
 .uch button { width: auto; margin: 0; padding: 4px 9px; }
+.ish { display: grid; grid-template-columns: 1fr 92px; gap: 8px; align-items: center; padding: 8px; border-bottom: 1px solid #eaeef2; overflow-wrap: anywhere; }
+.ish .izoh { display: block; margin: 0; }

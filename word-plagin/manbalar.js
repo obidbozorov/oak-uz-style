@@ -250,5 +250,20 @@
     return r;
   }
 
-  return { TEG, YANGI, cslga, til, nashr, bet, joy, qidir, tuz, joyla, och, boshmi, ajrat, solishtir, takrorlar, tuzatishlar, oddiy };
+  const sanasi = (c) => { const d = (c.issued && c.issued["date-parts"][0]) || [9999]; return d[0] * 10000 + (d[1] || 0) * 100 + (d[2] || 0); };
+  /**
+   * Avtoreferatdagi "E'lon qilingan ilmiy ishlar ro'yxati" (42-band): ikki bo'lim, har birida sana tartibida, raqam davom etadi.
+   * @param {{c: any, b: number}[]} ishlar  b: 1 — talabga hisobga olinadiganlar, 2 — boshqalar
+   */
+  function ishlarRoyxati(CSL, manba, ishlar, yozuv) {
+    const soz = yozuv === "kirill" ? "бўлим" : "bo‘lim";
+    const a = [1, 2].map((b) => ishlar.filter((x) => x.b === b).map((x) => x.c).sort((x, y) => sanasi(x) - sanasi(y)));
+    const hammasi = a[0].concat(a[1]);
+    const { royxat } = tuz(CSL, manba, Object.fromEntries(hammasi.map((c) => [c.id, c])), hammasi.map((c) => [{ id: c.id }]));
+    const qator = new Map(royxat.map((x) => [x.id, x.matn])); // raqam o'zimizniki: alifbo uslubi uni boshqacha beradi
+    let n = 0;
+    return a.flatMap((q, i) => (q.length ? [`${["I", "II"][i]} ${soz}`, ...q.map((c) => `${++n}. ${qator.get(String(c.id))}`)] : []));
+  }
+
+  return { TEG, YANGI, cslga, til, nashr, bet, joy, qidir, tuz, joyla, och, boshmi, ajrat, solishtir, takrorlar, tuzatishlar, oddiy, ishlarRoyxati };
 });
