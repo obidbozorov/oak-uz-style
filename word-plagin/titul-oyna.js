@@ -1,4 +1,4 @@
-/* global OakTil, OakAtama, OakOyna, OakTitul, OakHujjat */
+/* global OakTil, OakAtama, OakNamuna, OakTuzilma, OakOyna, OakTitul, OakHujjat */
 /* "Tuzilma" bo'limi: titul, boblar va sarlavhalar. Titul ma'lumoti bir marta kiritiladi, dissertatsiyaga ham, avtoreferatga ham yoziladi */
 (function () {
   "use strict";
@@ -6,13 +6,13 @@
   const { el, yangi, holat, bajar, wordda, doimiy, hujjatTili } = OakOyna, T = OakTitul, H = OakHujjat, At = OakAtama;
   const KALIT = "oakTitul";
   const NAMUNA = At.bilan({
-    lotin: { tashkilot: "O‘zbekiston Milliy universiteti", muallif: "Karimov Anvar Botir o‘g‘li", ixtisoslik: "08.00.05 – Mintaqaviy iqtisodiyot",
+    lotin: { tashkilot: "O‘zbekiston Milliy universiteti", muallif: "Karimov Anvar Botir o‘g‘li", mavzu: "Hududlarda xizmat ko‘rsatish sohasini rivojlantirish yo‘llari", ixtisoslik: "08.00.05 – Mintaqaviy iqtisodiyot",
       tarmoq: "Iqtisodiyot", rahbar: "Aliyev Botir Salimovich, iqtisodiyot fanlari doktori, professor", shahar: "Toshkent" },
-    kirill: { tashkilot: "Ўзбекистон Миллий университети", muallif: "Каримов Анвар Ботир ўғли", ixtisoslik: "08.00.05 – Минтақавий иқтисодиёт",
+    kirill: { tashkilot: "Ўзбекистон Миллий университети", muallif: "Каримов Анвар Ботир ўғли", mavzu: "Ҳудудларда хизмат кўрсатиш соҳасини ривожлантириш йўллари", ixtisoslik: "08.00.05 – Минтақавий иқтисодиёт",
       tarmoq: "Иқтисодиёт", rahbar: "Алиев Ботир Салимович, иқтисодиёт фанлари доктори, профессор", shahar: "Тошкент" },
-    ru: { tashkilot: "Национальный университет Узбекистана", muallif: "Каримов Анвар Ботир угли", ixtisoslik: "08.00.05 – Региональная экономика",
+    ru: { tashkilot: "Национальный университет Узбекистана", muallif: "Каримов Анвар Ботир угли", mavzu: "Пути развития сферы услуг в регионах", ixtisoslik: "08.00.05 – Региональная экономика",
       tarmoq: "экономические", rahbar: "Алиев Ботир Салимович, доктор экономических наук, профессор", shahar: "Ташкент" },
-    en: { tashkilot: "National University of Uzbekistan", muallif: "Karimov Anvar Botir ugli", ixtisoslik: "08.00.05 – Regional economics",
+    en: { tashkilot: "National University of Uzbekistan", muallif: "Karimov Anvar Botir ugli", mavzu: "Ways to develop the service sector in the regions", ixtisoslik: "08.00.05 – Regional economics",
       tarmoq: "economic", rahbar: "Aliyev Botir Salimovich, Doctor of Economic Sciences, Professor", shahar: "Tashkent" },
   });
   const namunalar = () => Object.keys(maydon).forEach((k) => {
@@ -32,6 +32,16 @@
     const n = await wordda((c) => H.tuzilmaQoy(c, tanlov()));
     holat([n.nomlar.length ? _`Qo‘yildi: ${n.nomlar.join(", ")}.` : _("Hamma qism joyida, yangisi qo‘yilmadi."), ...titulXabari(n.titul),
       avtomi() && !At.ozbekcha(hujjatTili()) ? _("Avtoreferat o‘zbek va ingliz tillarida tayyorlanadi (44-band), shuning uchun qismlar shu ikki tilda qo‘yildi.") : ""].filter(Boolean).join("\n"));
+  }
+  /** Tuzilma namuna matnlar bilan. Titulning bo'sh maydonlariga ham namuna qavsda yoziladi: tekshiruv ularni topadi */
+  async function namunali() {
+    const t = tanlov(), til = avtomi() ? OakTuzilma.avtoTili(t.yozuv) : t.yozuv;
+    const namunalar = Object.fromEntries(Object.entries(Object.assign({ yil: "2027" }, NAMUNA[til])).map(([k, v]) => [k, `[${v}]`]));
+    const n = await wordda((c) => H.tuzilmaQoy(c, Object.assign(t, { namuna: OakNamuna.ol(til, t.daraja, t.qiymatlar.mavzu), namunalar })));
+    // Namunadagi rasm va jadval raqamlari darhol ulanadi. Alohida so'rovda: kutubxona abzaslar to'plamini eslab qoladi
+    if (n.nomlar.length) await wordda((c) => H.raqamlarniYangila(c, { til }));
+    holat((n.nomlar.length ? [_`Namuna qo‘yildi: ${n.nomlar.join(", ")}.`, _("Kvadrat qavsdagi joylarni o‘zingiznikiga almashtiring. Qolib ketganini “Hujjatni tekshirish” topadi."), n.titul.izoh]
+      : [_("Hamma qism joyida, yangisi qo‘yilmadi."), _("Namuna faqat yo‘q qismlarga qo‘yiladi. To‘liq ko‘rish uchun tugmani bo‘sh hujjatda bosing.")]).filter(Boolean).join("\n"));
   }
   async function qism(nima) {
     const s = await wordda((c) => H.qismQoy(c, nima, hujjatTili()));
@@ -81,6 +91,7 @@
     el("daraja").addEventListener("change", () => { el("t-daraja").value = el("daraja").value; });
     const ulash = (id, ish) => el(id).addEventListener("click", () => { holat(_("Bajarilmoqda…")); bajar(ish); });
     ulash("t-hammasi", hammasi);
+    ulash("t-namuna", namunali);
     ulash("t-bob", () => qism("bob"));
     ulash("t-par", () => qism("paragraf"));
     ulash("t-uslub", uslub);

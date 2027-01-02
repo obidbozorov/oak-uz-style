@@ -727,7 +727,7 @@
   /**
    * Titul maydonlarini to'ldiradi. Hujjatda titul bo'lmasa, boshiga qo'yadi. Bo'sh qoldirilgan maydonning matniga tegmaydi.
    * @param {Word.RequestContext} context
-   * @param {{tur: "dissertatsiya"|"avtoreferat", daraja: "PhD"|"DSc", yozuv: string, qiymatlar: Object<string, string>, betsiz?: boolean}} o  betsiz: keyingi sarlavha o'zi yangi betdan boshlanadi
+   * @param {{tur: "dissertatsiya"|"avtoreferat", daraja: "PhD"|"DSc", yozuv: string, qiymatlar: Object<string, string>, namunalar?: Object<string, string>, betsiz?: boolean}} o  namunalar: yangi titulda bo'sh maydon o'rniga. betsiz: keyingi sarlavha o'zi yangi betdan boshlanadi
    * @returns {Promise<{yangi: boolean, maydon: number, izoh: string}>}
    */
   async function titulQoy(context, o) {
@@ -754,7 +754,7 @@
     const eski = abzaslar.findIndex((p) => /^\[Titul varag/.test(p.text)); // birinchi shablondagi o'rinbosar
     const matnli = abzaslar.some((p, i) => i !== eski && joylar[i].qism === "titul" && M.oddiy(p.text));
     await kuzatuvsiz(context, async () => {
-      context.document.body.insertOoxml(T.ooxml(o.tur, o.daraja, o.yozuv, o.qiymatlar, !boshmi && eski < 0 && !o.betsiz), "Start");
+      context.document.body.insertOoxml(T.ooxml(o.tur, o.daraja, o.yozuv, o.namunalar ? Object.fromEntries(Object.keys(T.MAYDONLAR).map((x) => [x, M.oddiy(o.qiymatlar[x]) || o.namunalar[x]])) : o.qiymatlar, !boshmi && eski < 0 && !o.betsiz), "Start");
       if (eski >= 0) toplam.items[eski].delete();
       await context.sync();
     });
@@ -783,7 +783,7 @@
 
   /** Yetishmagan qismlarni o'z o'rniga, keyin titulni qo'yadi. Bor matnga tegmaydi.
    * @param {Word.RequestContext} context
-   * @param {{tur: "boblar"|"maqolalar"|"avtoreferat", daraja: "PhD"|"DSc", yozuv: string, qiymatlar: Object<string, string>}} o */
+   * @param {{tur: "boblar"|"maqolalar"|"avtoreferat", daraja: "PhD"|"DSc", yozuv: string, qiymatlar: Object<string, string>, namunalar?: Object<string, string>, namuna?: Object<string, any>}} o  namuna: OakNamuna.ol(...) */
   async function tuzilmaQoy(context, o) {
     kuzatuvniOqi(context);
     const toplam = context.document.body.paragraphs, a = await oqi(context, toplam);
@@ -793,7 +793,7 @@
       for (const g of reja) await qatorlarniQoy(context, g.oldin === null ? null : toplam.items[g.oldin], g.qatorlar, { betdan: !uzilganmi(a, g.oldin), bosh });
     });
     const oldida = (joy) => a.slice(0, joy === null ? a.length : joy).some((p) => M.oddiy(p.text));
-    const titul = await titulQoy(context, { tur: o.tur === "avtoreferat" ? "avtoreferat" : "dissertatsiya", daraja: o.daraja, yozuv: o.yozuv, qiymatlar: o.qiymatlar,
+    const titul = await titulQoy(context, { tur: o.tur === "avtoreferat" ? "avtoreferat" : "dissertatsiya", daraja: o.daraja, yozuv: o.yozuv, qiymatlar: o.qiymatlar, namunalar: o.namunalar,
       betsiz: reja.some((g) => !oldida(g.oldin)) });
     return { nomlar: reja.flatMap((g) => g.nomlar), titul };
   }

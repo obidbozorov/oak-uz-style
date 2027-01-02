@@ -85,18 +85,20 @@
     return r;
   }
   const paragraf = (s, b, n) => [[2, `§ ${b}.${n}. ${s.parNomi}`], [0, s.matn]];
-  const bobQatorlari = (til, n, s = SOZ[til]) => [[1, `${At.bob(til, rim(n))}. ${s.bobNomi}`], ...[1, 2, 3].flatMap((i) => paragraf(s, n, i)),
-    [2, s.xulosasi.replace("{0}", rim(n))], [0, s.xulosaMatni]];
+  /** namuna: namuna.js dagi bob. Bo'lmasa, bo'sh o'rinlar qo'yiladi */
+  const bobQatorlari = (til, n, namuna = null, s = SOZ[til]) => (namuna ? [[1, `${At.bob(til, rim(n))}. ${namuna.nomi}`],
+    ...namuna.paragraflar.flatMap(([nom, q], i) => [[2, `§ ${n}.${i + 1}. ${nom}`], ...q]), [2, s.xulosasi.replace("{0}", rim(n))], ...namuna.xulosa] : [[1, `${At.bob(til, rim(n))}. ${s.bobNomi}`], ...[1, 2, 3].flatMap((i) => paragraf(s, n, i)),
+    [2, s.xulosasi.replace("{0}", rim(n))], [0, s.xulosaMatni]]);
 
   const xato = (matn) => Object.assign(new Error(matn), { kod: "holat" });
 
   /**
    * Yetishmagan qismlar va ularning o'rni.
-   * @param {{tur: "boblar"|"maqolalar"|"avtoreferat", daraja: "PhD"|"DSc", yozuv: string}} o
+   * @param {{tur: "boblar"|"maqolalar"|"avtoreferat", daraja: "PhD"|"DSc", yozuv: string, namuna?: Object<string, any>}} o  namuna: OakNamuna.ol(...), bo'sh o'rinlar o'rniga namuna matnlar
    * @returns {{oldin: number|null, qatorlar: any[][], nomlar: string[]}[]} oldin: shu abzasdan oldin qo'yiladi, null: hujjat oxiriga
    */
   function reja(abzaslar, o) {
-    const avto = o.tur === "avtoreferat", yozuv = avto ? avtoTili(o.yozuv) : o.yozuv, s = SOZ[yozuv], t = Q.tuzilma(abzaslar);
+    const avto = o.tur === "avtoreferat", yozuv = avto ? avtoTili(o.yozuv) : o.yozuv, s = SOZ[yozuv], t = Q.tuzilma(abzaslar), namuna = o.namuna || {};
     if (t.avtoreferat && !avto) throw xato(_("Ochiq hujjat avtoreferatga o‘xshaydi. “Hujjat” ro‘yxatidan Avtoreferat ni tanlang."));
     if (avto && !t.avtoreferat && (t.boblar.length || t.qismlar.some((q) => !["kirish", "xulosa"].includes(q.tur)))) {
       throw xato(_("Ochiq hujjat dissertatsiyaga o‘xshaydi. Avtoreferat uchun yangi hujjat oching."));
@@ -110,8 +112,8 @@
       const keyingilar = borlar.filter((b) => tartib.indexOf(b.k) > n).map((b) => b.joy);
       const oldin = keyingilar.length ? Math.min(...keyingilar) : null;
       const [til, qism] = k.includes(".") ? k.split(".") : ["uz", k];
-      const qatorlar = k === "bob" ? Array.from({ length: kerak }, (_, i) => bobQatorlari(yozuv, t.boblar.length + i + 1)).flat()
-        : til === "en" ? INGLIZ[qism] : s[k === "uz.kirish" ? "akirish" : qism];
+      const qatorlar = k === "bob" ? Array.from({ length: kerak }, (_, i) => bobQatorlari(yozuv, t.boblar.length + i + 1, namuna.bob && namuna.bob(t.boblar.length + i + 1))).flat()
+        : namuna[k] ? namuna[k] : til === "en" ? INGLIZ[qism] : s[k === "uz.kirish" ? "akirish" : qism];
       let g = natija.find((x) => x.oldin === oldin);
       if (!g) natija.push(g = { oldin, qatorlar: [], nomlar: [] });
       g.qatorlar.push(...qatorlar);
@@ -162,12 +164,23 @@
     `<w:b w:val="${+qalin}"/><w:i w:val="0"/><w:color w:val="000000"/><w:sz w:val="24"/><w:szCs w:val="24"/></w:rPr>`;
   // Oraliqlar shablondagi bilan bir xil (punkt): yuqorida, pastda
   const ORALIQ = { 1: [0, 12], 2: [12, 12] };
+  // Rasm va jadval namunasi (30, 31-bandlar): [oldin, keyin, tekislash, keyingisidan ajralmaydi]
+  const KORINISH = { rasm: [0, 0, "center", true], rasmNomi: [0, 12, "center", false], raqam: [12, 0, "right", true], nom: [0, 6, "center", true] };
+  function jadvalXml(a) {
+    const n = a[0].length, eni = Math.floor(9354 / n); // matn eni: 21 − 3 − 1,5 sm
+    const katak = (x) => `<w:tc><w:tcPr><w:tcW w:w="${eni}" w:type="dxa"/></w:tcPr><w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="240" w:lineRule="auto"/>` +
+      `<w:ind w:left="0" w:right="0" w:firstLine="0"/><w:jc w:val="left"/></w:pPr><w:r>${rPr(false)}<w:t xml:space="preserve">${xml(x)}</w:t></w:r></w:p></w:tc>`;
+    return `<w:tbl><w:tblPr><w:tblW w:w="${eni * n}" w:type="dxa"/><w:tblBorders>` + ["top", "left", "bottom", "right", "insideH", "insideV"].map((x) => `<w:${x} w:val="single" w:sz="4" w:space="0" w:color="auto"/>`).join("") +
+      `</w:tblBorders><w:tblLayout w:type="fixed"/></w:tblPr><w:tblGrid>${`<w:gridCol w:w="${eni}"/>`.repeat(n)}</w:tblGrid>${a.map((q) => `<w:tr>${q.map(katak).join("")}</w:tr>`).join("")}</w:tbl>`;
+  }
   function abzasXml([u, matn], betdan) {
-    const [oldin, keyin] = ORALIQ[u] || [0, 0], run = (x) => `<w:r>${rPr(Boolean(ORALIQ[u]))}${x}</w:r>`, belgi = (x) => run(`<w:fldChar w:fldCharType="${x}"/>`);
+    if (u === "jadval") return jadvalXml(matn);
+    const k = KORINISH[u];
+    const [oldin, keyin] = k || ORALIQ[u] || [0, 0], run = (x) => `<w:r>${rPr(Boolean(ORALIQ[u]))}${x}</w:r>`, belgi = (x) => run(`<w:fldChar w:fldCharType="${x}"/>`);
     const t = run(`<w:t xml:space="preserve">${xml(matn)}</w:t>`);
-    return "<w:p><w:pPr>" + (ORALIQ[u] ? `<w:pStyle w:val="Heading${u}"/><w:keepNext/>` : "") + (betdan ? "<w:pageBreakBefore/>" : "") +
+    return "<w:p><w:pPr>" + (ORALIQ[u] ? `<w:pStyle w:val="Heading${u}"/><w:keepNext/>` : k && k[3] ? "<w:keepNext/>" : "") + (betdan ? "<w:pageBreakBefore/>" : "") +
       `<w:spacing w:before="${oldin * 20}" w:after="${keyin * 20}" w:line="360" w:lineRule="auto"/><w:ind w:left="0" w:right="0" w:firstLine="${u === 0 ? 720 : 0}"/>` +
-      `<w:jc w:val="${ORALIQ[u] ? "center" : "both"}"/></w:pPr>` +
+      `<w:jc w:val="${k ? k[2] : ORALIQ[u] ? "center" : "both"}"/></w:pPr>` +
       (u === "toc" ? belgi("begin") + run('<w:instrText xml:space="preserve"> TOC \\o "1-2" \\h \\z \\u </w:instrText>') + belgi("separate") + t + belgi("end") : t) + "</w:p>";
   }
   /** Har bir katta qism yangi betdan (25-band). birinchisi: birinchi sarlavha ham yangi betdanmi */

@@ -175,6 +175,12 @@
     // ---------- Rasm, jadval va formula ----------
     ["Rasm, jadval va formulalar", "Рисунки, таблицы и формулы", "Figures, tables and equations"],
     ["Nomi", "Название", "Title"],
+    ["namunadan to‘ldirilmagan joy qolgan: {0} ta abzas", "остались незаполненные места из образца, абзацев: {0}", "unfilled places left from the sample, paragraphs: {0}"],
+    ["Namuna qo‘yildi: {0}.", "Образец вставлен: {0}.", "Sample inserted: {0}."],
+    ["Kvadrat qavsdagi joylarni o‘zingiznikiga almashtiring. Qolib ketganini “Hujjatni tekshirish” topadi.", "Замените текст в квадратных скобках своим. Пропущенное найдет “Проверить документ”.", "Replace the text in square brackets with your own. “Check the document” finds any you miss."],
+    ["Namuna faqat yo‘q qismlarga qo‘yiladi. To‘liq ko‘rish uchun tugmani bo‘sh hujjatda bosing.", "Образец вставляется только на место недостающих частей. Чтобы увидеть его целиком, нажмите кнопку в пустом документе.", "The sample is inserted only for missing parts. To see all of it, press the button in an empty document."],
+    ["Namuna matnlari bilan tuzish", "Вставить с образцами текста", "Insert with sample text"],
+    ["O‘sha tuzilma, lekin har bir qismda nima yozilishi tayyor jumlalar bilan ko‘rsatiladi. Kvadrat qavsdagi joylarni o‘zingiznikiga almashtirasiz.", "Та же структура, но готовые фразы показывают, что писать в каждой части. Текст в квадратных скобках замените своим.", "The same structure, with ready sentences showing what to write in each part. Replace the text in square brackets with your own."],
     ["Masalan: Tadqiqot bosqichlari", "Например: Этапы исследования", "For example: Research stages"],
     ["Rasm nomini qo‘yish", "Подписать рисунок", "Add figure caption"],
     ["Jadval nomini qo‘yish", "Подписать таблицу", "Add table caption"],

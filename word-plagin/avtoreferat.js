@@ -33,6 +33,7 @@
     Q.betTekshir(bolimlar, qosh);
     Q.korinishTekshir(abzaslar, (p, i) => Q.oddiyMatn(p, joylar[i]), qosh);
     Q.titulTekshir(abzaslar, joylar, 37, qosh);
+    Q.namunaTekshir(abzaslar, joylar, 38, qosh);
 
     // --- 38 va 44-bandlar: qismlar va tillar
     const tillar = new Set(qismlar.filter((q) => q.tur !== "ishlar").map((q) => q.til));

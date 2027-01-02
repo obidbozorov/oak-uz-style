@@ -317,6 +317,11 @@
     const a = abzaslar.map((p, i) => (joylar[i].qism === "titul" && /\[[^\]]{2,}\]/.test(p.text) ? i : -1)).filter((i) => i >= 0);
     if (a.length) qosh("xato", band, _`titulda to‘ldirilmagan joy bor: “${qisqa(abzaslar[a[0]].text)}”`, a[0], a.length);
   }
+  /** Namunadan (namuna.js) qolgan joylar: "[obyekt…]" */
+  function namunaTekshir(abzaslar, joylar, band, qosh) {
+    const a = abzaslar.map((p, i) => (joylar[i].qism !== "titul" && /\[[^\[\]]*\p{L}[^\[\]]*…\]/u.test(p.text) ? i : -1)).filter((i) => i >= 0);
+    if (a.length) qosh("xato", band, _`namunadan to‘ldirilmagan joy qolgan: ${a.length} ta abzas`, a[0], a.length);
+  }
   function boshHarfTekshir(abzaslar, qismlar, band, qosh) {
     qismlar.forEach((q) => {
       const t = ixcham(abzaslar[q.joy].text);
@@ -370,6 +375,7 @@
     betTekshir(bolimlar, qosh);
     korinishTekshir(abzaslar, (p, i) => oddiyMatn(p, joylar[i]) && !maqolada(i), qosh);
     titulTekshir(abzaslar, joylar, 4, qosh);
+    namunaTekshir(abzaslar, joylar, maqolali ? 13 : 8, qosh);
 
     // --- 5-band: tarkibiy qismlar
     const shart = maqolali
@@ -465,7 +471,7 @@
       abzaslar.forEach((p, i) => {
         if (!ASOSIY.has(joylar[i].qism) || (maqolali && joylar[i].qism === "bob")) return;
         for (const m of tozala(p.text).matchAll(/\[([^\[\]]{1,200})\]/g)) {
-          const h = havola(m[1]);
+          const h = /\p{L}.*…$/u.test(m[1]) ? null : havola(m[1]); // "[5–10 ta so'z…]" namunadan qolgan joy
           if (!h) continue;
           if (h.buzuq) qosh("xato", 28, _`havola “${m[0]}” shakli noto‘g‘ri, namuna: ${At.SOZ[til].havola}`, i);
           else if (h.betsiz.length) betsiz.push(i);
@@ -493,5 +499,5 @@
   }
 
   return { ME_YOR, tekshir, tuzilma, oddiyMatn, yozuv, formulaRaqami, formulaTekshir, ishoralar, havola, qismTuri, bobXulosasi, rim, sozSoni, norm, ixcham, qisqa, son,
-    topilmalar, saralash, betTekshir, korinishTekshir, titulTekshir, boshHarfTekshir, ishoraTekshir };
+    topilmalar, saralash, betTekshir, korinishTekshir, titulTekshir, namunaTekshir, boshHarfTekshir, ishoraTekshir };
 });

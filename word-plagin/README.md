@@ -31,6 +31,7 @@ Avtoreferatni özi taniydi (titulidagi “AVTOREFERATI” yoki “ASOSIY MAZMUN�
 **Titul va boblarni joylaştiradi** (“Tuzilma” bölimi):
 
 - **Titul va boblarni joylaştiriş:** titul (1–4-ilovalar) va yetişmagan qismlarni uslubi bilan öz örniga qöyadi, har birini yangi betdan. PhD uçun 3 ta, DSc uçun 4 ta bob, har birida 3 ta paragraf va oxirida “I bob böyiça xulosalar”. Yozgan matningizga tegmaydi, qayta bossangiz ikkinçi marta qöymaydi.
+- **Namuna matnlari bilan tuziş:** öşa tuzilma, lekin böş joylar örniga tayyor jumlalar turadi: dolzarblik, adabiyotlar tahlili, maqsad va vazifalar, ilmiy yangilik, rasm va jadval namunasi, bob xulosalari. Mazmuni 7, 8, 11, 13 va 38–41-bandlardagi talablarga moslangan. Kiritilgan mavzu kiriş va xulosaga özi tuşadi. Töldiriladigan joylar `[obyekt…]` körinişida, qolib ketganini tekşiruv topadi. Jumlalar va paragraf nomlari qoidadan emas, plagin namunasi: fan sohangizga moslang.
 - **Yangi bob**, **Yangi paragraf (§):** keyingi raqami bilan qöyadi, nomini darhol yozasiz.
 - **Tayyor sarlavhalarga uslub beriş:** qölda yozilgan `KIRIŞ`, `I BOB. …`, `§ 1.1. …` ga Word’ning Heading 1 va 2 uslublarini beradi, şunda ular mundarijaga tuşadi.
 
@@ -139,6 +140,7 @@ Qadamma-qadam yöriqnoma: [SINOV.md](SINOV.md). Avval böş hujjatda yoki nusxad
 - `hujjat.js`: Word hujjatiga yoziş va öqiş, oynaga boğliq emas
 - `oyna.html`, `oyna.js`, `oyna.css`: plagin oynasi
 - `tuzilma.js`: qismlar, yangi bob va paragraf rejasi, ularning körinişi
+- `namuna.js`: namuna matnlar, beş yozuvda
 - `titul-oyna.js`: “Tuzilma” bölimi
 - `adabiyotlar.js`: “Adabiyotlar” bölimi
 - `avto.js`: tugmasiz yangilaş

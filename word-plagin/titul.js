@@ -86,7 +86,7 @@
     const [maydon, ...belgi] = teg.slice(TEG.length).split("-"), bosh = belgi.includes("b");
     if (!(maydon in MAYDONLAR)) return null;
     // "экономические" -> "по экономическим наукам", "доктора экономических наук"
-    const t = toza(qiymatlar[maydon]).replace(/([иы])е$/, (m, h) => (belgi.includes("p") ? h + "м" : belgi.includes("d") ? h + "х" : m));
+    const t = toza(qiymatlar[maydon]).replace(/([иы])е(\]?)$/, (m, h, q) => (belgi.includes("p") ? h + "м" + q : belgi.includes("d") ? h + "х" + q : m));
     return { maydon, matn: bosh ? katta(t) : t };
   }
   const namuna = (maydon, yozuv = "yangi") => `[${NAMUNALAR[yozuv][maydon]}]`;
