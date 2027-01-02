@@ -38,22 +38,22 @@ Titul ma’lumoti (mavzu, ism, ixtisoslik) bir marta kiritiladi va faqat shu kom
 
 **Formatlaydi:** A4 va hoshiyalar, asosiy matn, bet raqami. Titul, sarlavhalar, jadvallar, adabiyotlar ro‘yxati va ilovalarga tegmaydi.
 
-**Rasm va jadvallarni raqamlaydi:** nomni talabga mos joyga qo‘yadi (`1.1-rasm. …` pastda va o‘rtada, `1.1-jadval` yuqori o‘ngda), matnga `(1.1-rasmga qarang)` havolasini qo‘shadi. Qo‘lda yozilgan nom va havolalar **Raqam va havolalarni yangilash** birinchi marta bosilganda ulanadi. O‘chirilgan rasmga havolada `?` chiqadi.
+**Rasm va jadvallarni raqamlaydi:** nomni talabga mos joyga qo‘yadi (`1.1-rasm. …` pastda va o‘rtada, `1.1-jadval` yuqori o‘ngda), matnga `(1.1-rasmga qarang)` havolasini qo‘shadi. Qo‘lda yozilgan nom va havolalar **Raqam va havolalarni yangilaş** birinchi marta bosilganda ulanadi. O‘chirilgan rasmga havolada `?` chiqadi.
 
-**Uch tilda ishlaydi:** oynaning yuqorisidan o‘zbekcha, ruscha yoki inglizchani tanlang. Odatiy til o‘zbekcha, tanlov shu kompyuterda saqlanadi. Tarjima oyna va xabarlarga tegishli: hujjatga yoziladigan sarlavha, titul va `1.1-rasm` kabi nomlar o‘zbekcha qoladi.
+**Uch tilda ishlaydi:** oynaning yuqorisidan o‘zbekcha, ruscha yoki inglizchani tanlang. Odatiy til o‘zbekcha, yangi lotin alifbosida (ö, ğ, ş, ç; O‘RQ-1184, 2027-yil 22-apreldan amalda). Tanlov shu kompyuterda saqlanadi. Tarjima oyna va xabarlarga tegishli: hujjatga yoziladigan sarlavha, titul va `1.1-rasm` kabi nomlar o‘zbekcha qoladi.
 
-**Formulalarni raqamlaydi:** formulani alohida qatorga yozing (Insert → Equation yoki MathType), kursorni unga qo‘yib **Formulani raqamlash** ni bosing. Formula o‘rtada qoladi, raqami `(1.1)` o‘ng chetga qo‘yiladi. Ular chegarasiz jadval qatorida turadi: ko‘chirish yoki o‘chirish uchun butun qatorni belgilang. Havola `((1.1)-formulaga qarang)` yoki `(1.1-formulaga qarang)` shaklida, tanlovni o‘zingiz qilasiz: qoidada formula uchun alohida namuna yo‘q.
+**Formulalarni raqamlaydi:** formulani alohida qatorga yozing (Insert → Equation yoki MathType), kursorni unga qo‘yib **Formulani raqamlaş** ni bosing. Formula o‘rtada qoladi, raqami `(1.1)` o‘ng chetga qo‘yiladi. Ular chegarasiz jadval qatorida turadi: ko‘chirish yoki o‘chirish uchun butun qatorni belgilang. Havola `((1.1)-formulaga qarang)` yoki `(1.1-formulaga qarang)` shaklida, tanlovni o‘zingiz qilasiz: qoidada formula uchun alohida namuna yo‘q.
 
 **Mendeley’dan havola qo‘yadi** (“Adabiyotlar” bo‘limi):
 
-1. **Mendeley’ga kirish** ni bosing va o‘z hisobingiz bilan kiring. Har kim faqat o‘z kutubxonasini ko‘radi.
+1. **Mendeley’ga kiriş** ni bosing va o‘z hisobingiz bilan kiring. Har kim faqat o‘z kutubxonasini ko‘radi.
 2. Manbani qidirib tanlang, kerak bo‘lsa betini yozing (`25-26`) va tilini to‘g‘rilang.
-3. Kursorni matnga qo‘yib, **Havolani kursor turgan joyga qo‘yish** ni bosing. Kursor tayyor havola ustida bo‘lsa, manba o‘sha qavsga qo‘shiladi.
-4. **Ro‘yxatni qo‘yish yoki yangilash** ro‘yxatni sarlavha ostiga yozadi. Bu bir marta qilinadi, keyin u o‘zi yangilanadi.
+3. Kursorni matnga qo‘yib, **Havolani kursor turgan joyga qöyiş** ni bosing. Kursor tayyor havola ustida bo‘lsa, manba o‘sha qavsga qo‘shiladi.
+4. **Röyxatni qöyiş yoki yangilaş** ro‘yxatni sarlavha ostiga yozadi. Bu bir marta qilinadi, keyin u o‘zi yangilanadi.
 
-**Avtoreferatdagi ishlar ro‘yxatini tuzadi:** “Adabiyotlar” bo‘limi pastidagi **Avtoreferat: e’lon qilingan ishlar** ni oching, o‘z ishlaringiz yonida I yoki II bo‘limni tanlang va **Ishlar ro‘yxatini qo‘yish yoki yangilash** ni bosing. Ishlar har bir bo‘limda sana tartibida yoziladi.
+**Avtoreferatdagi ishlar ro‘yxatini tuzadi:** “Adabiyotlar” bo‘limi pastidagi **Avtoreferat: e’lon qilingan işlar** ni oching, o‘z ishlaringiz yonida I yoki II bo‘limni tanlang va **Işlar röyxatini qöyiş yoki yangilaş** ni bosing. Ishlar har bir bo‘limda sana tartibida yoziladi.
 
-Betni yoki manbani almashtirish uchun kursorni havola ustiga qo‘yib, **Kursordagi havolani o‘zgartirish** ni bosing. Kutubxona nusxasi kompyuterda saqlanadi, shuning uchun har safar kirish shart emas. Umumiy kompyuterda ish tugagach **Chiqish** ni bosing.
+Betni yoki manbani almashtirish uchun kursorni havola ustiga qo‘yib, **Kursordagi havolani özgartiriş** ni bosing. Kutubxona nusxasi kompyuterda saqlanadi, shuning uchun har safar kirish shart emas. Umumiy kompyuterda ish tugagach **Çiqiş** ni bosing.
 
 ## Tugmasiz yangilanish
 
@@ -63,7 +63,7 @@ Word plaginlarga “hujjat saqlandi” degan xabar bermaydi. Shuning uchun plagi
 - Kursor raqam yoki ro‘yxat ichida tursa, kutadi.
 - Yangilanishni Ctrl+Z bilan qaytarsangiz, uni qayta yozmaydi.
 - Ro‘yxatda qo‘lda tuzatgan qatoringiz saqlanadi.
-- Xohlamasangiz, oyna tepasidagi **Raqamlar va ro‘yxat o‘zi yangilansin** belgisini olib qo‘ying.
+- Xohlamasangiz, oyna tepasidagi **Raqamlar va röyxat özi yangilansin** belgisini olib qo‘ying.
 
 Hujjatda plagin raqamlari bo‘lsa, keyingi ochishda plagin ham o‘zi ishga tushadi. Yangi Word’da buning uchun oyna ochiq turishi shart emas.
 
@@ -89,7 +89,7 @@ Hujjatda plagin raqamlari bo‘lsa, keyingi ochishda plagin ham o‘zi ishga tus
   3. Word’ni yopib oching: Home → Add-ins → Advanced → SHARED FOLDER → OAK yordamchisi → Add.
 - **Mac:** faylni `~/Library/Containers/com.microsoft.Word/Data/Documents/wef` papkasiga qo‘ying (bo‘lmasa yarating), Word’ni yopib oching: Home → Add-ins.
 
-Home yorlig‘ida **OAK yordamchisi** tugmasi paydo bo‘ladi. Birinchi versiyani o‘rnatgan bo‘lsangiz, yangi `manifest.xml` ni qaytadan o‘rnating.
+Home yorlig‘ida **OAK yordamçisi** tugmasi paydo bo‘ladi. Birinchi versiyani o‘rnatgan bo‘lsangiz, yangi `manifest.xml` ni qaytadan o‘rnating.
 
 Ishlaydi: Word veb-versiyasi, Microsoft 365, Office 2021 va 2024, Mac, iPad. Word 2016 va 2019 ning korporativ (volume) nusxasi eski brauzer dvigatelini ishlatadi, plagin unda ochilmaydi. WPS Office va LibreOffice’da ham ishlamaydi.
 
@@ -104,7 +104,7 @@ Qadamma-qadam yo‘riqnoma: [SINOV.md](SINOV.md). Avval bo‘sh hujjatda yoki nu
 | Oyna bo‘sh yoki “appsforoffice.microsoft.com” deb yozilgan | Internet yoki tarmoq to‘sig‘i. Administrator `appsforoffice.microsoft.com`, `obidbozorov.github.io`, `*.mendeley.com` va `*.elsevier.com` ga ruxsat berishi kerak |
 | “Eski brauzer dvigateli” deb yozilgan | Word’ni yangilang yoki “Microsoft Edge WebView2 Runtime” ni o‘rnating |
 | Kirish oynasi ochilmadi | Brauzerda pop-up oynalarga ruxsat bering |
-| Kirish oynasi yopilmadi | Undagi kodni “Kirish oynasi yopilmadimi?” maydoniga ko‘chiring |
+| Kirish oynasi yopilmadi | Undagi kodni “Kiriş oynasi yopilmadimi?” maydoniga ko‘chiring |
 | “Track Changes” haqida yozuv | Review → Track Changes ni o‘chirib, tugmani qayta bosing |
 | Yangilanish to‘xtadi | Sababi oyna tepasida yoziladi. Belgini olib, qayta qo‘ying |
 | Boshqa xato | Qavs ichidagi kod bilan [Issues](https://github.com/obidbozorov/oak-uz-style/issues) ga yozing |

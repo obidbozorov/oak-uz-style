@@ -9,6 +9,10 @@
   const STILLAR = [[_.n("Asosiy"), "OAKUZ.csl"], [_.n("Ko‘p tilli (B. / С. / P.)"), "OAKUZ-koptilli.csl"],
     [_.n("Alifbo tartibida"), "OAKUZ-alifbo.csl"], [_.n("Kirill"), "OAKUZ-kirill.csl"]];
 
+  _.esla(document.body);
+  _.qoy("uz");
+  _.chiz(); // saqlangan til Word tayyor bo'lgach o'qiladi
+
   /** @param {string} id @returns {any} */
   const el = (id) => document.getElementById(id);
   const betSozlamasiBor = () => H.bor("WordApiDesktop", "1.3");
@@ -366,7 +370,6 @@
 
   Office.onReady((info) => {
     const xot = xotira("localStorage"), t = xot.ol(TIL_KALITI);
-    _.esla(document.body);
     if (t) _.qoy(t);
     el("til").value = _.til();
     _.chiz();
