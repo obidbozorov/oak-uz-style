@@ -4,22 +4,23 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>OAK yordamçisi</title>
-<link rel="stylesheet" href="oyna.css?v=1.5.1">
+<link rel="stylesheet" href="oyna.css?v=1.6.0">
 <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
-<script src="lugat.js?v=1.5.1" defer></script>
-<script src="til.js?v=1.5.1" defer></script>
-<script src="qoidalar.js?v=1.5.1" defer></script>
-<script src="raqamlash.js?v=1.5.1" defer></script>
-<script src="manbalar.js?v=1.5.1" defer></script>
-<script src="titul.js?v=1.5.1" defer></script>
-<script src="avtoreferat.js?v=1.5.1" defer></script>
-<script src="tuzilma.js?v=1.5.1" defer></script>
-<script src="formula.js?v=1.5.1" defer></script>
-<script src="hujjat.js?v=1.5.1" defer></script>
-<script src="oyna.js?v=1.5.1" defer></script>
-<script src="titul-oyna.js?v=1.5.1" defer></script>
-<script src="adabiyotlar.js?v=1.5.1" defer></script>
-<script src="avto.js?v=1.5.1" defer></script>
+<script src="lugat.js?v=1.6.0" defer></script>
+<script src="til.js?v=1.6.0" defer></script>
+<script src="atama.js?v=1.6.0" defer></script>
+<script src="qoidalar.js?v=1.6.0" defer></script>
+<script src="raqamlash.js?v=1.6.0" defer></script>
+<script src="manbalar.js?v=1.6.0" defer></script>
+<script src="titul.js?v=1.6.0" defer></script>
+<script src="avtoreferat.js?v=1.6.0" defer></script>
+<script src="tuzilma.js?v=1.6.0" defer></script>
+<script src="formula.js?v=1.6.0" defer></script>
+<script src="hujjat.js?v=1.6.0" defer></script>
+<script src="oyna.js?v=1.6.0" defer></script>
+<script src="titul-oyna.js?v=1.6.0" defer></script>
+<script src="adabiyotlar.js?v=1.6.0" defer></script>
+<script src="avto.js?v=1.6.0" defer></script>
 </head>
 <body>
 <main>
@@ -28,6 +29,10 @@
     <select id="til" aria-label="Til / Язык / Language"><option value="uz" lang="uz">Özbekça</option><option value="ru" lang="ru">Русский</option><option value="en" lang="en">English</option></select>
   </div>
   <p class="izoh">Qoidalar: ro‘yxat raqami 4012, 2027-yil 1-yanvardan amalda.</p>
+
+  <label>Hujjat tili
+    <select id="yozuv"><option value="yangi" lang="uz">Özbekça</option><option value="lotin" lang="uz">O‘zbekcha (eski alifbo)</option><option value="kirill" lang="uz-Cyrl">Ўзбекча (кирилл)</option><option value="ru" lang="ru">Русский</option><option value="en" lang="en">English</option></select></label>
+  <p class="izoh">Sarlavhalar, rasm nomlari, havolalar va titul shu tilda yoziladi, tekshiruv ham shunga qaraydi.</p>
 
   <div class="avto">
     <label class="belgi"><input type="checkbox" id="avto" checked> Raqamlar va ro‘yxat o‘zi yangilansin</label>
@@ -77,9 +82,9 @@
 
   <details>
     <summary>Tayyor shablon</summary>
-    <p class="izoh">Shablondan boshlash eng oson yo‘l. Titul varag‘i ham ichida.<br>
-      Dissertatsiya: <a href="OAK-PhD.dotx" target="_blank" rel="noopener">PhD</a>, <a href="OAK-DSc.dotx" target="_blank" rel="noopener">DSc</a>.
-      Avtoreferat: <a href="OAK-PhD-avtoreferat.dotx" target="_blank" rel="noopener">PhD</a>, <a href="OAK-DSc-avtoreferat.dotx" target="_blank" rel="noopener">DSc</a>.</p>
+    <p class="izoh">Shablondan boshlash eng oson yo‘l. Titul varag‘i ham ichida, tili yuqorida tanlangan hujjat tili.<br>
+      Dissertatsiya: <a data-shablon="OAK-PhD" href="OAK-PhD.dotx" target="_blank" rel="noopener">PhD</a>, <a data-shablon="OAK-DSc" href="OAK-DSc.dotx" target="_blank" rel="noopener">DSc</a>.
+      Avtoreferat: <a data-shablon="OAK-PhD-avtoreferat" href="OAK-PhD-avtoreferat.dotx" target="_blank" rel="noopener">PhD</a>, <a data-shablon="OAK-DSc-avtoreferat" href="OAK-DSc-avtoreferat.dotx" target="_blank" rel="noopener">DSc</a>.</p>
   </details>
   </div>
 
@@ -92,8 +97,6 @@
       <label>Hujjat
         <select id="t-tur"><option value="boblar">Dissertatsiya, boblar</option><option value="maqolalar">Dissertatsiya, maqolalar</option><option value="avtoreferat">Avtoreferat</option></select></label>
     </div>
-    <label>Yozuv
-      <select id="t-yozuv"><option value="lotin">Lotin</option><option value="kirill">Kirill</option></select></label>
     <button id="t-hammasi" class="asosiy">Titul va boblarni joylashtirish</button>
     <p class="izoh">Titul va yetishmagan qismlar uslubi bilan o‘z o‘rniga qo‘yiladi, har biri yangi betdan. Yozgan matningizga tegilmaydi.</p>
     <div class="ikki">
@@ -131,8 +134,6 @@
       <button id="qarang">(1.1-rasmga qarang)</button>
       <button id="oddiy">1.1-rasm</button>
     </div>
-    <label>Yozuv
-      <select id="yozuv"><option value="lotin">Lotin</option><option value="kirill">Kirill</option></select></label>
     <label id="f-shakl-q" hidden>Formula havolasi
       <select id="f-shakl"><option value="qavsli">((1.1)-formulaga qarang)</option><option value="qavssiz">(1.1-formulaga qarang)</option></select></label>
     <button id="yangila" class="asosiy">Raqam va havolalarni yangilash</button>
@@ -172,7 +173,7 @@
       <select id="m-stil"></select></label>
     <button id="m-royxat">Ro‘yxatni qo‘yish yoki yangilash</button>
     <button id="m-boshidan" hidden>Ro‘yxatni boshidan yozish</button>
-    <p class="izoh">Ro‘yxat “FOYDALANILGAN ADABIYOTLAR RO‘YXATI” sarlavhasi ostiga qo‘yiladi va o‘zi yangilanib turadi. Qo‘lda tuzatgan qatorlaringiz saqlanadi, “boshidan yozish” ularni ham almashtiradi.</p>
+    <p class="izoh">Ro‘yxat adabiyotlar sarlavhasi ostiga qo‘yiladi va o‘zi yangilanib turadi. Qo‘lda tuzatgan qatorlaringiz saqlanadi, “boshidan yozish” ularni ham almashtiradi.</p>
   </section>
   <details id="i-bolim" hidden>
     <summary>Avtoreferat: e’lon qilingan ishlar</summary>
@@ -182,7 +183,7 @@
     <ul id="i-natija"></ul>
     <p id="i-soni" class="izoh" role="status"></p>
     <button id="i-qoy">Ishlar ro‘yxatini qo‘yish yoki yangilash</button>
-    <p class="izoh">Ro‘yxat “E’LON QILINGAN ILMIY ISHLAR RO‘YXATI” sarlavhasi ostiga, har bir bo‘limda sana tartibida yoziladi. Qayta bosganda butun ro‘yxat yangidan yoziladi, qo‘lda tuzatganlaringiz ham almashadi.</p>
+    <p class="izoh">Ro‘yxat e’lon qilingan ishlar sarlavhasi ostiga, har bir bo‘limda sana tartibida yoziladi. Qayta bosganda butun ro‘yxat yangidan yoziladi, qo‘lda tuzatganlaringiz ham almashadi.</p>
   </details>
   <details>
     <summary>Mendeley Cite yoki Zotero ishlatsangiz</summary>

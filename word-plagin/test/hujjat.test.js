@@ -237,7 +237,7 @@ sinov("jadvaldagi havola, bo‘shab qolgan ro‘yxat", async () => {
   hujjat([S("KIRISH"), "Gap bir.", { jadval: ["Katak bir", "Katak ikki"] }, S(RY)]);
   W.kursor("Katak ikki"); await qoy([{ c: A }]); W.kursor("Gap bir"); await qoy([{ c: B }]); await royxat();
   bor(W.chiz(), /Gap bir⟦\[1\]⟧.*Katak ikki⟦\[2\]⟧/);
-  W.ochiradi("[1]"); W.ochiradi("[2]"); await avto(); bor(W.chiz(), /\[Adabiyotlar ro‘yxati bo‘sh\]/);
+  W.ochiradi("[1]"); W.ochiradi("[2]"); await avto(); bor(W.chiz(), /\[Adabiyotlar röyxati böş\]/);
   W.kursor("Gap bir"); await qoy([{ c: D }]); assert.equal(qatorlar().length, 1);
 });
 sinov("ikkita ro‘yxat: tugmasiz yangilash to‘xtaydi", async () => {
@@ -282,10 +282,10 @@ sinov("yangi bob qo‘shilsa, keyingi boblar raqami suriladi", async () => {
 });
 for (const [v, xulq] of Object.entries({ "1.3": { api: 1.3 }, "1.6": {}, veb: { web: true } })) sinov(`${v}: nom va ishora qo‘yish`, async () => {
   hujjat([S("I BOB. NOM"), ["[rasm]", { Alignment: "Centered", list: "1.", Bold: true, Color: "#FF0000" }], "Matn.", { jadval: ["katak", "ikki"] }, "Oxiri."], xulq);
-  W.kursor("[rasm]"); await Word.run((c) => H.nomQoy(c, "rasm", "Alfa", "rasm"));
+  W.kursor("[rasm]"); await Word.run((c) => H.nomQoy(c, "rasm", "Alfa", "lotin"));
   const [rasm, nom] = W.abzaslar().slice(1, 3);
   assert.deepEqual([rasm.list, nom.matn, nom.list, nom.Alignment, nom.qalin, nom.rang, nom.shrift, nom.olcham], ["1.", "1.1-rasm. Alfa", null, "Centered", false, "#000000", "Times New Roman", 12]);
-  W.kursor("katak"); const n = await Word.run((c) => H.nomQoy(c, "jadval", "Beta", "jadval"));
+  W.kursor("katak"); const n = await Word.run((c) => H.nomQoy(c, "jadval", "Beta", "lotin"));
   bor(W.chiz(), /Matn\.¶⟦1\.1⟧-jadval¶Beta¶<jadval>/);
   assert.deepEqual(W.abzaslar().filter((p) => /jadval$|Beta/.test(p.matn)).map((p) => p.Alignment), ["Right", "Centered"]);
   const id = n.yozuvlar.find((y) => y.tur === "jadval").id;
@@ -294,7 +294,7 @@ for (const [v, xulq] of Object.entries({ "1.3": { api: 1.3 }, "1.6": {}, veb: { 
 });
 sinov("katakdagi rasm, nusxa, raqam ichida davom ettirilgan matn", async () => {
   hujjat([S("I BOB. NOM"), { jadval: ["[rasm]", "izoh"] }, "Matn 1.1-rasmda."]);
-  W.kursor("[rasm]"); await Word.run((c) => H.nomQoy(c, "rasm", "Alfa", "rasm"));
+  W.kursor("[rasm]"); await Word.run((c) => H.nomQoy(c, "rasm", "Alfa", "lotin"));
   assert.equal(W.chiz(), "I BOB. NOM¶<jadval>[rasm]¶⟦1.1⟧-rasm. Alfa¶izoh¶</jadval>Matn ⟦1.1⟧-rasmda.¶");
   bob(); await raqamla(); W.nusxala("Alfa", "Matn ikki"); await raqamla({ avto: true });
   bor(W.chiz(), /⟦1\.1⟧-rasm\. Alfa¶⟦1\.2⟧-rasm\. Alfa¶Matn ikki, ⟦1\.1⟧ va ⟦1\.3⟧-rasmlarda\.¶⟦1\.3⟧-rasm\. Beta/);

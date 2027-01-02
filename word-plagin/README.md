@@ -1,133 +1,151 @@
-# OAK yordamchisi (Word plagini)
+# OAK yordamçisi (Word plagini)
 
-Dissertatsiya va avtoreferatni OAK qoidalari (ro‘yxat raqami 4012, 2027-yil 1-yanvardan amalda) bo‘yicha tekshiradi va formatlaydi, titul varag‘ini tayyorlaydi, rasm, jadval, formula va adabiyotlarni raqamlaydi. Norasmiy yordamchi, OAK yoki Mendeley mahsuloti emas. Hujjat matni hech qayerga yuborilmaydi.
+Dissertatsiya va avtoreferatni OAK qoidalari (röyxat raqami 4012, 2027-yil 1-yanvardan amalda) böyiça tekşiradi va formatlaydi, titul varağini tayyorlaydi, rasm, jadval, formula va adabiyotlarni raqamlaydi. Norasmiy yordamçi, OAK yoki Mendeley mahsuloti emas. Hujjat matni heç qayerga yuborilmaydi.
 
 ## Nima qiladi
 
-**Tekshiradi** (hujjatga tegmaydi):
+**Tekşiradi** (hujjatga tegmaydi):
 
-| Band | Tekshiruv |
+| Band | Tekşiruv |
 |---|---|
-| 4, 37 | titulda to‘ldirilmagan joylar |
-| 5, 26 | tarkibiy qismlar, kalit so‘zlar, bosh harflar |
+| 4, 37 | titulda töldirilmagan joylar |
+| 5, 26 | tarkibiy qismlar, kalit sözlar, boş harflar |
 | 10, 27 | boblar soni (PhD 3, DSc 4), rim raqamlari, `§` belgisi |
-| 17, 28 | havola shakli `[1; 25–26-b.]`, ro‘yxatda yo‘q yoki havola qilinmagan manbalar |
-| 21 | hajm, so‘zda (taxminan) |
-| 23 | A4, hoshiyalar, shrift, qator oralig‘i, xatboshi |
+| 17, 28 | havola şakli `[1; 25–26-b.]`, röyxatda yöq yoki havola qilinmagan manbalar |
+| 21 | hajm, sözda (taxminan) |
+| 23 | A4, hoşiyalar, şrift, qator oraliği, xatboşi |
 | 30, 31, 36 | rasm, jadval va ilovalar raqami |
-| 32 | formulalar raqami: bob bo‘yicha `(1.1)`, raqamsiz qolganlari |
-| 33 | hujjatda yo‘q rasm, jadval yoki formulaga havola |
+| 32 | formulalar raqami: bob böyiça `(1.1)`, raqamsiz qolganlari |
+| 33 | hujjatda yöq rasm, jadval yoki formulaga havola |
 
-Avtoreferatni o‘zi taniydi (titulidagi “AVTOREFERATI” yoki “ASOSIY MAZMUN” sarlavhasidan) va bularni tekshiradi:
+Avtoreferatni özi taniydi (titulidagi “AVTOREFERATI” yoki “ASOSIY MAZMUN” sarlavhasidan) va bularni tekşiradi:
 
-| Band | Tekshiruv |
+| Band | Tekşiruv |
 |---|---|
-| 38, 46 | qismlar: KIRISH, ASOSIY MAZMUN, XULOSA, E’LON QILINGAN ILMIY ISHLAR RO‘YXATI |
-| 42 | ishlar ro‘yxatining ikki bo‘limi, raqamlari va xronologik tartibi |
+| 38, 46 | qismlar: KIRIŞ, ASOSIY MAZMUN, XULOSA, E’LON QILINGAN ILMIY IŞLAR RÖYXATI |
+| 42 | işlar röyxatining ikki bölimi, raqamlari va xronologik tartibi |
 | 43 | rasm, jadval va formulalar bobsiz raqamlangani (`1-rasm`, `1-jadval`, `(1)`) |
-| 44 | hajm har bir tilda: PhD 5 000, DSc 7 500 so‘z (titul va ishlar ro‘yxati hisobga kirmaydi) |
-| 45 | bet va matn ko‘rinishi |
+| 44 | hajm har bir tilda: PhD 5 000, DSc 7 500 söz (titul va işlar röyxati hisobga kirmaydi) |
+| 45 | bet va matn körinişi |
 
-**Titul va boblarni joylashtiradi** (“Tuzilma” bo‘limi):
+**Titul va boblarni joylaştiradi** (“Tuzilma” bölimi):
 
-- **Titul va boblarni joylashtirish:** titul (1–4-ilovalar) va yetishmagan qismlarni uslubi bilan o‘z o‘rniga qo‘yadi, har birini yangi betdan. PhD uchun 3 ta, DSc uchun 4 ta bob, har birida 3 ta paragraf va oxirida “I bob bo‘yicha xulosalar”. Yozgan matningizga tegmaydi, qayta bossangiz ikkinchi marta qo‘ymaydi.
-- **Yangi bob**, **Yangi paragraf (§):** keyingi raqami bilan qo‘yadi, nomini darhol yozasiz.
-- **Tayyor sarlavhalarga uslub berish:** qo‘lda yozilgan `KIRISH`, `I BOB. …`, `§ 1.1. …` ga Word’ning Heading 1 va 2 uslublarini beradi, shunda ular mundarijaga tushadi.
+- **Titul va boblarni joylaştiriş:** titul (1–4-ilovalar) va yetişmagan qismlarni uslubi bilan öz örniga qöyadi, har birini yangi betdan. PhD uçun 3 ta, DSc uçun 4 ta bob, har birida 3 ta paragraf va oxirida “I bob böyiça xulosalar”. Yozgan matningizga tegmaydi, qayta bossangiz ikkinçi marta qöymaydi.
+- **Yangi bob**, **Yangi paragraf (§):** keyingi raqami bilan qöyadi, nomini darhol yozasiz.
+- **Tayyor sarlavhalarga uslub beriş:** qölda yozilgan `KIRIŞ`, `I BOB. …`, `§ 1.1. …` ga Word’ning Heading 1 va 2 uslublarini beradi, şunda ular mundarijaga tuşadi.
 
-Titul ma’lumoti (mavzu, ism, ixtisoslik) bir marta kiritiladi va faqat shu kompyuterda saqlanadi.
+Titul ma’lumoti (mavzu, ism, ixtisoslik) bir marta kiritiladi va faqat şu kompyuterda saqlanadi.
 
-**Formatlaydi:** A4 va hoshiyalar, asosiy matn, bet raqami. Titul, sarlavhalar, jadvallar, adabiyotlar ro‘yxati va ilovalarga tegmaydi.
+**Formatlaydi:** A4 va hoşiyalar, asosiy matn, bet raqami. Titul, sarlavhalar, jadvallar, adabiyotlar röyxati va ilovalarga tegmaydi.
 
-**Rasm va jadvallarni raqamlaydi:** nomni talabga mos joyga qo‘yadi (`1.1-rasm. …` pastda va o‘rtada, `1.1-jadval` yuqori o‘ngda), matnga `(1.1-rasmga qarang)` havolasini qo‘shadi. Qo‘lda yozilgan nom va havolalar **Raqam va havolalarni yangilaş** birinchi marta bosilganda ulanadi. O‘chirilgan rasmga havolada `?` chiqadi.
+**Rasm va jadvallarni raqamlaydi:** nomni talabga mos joyga qöyadi (`1.1-rasm. …` pastda va örtada, `1.1-jadval` yuqori öngda), matnga `(1.1-rasmga qarang)` havolasini qöşadi. Qölda yozilgan nom va havolalar **Raqam va havolalarni yangilaş** birinçi marta bosilganda ulanadi. Öçirilgan rasmga havolada `?` çiqadi.
 
-**Uch tilda ishlaydi:** oynaning yuqorisidan o‘zbekcha, ruscha yoki inglizchani tanlang. Odatiy til o‘zbekcha, yangi lotin alifbosida (ö, ğ, ş, ç; O‘RQ-1184, 2027-yil 22-apreldan amalda). Tanlov shu kompyuterda saqlanadi. Tarjima oyna va xabarlarga tegishli: hujjatga yoziladigan sarlavha, titul va `1.1-rasm` kabi nomlar o‘zbekcha qoladi.
+**Uç tilda işlaydi:** oynaning yuqorisidan özbekça, rusça yoki inglizçani tanlang. Odatiy til özbekça. Tanlov şu kompyuterda saqlanadi.
 
-**Formulalarni raqamlaydi:** formulani alohida qatorga yozing (Insert → Equation yoki MathType), kursorni unga qo‘yib **Formulani raqamlaş** ni bosing. Formula o‘rtada qoladi, raqami `(1.1)` o‘ng chetga qo‘yiladi. Ular chegarasiz jadval qatorida turadi: ko‘chirish yoki o‘chirish uchun butun qatorni belgilang. Havola `((1.1)-formulaga qarang)` yoki `(1.1-formulaga qarang)` shaklida, tanlovni o‘zingiz qilasiz: qoidada formula uchun alohida namuna yo‘q.
+**Hujjat tili alohida tanlanadi** (“Hujjat tili” röyxati). Qoidaga köra dissertatsiya özbek, rus, qoraqalpoq yoki ingliz tilida yoziladi (3-band). Titul, sarlavhalar, rasm nomlari, havolalar va şablonlar tanlangan tilda çiqadi, tekşiruv ham şunga qaraydi:
 
-**Mendeley’dan havola qo‘yadi** (“Adabiyotlar” bo‘limi):
+| Hujjat tili | Rasm nomi | Matndagi havola | Manbaga havola | Bob |
+|---|---|---|---|---|
+| Özbekça (yangi alifbo, odatiy) | `1.1-rasm. …` | `(1.1-rasmga qarang)` | `[1; 25–26-b.]` | `I BOB. …` |
+| O‘zbekcha (eski alifbo) | `1.1-rasm. …` | `(1.1-rasmga qarang)` | `[1; 25–26-b.]` | `I BOB. …` |
+| Ўзбекча (кирилл) | `1.1-расм. …` | `(1.1-расмга қаранг)` | `[1; 25–26-б.]` | `I БОБ. …` |
+| Русский | `Рис. 1.1. …` | `(см. рис. 1.1)` | `[1; с. 25–26]` | `ГЛАВА I. …` |
+| English | `Figure 1.1. …` | `(see Figure 1.1)` | `[1; pp. 25–26]` | `CHAPTER I. …` |
 
-1. **Mendeley’ga kiriş** ni bosing va o‘z hisobingiz bilan kiring. Har kim faqat o‘z kutubxonasini ko‘radi.
-2. Manbani qidirib tanlang, kerak bo‘lsa betini yozing (`25-26`) va tilini to‘g‘rilang.
-3. Kursorni matnga qo‘yib, **Havolani kursor turgan joyga qöyiş** ni bosing. Kursor tayyor havola ustida bo‘lsa, manba o‘sha qavsga qo‘shiladi.
-4. **Röyxatni qöyiş yoki yangilaş** ro‘yxatni sarlavha ostiga yozadi. Bu bir marta qilinadi, keyin u o‘zi yangilanadi.
+- Oçilgan hujjatning tilini plagin matnidan özi aniqlaydi. Özingiz tanlasangiz, tanlov şu hujjatning içida saqlanadi. Böş hujjat oyna tilida boşlanadi.
+- Til almaşganda plagin qöygan manba havolalari yangi şaklga ötadi. Tayyor sarlavhalar, rasm nomlari va titul özgarmaydi.
+- Yangi alifbo (ö, ğ, ş, ç) ÖRQ-1184 böyiça 2027-yil 22-apreldan kuçga kiradi. Iş undan oldin himoya qilinsa, kengaşingizdan sörang, kerak bölsa “eski alifbo” ni tanlang.
+- Avtoreferat har doim özbek va ingliz tillarida tuziladi (44-band).
 
-**Avtoreferatdagi ishlar ro‘yxatini tuzadi:** “Adabiyotlar” bo‘limi pastidagi **Avtoreferat: e’lon qilingan işlar** ni oching, o‘z ishlaringiz yonida I yoki II bo‘limni tanlang va **Işlar röyxatini qöyiş yoki yangilaş** ni bosing. Ishlar har bir bo‘limda sana tartibida yoziladi.
+**Formulalarni raqamlaydi:** formulani alohida qatorga yozing (Insert → Equation yoki MathType), kursorni unga qöyib **Formulani raqamlaş** ni bosing. Formula örtada qoladi, raqami `(1.1)` öng çetga qöyiladi. Ular çegarasiz jadval qatorida turadi: köçiriş yoki öçiriş uçun butun qatorni belgilang. Havola `((1.1)-formulaga qarang)` yoki `(1.1-formulaga qarang)` şaklida, tanlovni özingiz qilasiz: qoidada formula uçun alohida namuna yöq.
 
-Betni yoki manbani almashtirish uchun kursorni havola ustiga qo‘yib, **Kursordagi havolani özgartiriş** ni bosing. Kutubxona nusxasi kompyuterda saqlanadi, shuning uchun har safar kirish shart emas. Umumiy kompyuterda ish tugagach **Çiqiş** ni bosing.
+**Mendeley’dan havola qöyadi** (“Adabiyotlar” bölimi):
 
-## Tugmasiz yangilanish
+1. **Mendeley’ga kiriş** ni bosing va öz hisobingiz bilan kiring. Har kim faqat öz kutubxonasini köradi.
+2. Manbani qidirib tanlang, kerak bölsa betini yozing (`25-26`) va tilini töğrilang.
+3. Kursorni matnga qöyib, **Havolani kursor turgan joyga qöyiş** ni bosing. Kursor tayyor havola ustida bölsa, manba öşa qavsga qöşiladi.
+4. **Röyxatni qöyiş yoki yangilaş** röyxatni sarlavha ostiga yozadi. Bu bir marta qilinadi, keyin u özi yangilanadi.
 
-Word plaginlarga “hujjat saqlandi” degan xabar bermaydi. Shuning uchun plagin saqlashni kutmaydi: havola, rasm yoki abzas qo‘shilsa, ko‘chirilsa yoki o‘chirilsa, siz yozishdan 3 soniya to‘xtaganingizda raqamlar va ro‘yxatni o‘zi yangilaydi.
+**Avtoreferatdagi işlar röyxatini tuzadi:** “Adabiyotlar” bölimi pastidagi **Avtoreferat: e’lon qilingan işlar** ni oçing, öz işlaringiz yonida I yoki II bölimni tanlang va **Işlar röyxatini qöyiş yoki yangilaş** ni bosing. Işlar har bir bölimda sana tartibida yoziladi.
 
-- Hujjatni shu orada saqlagan bo‘lsangiz, yangilangan raqamlar bilan yana bir marta saqlaydi (kompyuterdagi Word’da). Nomsiz yangi hujjatni o‘zi saqlamaydi.
-- Kursor raqam yoki ro‘yxat ichida tursa, kutadi.
-- Yangilanishni Ctrl+Z bilan qaytarsangiz, uni qayta yozmaydi.
-- Ro‘yxatda qo‘lda tuzatgan qatoringiz saqlanadi.
-- Xohlamasangiz, oyna tepasidagi **Raqamlar va röyxat özi yangilansin** belgisini olib qo‘ying.
+Betni yoki manbani almaştiriş uçun kursorni havola ustiga qöyib, **Kursordagi havolani özgartiriş** ni bosing. Kutubxona nusxasi kompyuterda saqlanadi, şuning uçun har safar kiriş şart emas. Umumiy kompyuterda iş tugagaç **Çiqiş** ni bosing.
 
-Hujjatda plagin raqamlari bo‘lsa, keyingi ochishda plagin ham o‘zi ishga tushadi. Yangi Word’da buning uchun oyna ochiq turishi shart emas.
+## Tugmasiz yangilaniş
 
-## Cheklovlar
+Word plaginlarga “hujjat saqlandi” degan xabar bermaydi. Şuning uçun plagin saqlaşni kutmaydi: havola, rasm yoki abzas qöşilsa, köçirilsa yoki öçirilsa, siz yozişdan 3 soniya töxtaganingizda raqamlar va röyxatni özi yangilaydi.
 
-- Hoshiya va bet raqami uchun Microsoft 365’ning yangi versiyasi kerak (Windows 2507, Mac 16.99). Boshqasida shablondan boshlang: dissertatsiya [PhD](OAK-PhD.dotx), [DSc](OAK-DSc.dotx), avtoreferat [PhD](OAK-PhD-avtoreferat.dotx), [DSc](OAK-DSc-avtoreferat.dotx).
-- Havolalar faqat asosiy matnda ishlaydi: satr osti izohi, kolontitul va yozuv maydonida (text box) emas.
+- Hujjatni şu orada saqlagan bölsangiz, yangilangan raqamlar bilan yana bir marta saqlaydi (kompyuterdagi Word’da). Nomsiz yangi hujjatni özi saqlamaydi.
+- Kursor raqam yoki röyxat içida tursa, kutadi.
+- Yangilanişni Ctrl+Z bilan qaytarsangiz, uni qayta yozmaydi.
+- Röyxatda qölda tuzatgan qatoringiz saqlanadi.
+- Xohlamasangiz, oyna tepasidagi **Raqamlar va röyxat özi yangilansin** belgisini olib qöying.
+
+Hujjatda plagin raqamlari bölsa, keyingi oçişda plagin ham özi işga tuşadi. Yangi Word’da buning uçun oyna oçiq turişi şart emas.
+
+## Çeklovlar
+
+- Hoşiya va bet raqami uçun Microsoft 365’ning yangi versiyasi kerak (Windows 2507, Mac 16.99). Boşqasida şablondan boşlang: dissertatsiya [PhD](OAK-PhD.dotx), [DSc](OAK-DSc.dotx), avtoreferat [PhD](OAK-PhD-avtoreferat.dotx), [DSc](OAK-DSc-avtoreferat.dotx). Boşqa tildagisi şu papkada: `-eski`, `-kirill`, `-ru`, `-en`.
+- Havolalar faqat asosiy matnda işlaydi: satr osti izohi, kolontitul va yozuv maydonida (text box) emas.
 - Rasm matn qatorida tursin: Layout Options → In Line with Text.
-- Mendeley guruhlarining (Groups) kutubxonasi yuklanmaydi, faqat shaxsiy kutubxona.
+- Mendeley guruhlarining (Groups) kutubxonasi yuklanmaydi, faqat şaxsiy kutubxona.
 - Hujjatni `.docx` da saqlang. `.doc` da havolalar oddiy matnga aylanadi.
-- Bitta hujjatda Mendeley Cite bilan birga ishlatmang: ikkalasi alohida raqamlaydi.
-- Tekshirmaydi: qo‘lda yozilgan qismlar yangi betdan boshlanishi, avtoreferat matnlarining mazmunan mosligi.
-- Qoidalarda avtoreferat sarlavhalari faqat o‘zbekcha berilgan. Inglizcha INTRODUCTION, MAIN CONTENT, CONCLUSION plagin tanlagan tarjima, kengashingiz boshqacha talab qilishi mumkin.
+- Bitta hujjatda Mendeley Cite bilan birga işlatmang: ikkalasi alohida raqamlaydi.
+- Tekşirmaydi: qölda yozilgan qismlar yangi betdan boşlanişi, avtoreferat matnlarining mazmunan mosligi.
+- Qoidalarda sarlavha va titul şakllari faqat özbekça berilgan. Rusça va inglizça titul sözlari OAK kengaşlari e’lon qilgan avtoreferatlardan, sarlavhalar va `Рис. 1.1`, `Figure 1.1` kabi nomlar ilmiy matnlardagi odatdan olingan. Kengaşingiz boşqaça talab qilişi mumkin.
+- Qoraqalpoq tili hali qöşilmagan.
+- Lentadagi tugma nomi Word tiliga ergaşadi (özbekça, rusça, inglizça), “Hujjat tili” ga emas.
 
-## O‘rnatish
+## Örnatiş
 
 [manifest.xml](manifest.xml) faylini yuklab oling (sahifadagi **Download raw file** tugmasi).
 
-- **Word veb-versiyasi:** Home → Add-ins → More Settings → Upload My Add-in, so‘ng `manifest.xml`. Plagin faqat shu brauzerda qoladi.
+- **Word veb-versiyasi:** Home → Add-ins → More Settings → Upload My Add-in, söng `manifest.xml`. Plagin faqat şu brauzerda qoladi.
 - **Windows:**
-  1. Faylni bo‘sh papkaga qo‘ying. Papka ustida o‘ng tugma → Properties → Sharing → Share, o‘zingizni tanlab Share ni bosing va chiqqan `\\kompyuter\papka` manzilini nusxalang.
-  2. Word’da File → Options → Trust Center → Trust Center Settings → Trusted Add-in Catalogs. Manzilni Catalog Url ga qo‘yib, Add catalog ni bosing, **Show in Menu** ni belgilang, OK.
-  3. Word’ni yopib oching: Home → Add-ins → Advanced → SHARED FOLDER → OAK yordamchisi → Add.
-- **Mac:** faylni `~/Library/Containers/com.microsoft.Word/Data/Documents/wef` papkasiga qo‘ying (bo‘lmasa yarating), Word’ni yopib oching: Home → Add-ins.
+  1. Faylni böş papkaga qöying. Papka ustida öng tugma → Properties → Sharing → Share, özingizni tanlab Share ni bosing va çiqqan `\\kompyuter\papka` manzilini nusxalang.
+  2. Word’da File → Options → Trust Center → Trust Center Settings → Trusted Add-in Catalogs. Manzilni Catalog Url ga qöyib, Add catalog ni bosing, **Show in Menu** ni belgilang, OK.
+  3. Word’ni yopib oçing: Home → Add-ins → Advanced → SHARED FOLDER → OAK yordamçisi → Add.
+- **Mac:** faylni `~/Library/Containers/com.microsoft.Word/Data/Documents/wef` papkasiga qöying (bölmasa yarating), Word’ni yopib oçing: Home → Add-ins.
 
-Home yorlig‘ida **OAK yordamçisi** tugmasi paydo bo‘ladi. Birinchi versiyani o‘rnatgan bo‘lsangiz, yangi `manifest.xml` ni qaytadan o‘rnating.
+Home yorliğida **OAK yordamçisi** tugmasi paydo böladi. Birinçi versiyani örnatgan bölsangiz, yangi `manifest.xml` ni qaytadan örnating.
 
-Ishlaydi: Word veb-versiyasi, Microsoft 365, Office 2021 va 2024, Mac, iPad. Word 2016 va 2019 ning korporativ (volume) nusxasi eski brauzer dvigatelini ishlatadi, plagin unda ochilmaydi. WPS Office va LibreOffice’da ham ishlamaydi.
+Işlaydi: Word veb-versiyasi, Microsoft 365, Office 2021 va 2024, Mac, iPad. Word 2016 va 2019 ning korporativ (volume) nusxasi eski brauzer dvigatelini işlatadi, plagin unda oçilmaydi. WPS Office va LibreOffice’da ham işlamaydi.
 
-## Birinchi sinov
+## Birinçi sinov
 
-Qadamma-qadam yo‘riqnoma: [SINOV.md](SINOV.md). Avval bo‘sh hujjatda yoki nusxada sinang.
+Qadamma-qadam yöriqnoma: [SINOV.md](SINOV.md). Avval böş hujjatda yoki nusxada sinang.
 
-## Muammo chiqsa
+## Muammo çiqsa
 
-| Holat | Yechim |
+| Holat | Yeçim |
 |---|---|
-| Oyna bo‘sh yoki “appsforoffice.microsoft.com” deb yozilgan | Internet yoki tarmoq to‘sig‘i. Administrator `appsforoffice.microsoft.com`, `obidbozorov.github.io`, `*.mendeley.com` va `*.elsevier.com` ga ruxsat berishi kerak |
-| “Eski brauzer dvigateli” deb yozilgan | Word’ni yangilang yoki “Microsoft Edge WebView2 Runtime” ni o‘rnating |
-| Kirish oynasi ochilmadi | Brauzerda pop-up oynalarga ruxsat bering |
-| Kirish oynasi yopilmadi | Undagi kodni “Kiriş oynasi yopilmadimi?” maydoniga ko‘chiring |
-| “Track Changes” haqida yozuv | Review → Track Changes ni o‘chirib, tugmani qayta bosing |
-| Yangilanish to‘xtadi | Sababi oyna tepasida yoziladi. Belgini olib, qayta qo‘ying |
-| Boshqa xato | Qavs ichidagi kod bilan [Issues](https://github.com/obidbozorov/oak-uz-style/issues) ga yozing |
+| Oyna böş yoki “appsforoffice.microsoft.com” deb yozilgan | Internet yoki tarmoq tösiği. Administrator `appsforoffice.microsoft.com`, `obidbozorov.github.io`, `*.mendeley.com` va `*.elsevier.com` ga ruxsat berişi kerak |
+| “Eski brauzer dvigateli” deb yozilgan | Word’ni yangilang yoki “Microsoft Edge WebView2 Runtime” ni örnating |
+| Kiriş oynasi oçilmadi | Brauzerda pop-up oynalarga ruxsat bering |
+| Kiriş oynasi yopilmadi | Undagi kodni “Kiriş oynasi yopilmadimi?” maydoniga köçiring |
+| “Track Changes” haqida yozuv | Review → Track Changes ni öçirib, tugmani qayta bosing |
+| Yangilaniş töxtadi | Sababi oyna tepasida yoziladi. Belgini olib, qayta qöying |
+| Boşqa xato | Qavs içidagi kod bilan [Issues](https://github.com/obidbozorov/oak-uz-style/issues) ga yozing |
 
-## Ishlab chiqish
+## Işlab çiqiş
 
-- `qoidalar.js`: tekshiruv qoidalari, Word’ga bog‘liq emas
-- `avtoreferat.js`: avtoreferat tekshiruvi
-- `titul.js`: titul varag‘ining to‘rt shakli, shablonlar ham shundan yasaladi
-- `raqamlash.js`: rasm, jadval va formulalarni raqamlash rejasi
-- `til.js`, `lugat.js`: oyna tili va tarjimalar. Kodda matn `_("…")` ichida o‘zbekcha yoziladi, tarjimasi `lugat.js` ga qo‘shiladi (sinov tekshiradi)
-- `formula.js`: formulani raqami bilan chegarasiz jadvalga joylash
-- `manbalar.js`: Mendeley yozuvini CSL’ga o‘girish, havola va ro‘yxat matni, hujjatdagisi bilan solishtirish
-- `hujjat.js`: Word hujjatiga yozish va o‘qish, oynaga bog‘liq emas
+- `atama.js`: hujjat tilidagi atamalar (sarlavhalar, `1.1-rasm`, `Рис. 1.1`) va hujjat tilini aniqlaş
+- `qoidalar.js`: tekşiruv qoidalari, Word’ga boğliq emas
+- `avtoreferat.js`: avtoreferat tekşiruvi
+- `titul.js`: titul varağining tört şakli, şablonlar ham şundan yasaladi
+- `raqamlash.js`: rasm, jadval va formulalarni raqamlaş rejasi
+- `til.js`, `lugat.js`: oyna tili va tarjimalar. Kodda matn `_("…")` içida özbekça yoziladi, tarjimasi `lugat.js` ga qöşiladi (sinov tekşiradi)
+- `formula.js`: formulani raqami bilan çegarasiz jadvalga joylaş
+- `manbalar.js`: Mendeley yozuvini CSL’ga ögiriş, havola va röyxat matni, hujjatdagisi bilan soliştiriş
+- `hujjat.js`: Word hujjatiga yoziş va öqiş, oynaga boğliq emas
 - `oyna.html`, `oyna.js`, `oyna.css`: plagin oynasi
-- `tuzilma.js`: qismlar, yangi bob va paragraf rejasi, ularning ko‘rinishi
-- `titul-oyna.js`: “Tuzilma” bo‘limi
-- `adabiyotlar.js`: “Adabiyotlar” bo‘limi
-- `avto.js`: tugmasiz yangilash
-- `mendeley.html`, `mendeley-kirish.js`: Mendeley’ga kirish oynasi
-  - `ILOVA` raqami plaginning o‘zini bildiradi, shaxsiy hisobni emas. U maxfiy emas, hamma foydalanuvchi uchun bitta. Plaginni boshqa manzilga ko‘chirsangiz, [dev.mendeley.com](https://dev.mendeley.com) da yangi ilova ochib, raqamni `mendeley-kirish.js` da almashtiring.
-- `vendor/`: [citeproc-js](https://github.com/Juris-M/citeproc-js) 2.5.0 (Frank Bennett, CPAL 1.0 yoki AGPL 3) va CSL tarjima fayllari (CC BY-SA 3.0), o‘zgartirilmagan
-- `node --test word-plagin/test/*.test.js`: testlar. `hujjat.test.js` Word o‘rniga `soxta-word.js` da ishlaydi: u Microsoft’ning haqiqiy Word kutubxonasi so‘rovlarini xotiradagi hujjatda bajaradi. Kutubxona bir marta yuklab olinadi (`test/.kesh`), internet bo‘lmasa bu testlar o‘tkazib yuboriladi
-- `python3 word-plagin/tools/shablon.py`: shablonlarni qayta yasash
+- `tuzilma.js`: qismlar, yangi bob va paragraf rejasi, ularning körinişi
+- `titul-oyna.js`: “Tuzilma” bölimi
+- `adabiyotlar.js`: “Adabiyotlar” bölimi
+- `avto.js`: tugmasiz yangilaş
+- `mendeley.html`, `mendeley-kirish.js`: Mendeley’ga kiriş oynasi
+  - `ILOVA` raqami plaginning özini bildiradi, şaxsiy hisobni emas. U maxfiy emas, hamma foydalanuvçi uçun bitta. Plaginni boşqa manzilga köçirsangiz, [dev.mendeley.com](https://dev.mendeley.com) da yangi ilova oçib, raqamni `mendeley-kirish.js` da almaştiring.
+- `vendor/`: [citeproc-js](https://github.com/Juris-M/citeproc-js) 2.5.0 (Frank Bennett, CPAL 1.0 yoki AGPL 3) va CSL tarjima fayllari (CC BY-SA 3.0), özgartirilmagan
+- `node --test word-plagin/test/*.test.js`: testlar. `hujjat.test.js` Word örniga `soxta-word.js` da işlaydi: u Microsoft’ning haqiqiy Word kutubxonasi sörovlarini xotiradagi hujjatda bajaradi. Kutubxona bir marta yuklab olinadi (`test/.kesh`), internet bölmasa bu testlar ötkazib yuboriladi
+- `python3 word-plagin/tools/shablon.py`: şablonlarni qayta yasaş
 
-Fayllar GitHub Pages’da turadi (`main` branchdan). Yangi versiyada `manifest.xml` dagi raqamni va HTML fayllardagi `?v=` ni birga oshiring, aks holda Word eski nusxani ishlatishi mumkin. Testlar buni tekshiradi.
+Fayllar GitHub Pages’da turadi (`main` branchdan). Yangi versiyada `manifest.xml` dagi raqamni va HTML fayllardagi `?v=` ni birga oşiring, aks holda Word eski nusxani işlatişi mumkin. Testlar buni tekşiradi.

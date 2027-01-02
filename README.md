@@ -15,55 +15,55 @@ Tekshirish va yuklash qismlari
 
 ## Variantlar
 
-| Fayl | Ro‘yxat tartibi | Atamalar |
+| Fayl | Röyxat tartibi | Atamalar |
 |---|---|---|
 | [OAKUZ.csl](https://raw.githubusercontent.com/obidbozorov/oak-uz-style/main/OAKUZ.csl) | havola ketma-ketligi | lotin: `[1; 25–26-b.]` |
 | [OAKUZ-alifbo.csl](https://raw.githubusercontent.com/obidbozorov/oak-uz-style/main/OAKUZ-alifbo.csl) | alifbo | lotin: `[1; 25–26-b.]` |
 | [OAKUZ-kirill.csl](https://raw.githubusercontent.com/obidbozorov/oak-uz-style/main/OAKUZ-kirill.csl) | havola ketma-ketligi | kirill: `[1; 25–26-б.]` |
-| [OAKUZ-koptilli.csl](https://raw.githubusercontent.com/obidbozorov/oak-uz-style/main/OAKUZ-koptilli.csl) | havola ketma-ketligi | har bir manba o‘z tilida: `B.` / `С.` / `P.` |
+| [OAKUZ-koptilli.csl](https://raw.githubusercontent.com/obidbozorov/oak-uz-style/main/OAKUZ-koptilli.csl) | havola ketma-ketligi | har bir manba öz tilida: `B.` / `С.` / `P.` |
 
-### Ko‘p tilli variant (GOST 7.1-2003, 4.9 va 7.4.1-bandlar)
+### Köp tilli variant (GOST 7.1-2003, 4.9 va 7.4.1-bandlar)
 
 Til manbaning **Language** maydonidan olinadi:
 
 | Language | Natija |
 |---|---|
-| bo‘sh yoki `uz` | `№ 3. – B.5–9` |
+| böş yoki `uz` | `№ 3. – B.5–9` |
 | `ru` | `№ 3. – С.5–9` |
 | `en` (Mendeley’da `en-GB`) | `No. 3. – P.5–9` |
 
-Bu variant rasmiy CSL’da yo‘q CSL-M kengaytmasidan (`layout locale`) foydalanadi. Shu sabab CSL validatori xato ko‘rsatadi, Zotero esa o‘rnatishda ogohlantirishi mumkin. Dastur uni qabul qilmasa, `OAKUZ.csl` dan foydalaning.
+Bu variant rasmiy CSL’da yöq CSL-M kengaytmasidan (`layout locale`) foydalanadi. Şu sabab CSL validatori xato körsatadi, Zotero esa örnatişda ogohlantirişi mumkin. Dastur uni qabul qilmasa, `OAKUZ.csl` dan foydalaning.
 
-## Mendeley Cite’da ulash
+## Mendeley Cite’da ulaş
 
-1. Word’da **Mendeley Cite → Citation Settings** bo‘limida stilni almashtirishni tanlang.
-2. Boshqa stil qidirish oynasida **Add custom style** ni bosing.
-3. Yuqoridagi jadvaldan kerakli fayl havolasini qo‘ying va **Update citation style** ni bosing.
+1. Word’da **Mendeley Cite → Citation Settings** bölimida stilni almaştirişni tanlang.
+2. Boşqa stil qidiriş oynasida **Add custom style** ni bosing.
+3. Yuqoridagi jadvaldan kerakli fayl havolasini qöying va **Update citation style** ni bosing.
 
-Til sozlamasi English bo‘lib qolsa ham atamalar o‘zbekcha chiqadi. Russian tanlansa, ruscha chiqadi.
+Til sozlamasi English bölib qolsa ham atamalar özbekça çiqadi. Russian tanlansa, rusça çiqadi.
 
-Mendeley’da maydonlarni to‘ldirish:
+Mendeley’da maydonlarni töldiriş:
 
 | Manba | Maydon |
 |---|---|
 | Kitob, dissertatsiya, hisobot hajmi | **Pages**: `240` → `240 b.` |
-| Nashr | **Edition**: faqat raqam, `2` → `2-nashr` |
+| Naşr | **Edition**: faqat raqam, `2` → `2-nashr` |
 | Dissertatsiya turi | **Genre**: `Iqtisodiyot fanlari doktori (DSc) dissertatsiyasi` |
 | Qonun raqami | **Statute Number**: `O‘RQ-637` |
 | Patent bergan idora | **Issuer** |
 
 ## Qaysi talabga mos
 
-OAK Rayosatining 2026-yil 23-dekabrdagi 393/1-son qarori (ro‘yxat raqami 4012, 2027-yil 1-yanvardan amalda):
+OAK Rayosatining 2026-yil 23-dekabrdagi 393/1-son qarori (röyxat raqami 4012, 2027-yil 1-yanvardan amalda):
 
-- 17-band: ro‘yxat matnda havola qilinish ketma-ketligida yoki alifbo tartibida tuziladi;
-- 28-band: matndagi havola `[1; 25–26-b.]` ko‘rinishida;
-- 42-band: DOI, u bo‘lmasa elektron havola (URL) ko‘rsatiladi.
+- 17-band: röyxat matnda havola qiliniş ketma-ketligida yoki alifbo tartibida tuziladi;
+- 28-band: matndagi havola `[1; 25–26-b.]` körinişida;
+- 42-band: DOI, u bölmasa elektron havola (URL) körsatiladi.
 
-Qoidalar adabiyot tavsifining tinish belgilarini belgilamaydi, shuning uchun tavsif GOST 7.1-2003 asosida.
+Qoidalar adabiyot tavsifining tiniş belgilarini belgilamaydi, şuning uçun tavsif GOST 7.1-2003 asosida.
 
 Zotero’da **Edition** maydoniga faqat raqam yozing (`2` → `2-nashr`).
 
 ## Word plagini
 
-Dissertatsiya va avtoreferatni OAK qoidalari bo‘yicha tekshiradigan, formatlaydigan va titul varag‘ini tayyorlaydigan plagin hamda tayyor `.dotx` shablonlar: [word-plagin](word-plagin/README.md).
+Dissertatsiya va avtoreferatni OAK qoidalari böyiça tekşiradigan, formatlaydigan va titul varağini tayyorlaydigan plagin hamda tayyor `.dotx` şablonlar (özbekça yangi va eski alifboda, kirillda, rusça, inglizça): [word-plagin](word-plagin/README.md).

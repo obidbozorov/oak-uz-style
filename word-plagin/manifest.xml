@@ -1,11 +1,19 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <OfficeApp xmlns="http://schemas.microsoft.com/office/appforoffice/1.1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:bt="http://schemas.microsoft.com/office/officeappbasictypes/1.0" xmlns:ov="http://schemas.microsoft.com/office/taskpaneappversionoverrides" xsi:type="TaskPaneApp">
   <Id>716d3ad5-c247-45ed-b392-28a6a6bbfb2b</Id>
-  <Version>1.5.1.0</Version>
+  <Version>1.6.0.0</Version>
   <ProviderName>Obidjon Bozorov</ProviderName>
   <DefaultLocale>uz-Latn-UZ</DefaultLocale>
-  <DisplayName DefaultValue="OAK yordamçisi"/>
-  <Description DefaultValue="Dissertatsiyani OAK qoidalari (röyxat raqami 4012) böyiça tekşiradi va formatlaydi, rasm, jadval va adabiyotlarni raqamlaydi. Norasmiy yordamçi."/>
+  <DisplayName DefaultValue="OAK yordamçisi">
+    <Override Locale="ru-RU" Value="Помощник ВАК"/>
+    <Override Locale="en-US" Value="OAK assistant"/>
+    <Override Locale="en-GB" Value="OAK assistant"/>
+  </DisplayName>
+  <Description DefaultValue="Dissertatsiyani OAK qoidalari (röyxat raqami 4012) böyiça tekşiradi va formatlaydi, rasm, jadval va adabiyotlarni raqamlaydi. Norasmiy yordamçi.">
+    <Override Locale="ru-RU" Value="Проверяет и форматирует диссертацию по правилам ВАК Узбекистана (рег. № 4012), нумерует рисунки, таблицы и литературу. Неофициальный помощник."/>
+    <Override Locale="en-US" Value="Checks and formats a dissertation by the OAK rules of Uzbekistan (reg. No. 4012), numbers figures, tables and references. Unofficial."/>
+    <Override Locale="en-GB" Value="Checks and formats a dissertation by the OAK rules of Uzbekistan (reg. No. 4012), numbers figures, tables and references. Unofficial."/>
+  </Description>
   <IconUrl DefaultValue="https://obidbozorov.github.io/oak-uz-style/word-plagin/assets/belgi-32.png"/>
   <HighResolutionIconUrl DefaultValue="https://obidbozorov.github.io/oak-uz-style/word-plagin/assets/belgi-64.png"/>
   <SupportUrl DefaultValue="https://github.com/obidbozorov/oak-uz-style"/>
@@ -70,11 +78,23 @@
         <bt:Url id="Oyna.Url" DefaultValue="https://obidbozorov.github.io/oak-uz-style/word-plagin/oyna.html"/>
       </bt:Urls>
       <bt:ShortStrings>
-        <bt:String id="Guruh.Nom" DefaultValue="Dissertatsiya"/>
-        <bt:String id="Tugma.Nom" DefaultValue="OAK yordamçisi"/>
+        <bt:String id="Guruh.Nom" DefaultValue="Dissertatsiya">
+          <bt:Override Locale="ru-RU" Value="Диссертация"/>
+          <bt:Override Locale="en-US" Value="Dissertation"/>
+          <bt:Override Locale="en-GB" Value="Dissertation"/>
+        </bt:String>
+        <bt:String id="Tugma.Nom" DefaultValue="OAK yordamçisi">
+          <bt:Override Locale="ru-RU" Value="Помощник ВАК"/>
+          <bt:Override Locale="en-US" Value="OAK assistant"/>
+          <bt:Override Locale="en-GB" Value="OAK assistant"/>
+        </bt:String>
       </bt:ShortStrings>
       <bt:LongStrings>
-        <bt:String id="Tugma.Izoh" DefaultValue="Tekşiriş, formatlaş, rasm va jadval raqamlari, Mendeley’dan havola va adabiyotlar röyxati."/>
+        <bt:String id="Tugma.Izoh" DefaultValue="Tekşiriş, formatlaş, rasm va jadval raqamlari, Mendeley’dan havola va adabiyotlar röyxati.">
+          <bt:Override Locale="ru-RU" Value="Проверка, форматирование, номера рисунков и таблиц, ссылки и список литературы из Mendeley."/>
+          <bt:Override Locale="en-US" Value="Checking, formatting, figure and table numbers, citations and a reference list from Mendeley."/>
+          <bt:Override Locale="en-GB" Value="Checking, formatting, figure and table numbers, citations and a reference list from Mendeley."/>
+        </bt:String>
       </bt:LongStrings>
     </Resources>
   </VersionOverrides>

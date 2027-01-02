@@ -1,7 +1,7 @@
 /*
  * Plagin oynasining tili: o'zbekcha (odatiy), ruscha, inglizcha. Tarjimalar lugat.js da.
  * Kodda matn o'zbekcha yoziladi: _("Xato") yoki _`${n} ta xato`. Tarjimasi bo'lmagan matn o'zbekcha chiqadi.
- * Hujjatga yoziladigan matnlar ("1.1-rasm", "KIRISH", titul) bu yerga tegishli emas: ular OAK talab qilgan tilda qoladi.
+ * Hujjatga yoziladigan matnlar ("1.1-rasm", "KIRISH", titul) bu yerga tegishli emas: ular hujjat tilida, atama.js da.
  */
 (function (root, factory) {
   if (typeof module === "object" && module.exports) module.exports = factory(require("./lugat.js"));
@@ -13,8 +13,8 @@
   let til = -1; // TILLAR dagi o'rni. -1: til hali qo'yilmagan, matn manbadagidek qaytadi
 
   /* Yangi lotin alifbosi (O'RQ-1184, 21.10.2026): o' -> ö, g' -> ğ, sh -> ş, ch -> ç. Kodda va lug'atda matn eski yozuvda turadi,
-   * ko'rsatilganda o'giriladi. Hujjatdagi sarlavha nomlari va inglizcha nomlar o'zgarmaydi: foydalanuvchi ularni aynan shunday ko'radi. */
-  const OZGARMAS = /(FOYDALANILGAN ADABIYOTLAR RO‘YXATI|E’LON QILINGAN ILMIY ISHLAR RO‘YXATI|“Kalit so‘zlar”|KIRISH|Track Changes)/;
+   * ko'rsatilganda o'giriladi. Word'ning inglizcha nomlari o'zgarmaydi. */
+  const OZGARMAS = /(Track Changes)/;
   const HARF = { "o‘": "ö", "g‘": "ğ", sh: "ş", ch: "ç" };
   const yangiAlifbo = (matn) => matn.split(OZGARMAS).map((x, i) => (i % 2 ? x : x.replace(/o‘|g‘|sh|ch/gi, (h) => {
     const y = HARF[h.toLowerCase()];

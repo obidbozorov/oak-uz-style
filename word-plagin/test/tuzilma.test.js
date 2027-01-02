@@ -7,7 +7,7 @@ const reja = (a, o) => Z.reja(a, Object.assign({ tur: "boblar", daraja: "PhD", y
 const abzas = ([u, t]) => (u === 1 || u === 2 ? P(t, { builtIn: "Heading" + u, align: "Centered", first: 0 }) : P(t));
 
 test("bo‘sh hujjatga qo‘yilgan tuzilmani tekshiruvning o‘zi to‘g‘ri deb topadi", () => {
-  for (const yozuv of ["lotin", "kirill"]) for (const daraja of ["PhD", "DSc"]) for (const tur of ["boblar", "maqolalar", "avtoreferat"]) {
+  for (const yozuv of ["yangi", "lotin", "kirill", "ru", "en"]) for (const daraja of ["PhD", "DSc"]) for (const tur of ["boblar", "maqolalar", "avtoreferat"]) {
     const r = reja([P("")], { yozuv, daraja, tur }), a = r[0].qatorlar.map(abzas), nom = [yozuv, daraja, tur].join();
     assert.equal(r.length, 1, nom); assert.equal(r[0].oldin, null, nom);
     const x = (tur === "avtoreferat" ? A : Q).tekshir(a, { daraja, shakl: tur }, null).filter((y) => y.daraja !== "malumot" && ![17, 21].includes(y.band) && !/ishlar ro‘yxatida raqamlangan/.test(y.matn));

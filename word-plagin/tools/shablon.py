@@ -1,5 +1,6 @@
 """Dissertatsiya va avtoreferat shablonlarini yasaydi: python3 word-plagin/tools/shablon.py (python-docx va node kerak)."""
 import io
+import json
 import subprocess
 import zipfile
 from pathlib import Path
@@ -34,6 +35,11 @@ def abzas(uslub, tekis=None, xatboshi=0.0, oldin=0, keyin=0, **k):
         setattr(f, n, v)
 
 
+def node(kod):
+    bosh = "".join(f"const {n} = require({str(JOY / f)!r});" for n, f in (("T", "titul.js"), ("Z", "tuzilma.js"), ("At", "atama.js")))
+    return subprocess.run(["node", "-e", bosh + kod], check=True, capture_output=True, text=True, encoding="utf8").stdout
+
+
 def maydon(p, kod, matn=""):
     for tur in ("begin", None, "separate", "matn", "end"):
         r = p.add_run()
@@ -50,16 +56,15 @@ def maydon(p, kod, matn=""):
             r._r.append(e)
 
 
-def titul(d, tur, daraja):
+def titul(d, tur, daraja, til):
     """Titul varag'i plagindagi bilan bir xil: titul.js"""
-    kod = f"console.log(require({str(JOY / 'titul.js')!r}).abzaslarXml({tur!r}, {daraja!r}, 'lotin'))"
-    x = subprocess.run(["node", "-e", kod], check=True, capture_output=True, text=True, encoding="utf8").stdout
+    x = node(f"console.log(T.abzaslarXml({tur!r}, {daraja!r}, {til!r}))")
     w = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
     for p in list(parse_xml(f'<w:body xmlns:w="{w}">{x}</w:body>')):
         d.element.body.insert_element_before(p, "w:sectPr")
 
 
-def yasa(tur, daraja, fayl, qismlar):
+def yasa(tur, daraja, til, fayl):
     d = Document()
     s = d.sections[0]
     s.page_width, s.page_height = Cm(21), Cm(29.7)
@@ -97,20 +102,41 @@ def yasa(tur, daraja, fayl, qismlar):
     p.alignment = AL.RIGHT
     maydon(p, "PAGE", "2")
 
-    def t(x, uslub="OAK matn"):
-        return d.add_paragraph(x, uslub)
-
-    def bosh(x):
-        return d.add_paragraph(x, "Heading 1")
-
-    titul(d, tur, daraja)
-    qismlar(d, daraja, t, bosh)
+    titul(d, tur, daraja, til)
+    # Matnlar plagin qo'yadigani bilan bir xil: tuzilma.js. Shablonda ustiga rasm va jadval namunasi ham bor
+    m = json.loads(node(f"""
+      const til = {til!r}, s = Z.SOZ[til], en = Z.INGLIZ, avto = {str(tur == "avtoreferat").lower()}, qator = [];
+      const namuna = (n) => [["OAK rasm nomi", s.rasm], ["OAK rasm nomi", At.yozuvi(til, "rasm", n) + ". " + s.rasmNomi], ["OAK jadval raqami", At.yozuvi(til, "jadval", n)],
+        ["OAK jadval nomi", s.jadvalNomi], ["jadval", [1, 2, 3].map((i) => s.ustun.replace("{{0}}", i))]];
+      for (const k of Z.TARTIB[avto ? "avtoreferat" : "boblar"].concat(avto ? [] : ["belgilar", "ilovalar"])) {{
+        const [t, q] = k.includes(".") ? k.split(".") : ["uz", k];
+        if (k === "bob") for (let n = 1; n <= {3 if daraja == "PhD" else 4}; n++) {{
+          const b = Z.bobQatorlari(til, n);
+          if (n === 1) b.splice(3, 0, ...namuna("1.1"));
+          qator.push(...b);
+        }} else {{
+          const b = (t === "en" ? en[q] : s[k === "uz.kirish" ? "akirish" : q]).slice();
+          if (k === "uz.asosiy") b.splice(7, 0, ...namuna("1"));
+          qator.push(...b.map((x) => (["adabiyotlar", "ishlar"].includes(k) && x[0] === 0 ? ["OAK manba", x[1]] : x)));
+        }}
+      }}
+      console.log(JSON.stringify(qator))"""))
+    uslub = {0: "OAK matn", 1: "Heading 1", 2: "Heading 2", "raqam": "OAK jadval raqami", "nom": "OAK jadval nomi"}
+    for k, x in m:
+        if k == "toc":
+            maydon(d.add_paragraph(style="Normal"), r'TOC \o "1-2" \h \z \u', x)
+        elif k == "jadval":
+            j = d.add_table(2, 3, "Table Grid")
+            for n, y in enumerate(x):
+                j.cell(0, n).text = y
+        else:
+            d.add_paragraph(x, uslub.get(k, k))
 
     c = d.core_properties
     c.title, c.author, c.comments = f"{daraja} {tur}", "", ""
-    til = u.element.find(".//" + qn("w:lang"))
-    if til is not None:
-        til.set(qn("w:val"), "uz-Latn-UZ")
+    lang = u.element.find(".//" + qn("w:lang"))
+    if lang is not None:
+        lang.set(qn("w:val"), {"kirill": "uz-Cyrl-UZ", "ru": "ru-RU", "en": "en-GB"}.get(til, "uz-Latn-UZ"))
 
     b = io.BytesIO()
     d.save(b)
@@ -122,75 +148,9 @@ def yasa(tur, daraja, fayl, qismlar):
             chiq.writestr(n, x)
 
 
-def dissertatsiya(d, daraja, t, bosh):
-    bosh("ANNOTATSIYA")
-    t("[Annotatsiya matni]")
-    t("Kalit so‘zlar: [so‘z, so‘z, so‘z].")
-    bosh("MUNDARIJA")
-    maydon(d.add_paragraph(style="Normal"), r'TOC \o "1-2" \h \z \u',
-           "[Mundarijani yangilash: shu yerni bosing va F9 tugmasini bosing]")
-    bosh("KIRISH")
-    t("[Kirish matni]")
-    for i in range(3 if daraja == "PhD" else 4):
-        bosh(f"{RIM[i]} BOB. [BOB NOMI]")
-        for j in (1, 2, 3):
-            d.add_paragraph(f"§ {i + 1}.{j}. [Paragraf nomi]", "Heading 2")
-            t("[Matn]")
-            if (i, j) == (0, 1):
-                t("[Rasm shu yerga qo‘yiladi]", "OAK rasm nomi")
-                t("1.1-rasm. [Rasm nomi]", "OAK rasm nomi")
-                t("1.1-jadval", "OAK jadval raqami")
-                t("[Jadval nomi]", "OAK jadval nomi")
-                jadval = d.add_table(2, 3, "Table Grid")
-                for k in range(3):
-                    jadval.cell(0, k).text = f"[Ustun {k + 1}]"
-        d.add_paragraph(f"{RIM[i]} bob bo‘yicha xulosalar", "Heading 2")
-        t("[Bob bo‘yicha xulosalar matni]")
-    bosh("XULOSA")
-    t("1. [Xulosa]")
-    bosh("FOYDALANILGAN ADABIYOTLAR RO‘YXATI")
-    t("[Ro‘yxatni Mendeley yoki Zotero shu yerga qo‘yadi]", "OAK manba")
-    bosh("SHARTLI BELGILAR VA ATAMALAR RO‘YXATI")
-    t("[Belgi yoki atama] – [izoh]. Kerak bo‘lmasa, bu qismni o‘chiring.")
-    bosh("ILOVALAR")
-    t("1-ilova", "OAK jadval raqami")
-    t("[Ilova sarlavhasi]. Kerak bo‘lmasa, bu qismni o‘chiring.", "OAK jadval nomi")
-
-
-def avtoreferat(d, daraja, t, bosh):
-    def bulim(x):
-        d.add_paragraph(x, "Heading 2")
-
-    bosh("KIRISH")
-    for x in ("Mavzuning dolzarbligi", "Hal etilayotgan muammo", "Tadqiqot maqsadi", "Tadqiqot vazifalari"):
-        bulim(x)
-        t("[Matn]")
-    bosh("ASOSIY MAZMUN")
-    for x in ("Tadqiqot usullari", "Ilmiy yangilik", "Tadqiqot natijalari"):
-        bulim(x)
-        t("[Matn]")
-    t("[Rasm shu yerga qo‘yiladi]", "OAK rasm nomi")
-    t("1-rasm. [Rasm nomi]", "OAK rasm nomi")
-    t("1-jadval", "OAK jadval raqami")
-    t("[Jadval nomi]", "OAK jadval nomi")
-    j = d.add_table(2, 3, "Table Grid")
-    for k in range(3):
-        j.cell(0, k).text = f"[Ustun {k + 1}]"
-    for x in ("Natijalarning ishonchliligi", "Qo‘llanish doirasi", "Ilmiy va amaliy ahamiyati"):
-        bulim(x)
-        t("[Matn]")
-    bosh("XULOSA")
-    t("1. [Xulosa, taklif yoki tavsiya]")
-    bosh("INTRODUCTION")
-    t("[O‘zbekcha matnning inglizcha tarjimasi, mazmuni bir xil bo‘ladi]")
-    bosh("MAIN CONTENT")
-    t("[Text]")
-    bosh("CONCLUSION")
-    t("1. [Text]")
-    bosh("E’LON QILINGAN ILMIY ISHLAR RO‘YXATI")
-    t("[Ishlar ro‘yxatini plagin shu yerga qo‘yadi]", "OAK manba")
-
-
-for dr in ("PhD", "DSc"):
-    yasa("dissertatsiya", dr, f"OAK-{dr}.dotx", dissertatsiya)
-    yasa("avtoreferat", dr, f"OAK-{dr}-avtoreferat.dotx", avtoreferat)
+# Avtoreferat o'zbek va ingliz tillarida bo'ladi (44-band): ruscha va inglizcha shabloni yo'q
+for til, q in (("yangi", ""), ("lotin", "-eski"), ("kirill", "-kirill"), ("ru", "-ru"), ("en", "-en")):
+    for dr in ("PhD", "DSc"):
+        yasa("dissertatsiya", dr, til, f"OAK-{dr}{q}.dotx")
+        if til not in ("ru", "en"):
+            yasa("avtoreferat", dr, til, f"OAK-{dr}-avtoreferat{q}.dotx")

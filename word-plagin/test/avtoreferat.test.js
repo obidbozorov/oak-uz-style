@@ -77,12 +77,12 @@ test("nashr yili", () => {
 
 test("titul: to‘rt shaklning matni, tartibi va oraliqlari", () => {
   const matn = (...q) => T.qatorlar(...q).map((x) => `${x.oldin}|${x.olcham}|` + x.bolak.map((b) => (b.maydon ? `{${b.maydon}}` : b.qalin ? `*${b.matn}*` : b.matn)).join(""));
-  assert.deepEqual(matn("dissertatsiya", "PhD"), ["0|14|{tashkilot}", "80|14|Qo‘lyozma huquqida", "6|14|UO‘K: {uok}", "80|14|{muallif}", "50|14|{mavzu}", "50|12|{ixtisoslik}",
+  assert.deepEqual(matn("dissertatsiya", "PhD", "lotin"), ["0|14|{tashkilot}", "80|14|Qo‘lyozma huquqida", "6|14|UO‘K: {uok}", "80|14|{muallif}", "50|14|{mavzu}", "50|12|{ixtisoslik}",
     "50|12|{tarmoq} fanlari bo‘yicha falsafa doktori (PhD)", "6|12|ilmiy darajasini olish uchun tayyorlangan", "6|14|*DISSERTATSIYA*", "12|12|*Ilmiy rahbar:* {rahbar}", "100|12|{shahar}* shahri – *{yil}* yil*"]);
   assert.deepEqual(matn("avtoreferat", "DSc", "kirill").slice(0, 2).concat(matn("avtoreferat", "DSc", "kirill").slice(6)), ["0|14|*ИЛМИЙ ДАРАЖАЛАР БЕРУВЧИ*", "0|14|{kengash}* РАҚАМЛИ ИЛМИЙ КЕНГАШ*".replace("{kengash}*", "{kengash} *").replace("* Р", "*Р"),
     "24|12|{tarmoq} ФАНЛАРИ ДОКТОРИ (DSc)", "6|12|ДИССЕРТАЦИЯСИ", "0|14|*АВТОРЕФЕРАТИ*", "180|12|{shahar}* шаҳри – *{yil}* йил*"]);
-  assert.match(matn("dissertatsiya", "DSc").join(), /fanlari doktori \(DSc\).*Ilmiy maslahatchi:/);
-  assert.match(matn("avtoreferat", "PhD").join(), /FANLARI BO‘YICHA FALSAFA DOKTORI \(PhD\)/);
+  assert.match(matn("dissertatsiya", "DSc", "lotin").join(), /fanlari doktori \(DSc\).*Ilmiy maslahatchi:/);
+  assert.match(matn("avtoreferat", "PhD", "lotin").join(), /FANLARI BO‘YICHA FALSAFA DOKTORI \(PhD\)/);
 });
 
 test("titul: bosh harflar, bo‘sh joy va xavfli belgilar", () => {

@@ -1,42 +1,76 @@
-/* global OakTil */
+/* global OakTil, OakAtama */
 /* Hujjat tuzilmasi: yetishmagan qismlar, yangi bob va paragraf (5, 10, 25–27, 38 va 46-bandlar). Word'ga bog'liq emas. */
 (function (root, factory) {
-  if (typeof module === "object" && module.exports) module.exports = factory(require("./qoidalar.js"));
-  else root.OakTuzilma = factory(root.OakQoidalar);
-})(typeof self !== "undefined" ? self : this, function (Q) {
+  if (typeof module === "object" && module.exports) module.exports = factory(require("./qoidalar.js"), require("./atama.js"));
+  else root.OakTuzilma = factory(root.OakQoidalar, OakAtama);
+})(typeof self !== "undefined" ? self : this, function (Q, At) {
   "use strict";
   const _ = typeof OakTil !== "undefined" ? OakTil : require("./til.js"); // matnlarni oyna tiliga o'giradi
 
   // Qator: [uslub, matn]. 1, 2 — sarlavha darajasi, 0 — oddiy matn, "toc" — mundarija maydoni
-  const SOZ = {
+  const N = At.NOMLAR;
+  const bolimlar = (matn, ...a) => a.flatMap((x) => [[2, x], [0, matn]]);
+  const SOZ = At.bilan({
     lotin: {
-      annotatsiya: [[1, "ANNOTATSIYA"], [0, "[Annotatsiya matni]"], [0, "Kalit so‘zlar: [so‘z, so‘z, so‘z]."]],
-      mundarija: [[1, "MUNDARIJA"], ["toc", "[Mundarijani yangilash: shu yerni bosing va F9 tugmasini bosing]"]],
-      kirish: [[1, "KIRISH"], [0, "[Kirish matni]"]],
-      tahliliy: [[1, "UMUMLASHTIRUVCHI ILMIY-TAHLILIY QISM"], [0, "[Matn]"], [1, "[BIRINCHI MAQOLANING NOMI]"], [0, "[Maqolaning tadqiqotdagi o‘rni va bibliografik tavsifi, keyin maqola matni]"]],
-      xulosa: [[1, "XULOSA"], [0, "1. [Xulosa]"]],
-      adabiyotlar: [[1, "FOYDALANILGAN ADABIYOTLAR RO‘YXATI"], [0, "[Ro‘yxatni Mendeley yoki Zotero shu yerga qo‘yadi]"]],
-      akirish: [[1, "KIRISH"], ...["Mavzuning dolzarbligi", "Hal etilayotgan muammo", "Tadqiqot maqsadi", "Tadqiqot vazifalari"].flatMap((x) => [[2, x], [0, "[Matn]"]])],
-      asosiy: [[1, "ASOSIY MAZMUN"], ...["Tadqiqot usullari", "Ilmiy yangilik", "Tadqiqot natijalari", "Natijalarning ishonchliligi", "Qo‘llanish doirasi", "Ilmiy va amaliy ahamiyati"]
-        .flatMap((x) => [[2, x], [0, "[Matn]"]])],
-      ishlar: [[1, "E’LON QILINGAN ILMIY ISHLAR RO‘YXATI"], [0, "[Ishlar ro‘yxatini plagin shu yerga qo‘yadi]"]],
-      bob: "BOB", xulosasi: "bob bo‘yicha xulosalar", xulosaMatni: "[Bob bo‘yicha xulosalar matni]", bobNomi: "[BOB NOMI]", parNomi: "[Paragraf nomi]", matn: "[Matn]",
+      annotatsiya: [[1, N.lotin.annotatsiya], [0, "[Annotatsiya matni]"], [0, "Kalit so‘zlar: [so‘z, so‘z, so‘z]."]],
+      mundarija: [[1, N.lotin.mundarija], ["toc", "[Mundarijani yangilash: shu yerni bosing va F9 tugmasini bosing]"]],
+      kirish: [[1, N.lotin.kirish], [0, "[Kirish matni]"]],
+      tahliliy: [[1, N.lotin.tahliliy], [0, "[Matn]"], [1, "[BIRINCHI MAQOLANING NOMI]"], [0, "[Maqolaning tadqiqotdagi o‘rni va bibliografik tavsifi, keyin maqola matni]"]],
+      xulosa: [[1, N.lotin.xulosa], [0, "1. [Xulosa]"]],
+      adabiyotlar: [[1, N.lotin.adabiyotlar], [0, "[Ro‘yxatni Mendeley yoki Zotero shu yerga qo‘yadi]"]],
+      akirish: [[1, N.lotin.kirish], ...bolimlar("[Matn]", "Mavzuning dolzarbligi", "Hal etilayotgan muammo", "Tadqiqot maqsadi", "Tadqiqot vazifalari")],
+      asosiy: [[1, N.lotin.asosiy], ...bolimlar("[Matn]", "Tadqiqot usullari", "Ilmiy yangilik", "Tadqiqot natijalari", "Natijalarning ishonchliligi", "Qo‘llanish doirasi", "Ilmiy va amaliy ahamiyati")],
+      ishlar: [[1, N.lotin.ishlar], [0, "[Ishlar ro‘yxatini plagin shu yerga qo‘yadi]"]],
+      belgilar: [[1, N.lotin.belgilar], [0, "[Belgi yoki atama] – [izoh]. Kerak bo‘lmasa, bu qismni o‘chiring."]],
+      ilovalar: [[1, N.lotin.ilovalar], ["raqam", "1-ilova"], ["nom", "[Ilova sarlavhasi]. Kerak bo‘lmasa, bu qismni o‘chiring."]],
+      xulosasi: "{0} bob bo‘yicha xulosalar", xulosaMatni: "[Bob bo‘yicha xulosalar matni]", bobNomi: "[BOB NOMI]", parNomi: "[Paragraf nomi]", matn: "[Matn]",
+      rasm: "[Rasm shu yerga qo‘yiladi]", rasmNomi: "[Rasm nomi]", jadvalNomi: "[Jadval nomi]", ustun: "[Ustun {0}]",
     },
     kirill: {
-      annotatsiya: [[1, "АННОТАЦИЯ"], [0, "[Аннотация матни]"], [0, "Калит сўзлар: [сўз, сўз, сўз]."]],
-      mundarija: [[1, "МУНДАРИЖА"], ["toc", "[Мундарижани янгилаш: шу ерни босинг ва F9 тугмасини босинг]"]],
-      kirish: [[1, "КИРИШ"], [0, "[Кириш матни]"]],
-      tahliliy: [[1, "УМУМЛАШТИРУВЧИ ИЛМИЙ-ТАҲЛИЛИЙ ҚИСМ"], [0, "[Матн]"], [1, "[БИРИНЧИ МАҚОЛАНИНГ НОМИ]"], [0, "[Мақоланинг тадқиқотдаги ўрни ва библиографик тавсифи, кейин мақола матни]"]],
-      xulosa: [[1, "ХУЛОСА"], [0, "1. [Хулоса]"]],
-      adabiyotlar: [[1, "ФОЙДАЛАНИЛГАН АДАБИЁТЛАР РЎЙХАТИ"], [0, "[Ro‘yxatni Mendeley yoki Zotero shu yerga qo‘yadi]"]],
-      akirish: [[1, "КИРИШ"], ...["Мавзунинг долзарблиги", "Ҳал этилаётган муаммо", "Тадқиқот мақсади", "Тадқиқот вазифалари"].flatMap((x) => [[2, x], [0, "[Матн]"]])],
-      asosiy: [[1, "АСОСИЙ МАЗМУН"], ...["Тадқиқот усуллари", "Илмий янгилик", "Тадқиқот натижалари", "Натижаларнинг ишончлилиги", "Қўлланиш доираси", "Илмий ва амалий аҳамияти"]
-        .flatMap((x) => [[2, x], [0, "[Матн]"]])],
-      ishlar: [[1, "ЭЪЛОН ҚИЛИНГАН ИЛМИЙ ИШЛАР РЎЙХАТИ"], [0, "[Ishlar ro‘yxatini plagin shu yerga qo‘yadi]"]],
-      bob: "БОБ", xulosasi: "боб бўйича хулосалар", xulosaMatni: "[Боб бўйича хулосалар матни]", bobNomi: "[БОБ НОМИ]", parNomi: "[Параграф номи]", matn: "[Матн]",
+      annotatsiya: [[1, N.kirill.annotatsiya], [0, "[Аннотация матни]"], [0, "Калит сўзлар: [сўз, сўз, сўз]."]],
+      mundarija: [[1, N.kirill.mundarija], ["toc", "[Мундарижани янгилаш: шу ерни босинг ва F9 тугмасини босинг]"]],
+      kirish: [[1, N.kirill.kirish], [0, "[Кириш матни]"]],
+      tahliliy: [[1, N.kirill.tahliliy], [0, "[Матн]"], [1, "[БИРИНЧИ МАҚОЛАНИНГ НОМИ]"], [0, "[Мақоланинг тадқиқотдаги ўрни ва библиографик тавсифи, кейин мақола матни]"]],
+      xulosa: [[1, N.kirill.xulosa], [0, "1. [Хулоса]"]],
+      adabiyotlar: [[1, N.kirill.adabiyotlar], [0, "[Рўйхатни Mendeley ёки Zotero шу ерга қўяди]"]],
+      akirish: [[1, N.kirill.kirish], ...bolimlar("[Матн]", "Мавзунинг долзарблиги", "Ҳал этилаётган муаммо", "Тадқиқот мақсади", "Тадқиқот вазифалари")],
+      asosiy: [[1, N.kirill.asosiy], ...bolimlar("[Матн]", "Тадқиқот усуллари", "Илмий янгилик", "Тадқиқот натижалари", "Натижаларнинг ишончлилиги", "Қўлланиш доираси", "Илмий ва амалий аҳамияти")],
+      ishlar: [[1, N.kirill.ishlar], [0, "[Ишлар рўйхатини плагин шу ерга қўяди]"]],
+      belgilar: [[1, N.kirill.belgilar], [0, "[Белги ёки атама] – [изоҳ]. Керак бўлмаса, бу қисмни ўчиринг."]],
+      ilovalar: [[1, N.kirill.ilovalar], ["raqam", "1-илова"], ["nom", "[Илова сарлавҳаси]. Керак бўлмаса, бу қисмни ўчиринг."]],
+      xulosasi: "{0} боб бўйича хулосалар", xulosaMatni: "[Боб бўйича хулосалар матни]", bobNomi: "[БОБ НОМИ]", parNomi: "[Параграф номи]", matn: "[Матн]",
+      rasm: "[Расм шу ерга қўйилади]", rasmNomi: "[Расм номи]", jadvalNomi: "[Жадвал номи]", ustun: "[Устун {0}]",
     },
-  };
-  const INGLIZ = { kirish: [[1, "INTRODUCTION"], [0, "[Text]"]], asosiy: [[1, "MAIN CONTENT"], [0, "[Text]"]], xulosa: [[1, "CONCLUSION"], [0, "1. [Text]"]] };
+    ru: {
+      annotatsiya: [[1, N.ru.annotatsiya], [0, "[Текст аннотации]"], [0, "Ключевые слова: [слово, слово, слово]."]],
+      mundarija: [[1, N.ru.mundarija], ["toc", "[Обновить содержание: щелкните здесь и нажмите F9]"]],
+      kirish: [[1, N.ru.kirish], [0, "[Текст введения]"]],
+      tahliliy: [[1, N.ru.tahliliy], [0, "[Текст]"], [1, "[НАЗВАНИЕ ПЕРВОЙ СТАТЬИ]"], [0, "[Место статьи в исследовании и ее библиографическое описание, затем текст статьи]"]],
+      xulosa: [[1, N.ru.xulosa], [0, "1. [Вывод]"]],
+      adabiyotlar: [[1, N.ru.adabiyotlar], [0, "[Список вставит сюда Mendeley или Zotero]"]],
+      belgilar: [[1, N.ru.belgilar], [0, "[Обозначение или термин] – [пояснение]. Если раздел не нужен, удалите его."]],
+      ilovalar: [[1, N.ru.ilovalar], ["raqam", "Приложение 1"], ["nom", "[Заголовок приложения]. Если раздел не нужен, удалите его."]],
+      xulosasi: "Выводы по главе {0}", xulosaMatni: "[Текст выводов по главе]", bobNomi: "[НАЗВАНИЕ ГЛАВЫ]", parNomi: "[Название параграфа]", matn: "[Текст]",
+      rasm: "[Место для рисунка]", rasmNomi: "[Название рисунка]", jadvalNomi: "[Название таблицы]", ustun: "[Графа {0}]",
+    },
+    en: {
+      annotatsiya: [[1, N.en.annotatsiya], [0, "[Abstract text]"], [0, "Keywords: [word, word, word]."]],
+      mundarija: [[1, N.en.mundarija], ["toc", "[To update the contents, click here and press F9]"]],
+      kirish: [[1, N.en.kirish], [0, "[Introduction text]"]],
+      tahliliy: [[1, N.en.tahliliy], [0, "[Text]"], [1, "[TITLE OF THE FIRST ARTICLE]"], [0, "[The article’s place in the research and its bibliographic description, then the article text]"]],
+      xulosa: [[1, N.en.xulosa], [0, "1. [Conclusion]"]],
+      adabiyotlar: [[1, N.en.adabiyotlar], [0, "[Mendeley or Zotero puts the list here]"]],
+      belgilar: [[1, N.en.belgilar], [0, "[Symbol or term] – [explanation]. Delete this part if it is not needed."]],
+      ilovalar: [[1, N.en.ilovalar], ["raqam", "Appendix 1"], ["nom", "[Appendix title]. Delete this part if it is not needed."]],
+      xulosasi: "Conclusions to Chapter {0}", xulosaMatni: "[Text of the chapter conclusions]", bobNomi: "[CHAPTER TITLE]", parNomi: "[Section title]", matn: "[Text]",
+      rasm: "[The figure goes here]", rasmNomi: "[Figure title]", jadvalNomi: "[Table title]", ustun: "[Column {0}]",
+    },
+  });
+  /** Ro'yxat qo'yiladigan joydagi o'rinbosar matnlar, hamma tilda (1.5 gacha kirill shablonda ham lotincha edi) */
+  const ORINBOSAR = (qism) => new Set(Object.values(SOZ).filter((s) => s[qism]).map((s) => s[qism][1][1]));
+  /** Avtoreferat o'zbek va ingliz tillarida tayyorlanadi (44-band), dissertatsiya rus yoki ingliz tilida bo'lsa ham */
+  const avtoTili = (til) => (At.ozbekcha(til) ? til : "yangi");
+  const INGLIZ = { kirish: [[1, N.en.kirish], [0, "[Text]"]], asosiy: [[1, N.en.asosiy], [0, "[Text]"]], xulosa: [[1, N.en.xulosa], [0, "1. [Text]"]] };
 
   const TARTIB = {
     boblar: ["annotatsiya", "mundarija", "kirish", "bob", "xulosa", "adabiyotlar"],
@@ -51,18 +85,18 @@
     return r;
   }
   const paragraf = (s, b, n) => [[2, `§ ${b}.${n}. ${s.parNomi}`], [0, s.matn]];
-  const bobQatorlari = (s, n) => [[1, `${rim(n)} ${s.bob}. ${s.bobNomi}`], ...[1, 2, 3].flatMap((i) => paragraf(s, n, i)),
-    [2, `${rim(n)} ${s.xulosasi}`], [0, s.xulosaMatni]];
+  const bobQatorlari = (til, n, s = SOZ[til]) => [[1, `${At.bob(til, rim(n))}. ${s.bobNomi}`], ...[1, 2, 3].flatMap((i) => paragraf(s, n, i)),
+    [2, s.xulosasi.replace("{0}", rim(n))], [0, s.xulosaMatni]];
 
   const xato = (matn) => Object.assign(new Error(matn), { kod: "holat" });
 
   /**
    * Yetishmagan qismlar va ularning o'rni.
-   * @param {{tur: "boblar"|"maqolalar"|"avtoreferat", daraja: "PhD"|"DSc", yozuv: "lotin"|"kirill"}} o
+   * @param {{tur: "boblar"|"maqolalar"|"avtoreferat", daraja: "PhD"|"DSc", yozuv: string}} o
    * @returns {{oldin: number|null, qatorlar: any[][], nomlar: string[]}[]} oldin: shu abzasdan oldin qo'yiladi, null: hujjat oxiriga
    */
   function reja(abzaslar, o) {
-    const s = SOZ[o.yozuv], t = Q.tuzilma(abzaslar), avto = o.tur === "avtoreferat";
+    const avto = o.tur === "avtoreferat", yozuv = avto ? avtoTili(o.yozuv) : o.yozuv, s = SOZ[yozuv], t = Q.tuzilma(abzaslar);
     if (t.avtoreferat && !avto) throw xato(_("Ochiq hujjat avtoreferatga o‘xshaydi. “Hujjat” ro‘yxatidan Avtoreferat ni tanlang."));
     if (avto && !t.avtoreferat && (t.boblar.length || t.qismlar.some((q) => !["kirish", "xulosa"].includes(q.tur)))) {
       throw xato(_("Ochiq hujjat dissertatsiyaga o‘xshaydi. Avtoreferat uchun yangi hujjat oching."));
@@ -76,7 +110,7 @@
       const keyingilar = borlar.filter((b) => tartib.indexOf(b.k) > n).map((b) => b.joy);
       const oldin = keyingilar.length ? Math.min(...keyingilar) : null;
       const [til, qism] = k.includes(".") ? k.split(".") : ["uz", k];
-      const qatorlar = k === "bob" ? Array.from({ length: kerak }, (_, i) => bobQatorlari(s, t.boblar.length + i + 1)).flat()
+      const qatorlar = k === "bob" ? Array.from({ length: kerak }, (_, i) => bobQatorlari(yozuv, t.boblar.length + i + 1)).flat()
         : til === "en" ? INGLIZ[qism] : s[k === "uz.kirish" ? "akirish" : qism];
       let g = natija.find((x) => x.oldin === oldin);
       if (!g) natija.push(g = { oldin, qatorlar: [], nomlar: [] });
@@ -97,7 +131,7 @@
     if (t.avtoreferat) throw xato(_("Avtoreferat boblarga bo‘linmaydi."));
     if (nima === "bob") {
       const asos = n ? t.boblar[n - 1].joy : Math.max(-1, ...t.qismlar.filter((q) => ["annotatsiya", "mundarija", "kirish"].includes(q.tur)).map((q) => q.joy));
-      return { oldin: keyingiQism(t, asos), qatorlar: bobQatorlari(s, n + 1), nomi: s.bobNomi, sarlavha: `${rim(n + 1)} ${s.bob}` };
+      return { oldin: keyingiQism(t, asos), qatorlar: bobQatorlari(yozuv, n + 1), nomi: s.bobNomi, sarlavha: At.bob(yozuv, rim(n + 1)) };
     }
     if (!n) throw xato(_("Hujjatda bob topilmadi. Avval “Yangi bob” ni bosing."));
     const b = (t.joylar[kursor] || {}).bob || n;
@@ -142,5 +176,5 @@
     [1, 2].map((n) => `<w:style w:type="paragraph" w:styleId="Heading${n}"><w:name w:val="heading ${n}"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:uiPriority w:val="9"/><w:qFormat/>` +
       `<w:pPr><w:keepNext/><w:outlineLvl w:val="${n - 1}"/></w:pPr>${rPr(true)}</w:style>`).join("");
 
-  return { SOZ, ORALIQ, reja, yangi, sarlavhalar, qatorlarXml, USLUBLAR };
+  return { SOZ, ORALIQ, ORINBOSAR, avtoTili, bobQatorlari, TARTIB, INGLIZ, reja, yangi, sarlavhalar, qatorlarXml, USLUBLAR };
 });

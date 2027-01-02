@@ -1,21 +1,22 @@
+/* global OakAtama */
 /* Rasm, jadval va formulalarni raqamlash rejasi (30–33-bandlar). Word'ga bog'liq emas. */
 (function (root, factory) {
-  if (typeof module === "object" && module.exports) module.exports = factory(require("./qoidalar.js"));
-  else root.OakRaqamlash = factory(root.OakQoidalar);
-})(typeof self !== "undefined" ? self : this, function (Q) {
+  if (typeof module === "object" && module.exports) module.exports = factory(require("./qoidalar.js"), require("./atama.js"));
+  else root.OakRaqamlash = factory(root.OakQoidalar, OakAtama);
+})(typeof self !== "undefined" ? self : this, function (Q, At) {
   "use strict";
 
   const YOZUV = "oak-yozuv-", HAVOLA = "oak-havola-", F = "f-"; // formula kaliti "f-" bilan boshlanadi
-  const SOZ = { lotin: { rasm: "rasm", jadval: "jadval", formula: "formula" }, kirill: { rasm: "расм", jadval: "жадвал", formula: "формула" } };
 
   /**
    * @param {object[]} abzaslar  qoidalar.js dagi abzaslar
    * @param {(string|null)[]} ids  abzasdagi oldin ulangan nomning kaliti
    * @param {() => string} yangiId
+   * @param {string} [til] hujjat tili: xabarlardagi nomlar uchun
    * @returns yozuvlar: {joy, tur, raqam, yangi, id, eski, nom};
    *   ishoralar: {joy, matn, nechanchi, raqam, id}; noaniq: ikki xil nomga mos kelgan raqamlar
    */
-  function reja(abzaslar, ids, yangiId) {
+  function reja(abzaslar, ids, yangiId, til = "yangi") {
     const { joylar, boblar, avtoreferat } = Q.tuzilma(abzaslar);
     const yozuvlar = [], hisob = {}, korilgan = new Set(), egalar = new Map();
     abzaslar.forEach((p, i) => {
@@ -32,7 +33,7 @@
       const id = eski ? ids[i] : (y.tur === "formula" ? F : "") + yangiId();
       korilgan.add(id);
       const keyingi = abzaslar[i + 1] || { text: "" };
-      const qoldi = p.text.replace(/^\s*[\d.]+\s*[-–\u2011\u001E]\s*\p{L}+[\s.:–—]*/u, "").trim();
+      const qoldi = p.text.replace(/^\s*(?:[\d.]+\s*[-–\u2011\u001E]\s*\p{L}+|\p{L}+\.?\s*(?:№\s*)?\d+(?:\.\d+)*)[\s.:–—-]*/u, "").trim();
       yozuvlar.push({ joy: i, tur: y.tur, raqam: y.raqam, yangi: bobda ? `${j.bob}.${hisob[h]}` : `${hisob[h]}`, id, eski,
         nom: (y.tur === "formula" ? p.text.replace(/\(?[\d.]+\)?[\s.,;]*$/, "") || (p.table && abzaslar[i - 1] ? abzaslar[i - 1].text : "") : qoldi || (y.tur === "jadval" ? keyingi.text : "")).trim().slice(0, 60) });
       egalar.set(kalit, (egalar.get(kalit) || []).concat(id));
@@ -46,7 +47,7 @@
         const qoyilgan = yozuvlar.find((y) => y.raqam === "0" && y.tur === x.tur && y.yangi === x.raqam);
         const e = egalar.get(x.tur + x.raqam) || (qoyilgan && [qoyilgan.id]);
         if (!e) return;
-        if (e.length > 1) { noaniq.add(x.tur === "formula" ? `(${x.raqam})-formula` : `${x.raqam}-${x.tur}`); return; }
+        if (e.length > 1) { noaniq.add(At.nomi(til, x.tur, x.raqam)); return; }
         if (!e[0]) return;
         // Word qidiruvi "11.1-rasm" ichidagi "1.1-rasm" ni ham topadi, shuning uchun nechanchi ekanini sanaymiz
         let nechanchi = 0;
@@ -58,5 +59,5 @@
       !joylar.some((j) => j.qism === "tahliliy") };
   }
 
-  return { YOZUV, HAVOLA, F, SOZ, reja };
+  return { YOZUV, HAVOLA, F, reja };
 });

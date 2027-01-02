@@ -1,10 +1,10 @@
-/* global OakTil, Office, Word, OakQoidalar, OakAvtoreferat, OakRaqamlash, OakHujjat */
+/* global OakTil, OakAtama, Office, Word, OakQoidalar, OakAvtoreferat, OakRaqamlash, OakHujjat */
 // @ts-check
 /* Plagin oynasi: bo'limlar, tekshirish, formatlash, rasm va jadvallar. Adabiyotlar adabiyotlar.js da */
 (function () {
   "use strict";
   const _ = OakTil;
-  const Q = OakQoidalar, R = OakRaqamlash, H = OakHujjat;
+  const Q = OakQoidalar, H = OakHujjat, At = OakAtama;
   const HAVOLA = "https://raw.githubusercontent.com/obidbozorov/oak-uz-style/main/";
   const STILLAR = [[_.n("Asosiy"), "OAKUZ.csl"], [_.n("Ko‘p tilli (B. / С. / P.)"), "OAKUZ-koptilli.csl"],
     [_.n("Alifbo tartibida"), "OAKUZ-alifbo.csl"], [_.n("Kirill"), "OAKUZ-kirill.csl"]];
@@ -26,7 +26,7 @@
   const holat = (m) => { el("holat").textContent = m; };
 
   const sozlama = () => ({
-    daraja: el("daraja").value, shakl: el("shakl").value, usul: el("usul").value, gumanitar: el("gumanitar").checked,
+    daraja: el("daraja").value, shakl: el("shakl").value, usul: el("usul").value, gumanitar: el("gumanitar").checked, til: hujjatTili(),
   });
 
   /** Brauzer xotirasi yopiq yoki to'la bo'lsa ham plagin ishlayveradi.
@@ -39,6 +39,27 @@
       qoy(k, v) { try { window[tur].setItem(nom(k), JSON.stringify(v)); return true; } catch (e) { return false; } },
       ochir(k) { try { window[tur].removeItem(nom(k)); } catch (e) { /* yopiq */ } },
     };
+  }
+
+  // ---------- Hujjat tili ----------
+  // Hujjatga yoziladigan matn tili oyna tilidan alohida. Tartibi: shu hujjat uchun tanlangani, hujjat matnidan aniqlangani, oyna tili
+  const hujjatTili = () => el("yozuv").value, tilOzgarganda = [havolaShakli, shablonlar];
+  let tilManbai = "oyna"; // "oyna" | "matn" | "tanlov"
+  function hujjatTilini(til, manba) {
+    tilManbai = manba;
+    if (hujjatTili() === til) return;
+    el("yozuv").value = til;
+    tilOzgarganda.forEach((f) => f());
+  }
+  /** Foydalanuvchi o'zi tanlamagan bo'lsa, tilni hujjat matnidan oladi. */
+  function tilniMoslash(til) { if (til && tilManbai !== "tanlov") hujjatTilini(til, "matn"); }
+  const oynaTilidagi = () => (_.til() === "uz" ? "yangi" : _.til());
+  const QOSHIMCHA = { yangi: "", lotin: "-eski", kirill: "-kirill", ru: "-ru", en: "-en" };
+  function shablonlar() {
+    document.querySelectorAll("a[data-shablon]").forEach((a) => {
+      const avto = /avto/.test(a.getAttribute("data-shablon")), til = avto && !At.ozbekcha(hujjatTili()) ? "yangi" : hujjatTili();
+      a.setAttribute("href", a.getAttribute("data-shablon") + QOSHIMCHA[til] + ".dotx");
+    });
   }
 
   // ---------- Word bilan ishlash ----------
@@ -110,6 +131,7 @@
       try { await H.formulalarniTop(context, toplam, abzaslar); } catch (e) { /* qolgan tekshiruv bunga bog'liq emas */ }
       let bolimlar = null;
       try { bolimlar = await bolimlarniOqi(context); } catch (e) { /* qolgan tekshiruv bunga bog'liq emas */ }
+      tilniMoslash(At.aniqla(abzaslar));
       const avto = Q.tuzilma(abzaslar).avtoreferat, r = (avto ? OakAvtoreferat : Q).tekshir(abzaslar, sozlama(), bolimlar);
       const n = (d) => r.filter((x) => x.daraja === d).length;
       holat(_`${avto ? _("Avtoreferat: ") : ""}${n("xato")} ta xato, ${n("tavsiya")} ta tavsiya.` +
@@ -153,7 +175,7 @@
     const a = await H.oqi(context, toplam, true);
     const t = Q.tuzilma(a), s = sozlama();
     if (!belgilangan && !t.qismlar.length) {
-      return _("Matn formatlanmadi: “ANNOTATSIYA” yoki “KIRISH” kabi sarlavha topilmagani uchun titulni ajratib bo‘lmadi. Kerakli matnni belgilab, ikkinchi tugmani bosing.");
+      return _`Matn formatlanmadi: “${At.NOMLAR[s.til].annotatsiya}” yoki “${At.NOMLAR[s.til].kirish}” kabi sarlavha topilmagani uchun titulni ajratib bo‘lmadi. Kerakli matnni belgilab, ikkinchi tugmani bosing.`;
     }
     let soni = 0, aralash = 0;
     for (let i = 0; i < a.length; i++) {
@@ -247,7 +269,7 @@
     s.replaceChildren(...(yozuvlar.length ? yozuvlar : [null]).map((y) => {
       const o = document.createElement("option");
       o.value = y ? y.id : "";
-      o.textContent = y ? `${y.tur === "formula" ? `(${y.yangi})` : y.yangi}-${y.tur}${y.nom ? ". " + y.nom : ""}` : _("Raqamlangan rasm, jadval yoki formula yo‘q");
+      o.textContent = y ? At.nomi(hujjatTili(), y.tur, y.yangi) + (y.nom ? ". " + y.nom : "") : _("Raqamlangan rasm, jadval yoki formula yo‘q");
       if (y) { o.dataset.raqam = y.yangi; o.dataset.tur = y.tur; }
       return o;
     }));
@@ -257,7 +279,8 @@
   /** Tugmalarda tanlangan narsaning havolasi qanday chiqishi ko'rinib turadi */
   function havolaShakli() {
     const o = el("royxat").selectedOptions[0], tur = (o && o.dataset.tur) || "rasm", raqam = (o && o.dataset.raqam) || "1.1";
-    el("f-shakl-q").hidden = tur !== "formula";
+    el("f-shakl-q").hidden = tur !== "formula" || !At.ozbekcha(hujjatTili()); // ruscha va inglizchada bitta shakl bor
+    [...el("f-shakl").options].forEach((x) => { x.textContent = At.havolasi(hujjatTili(), "formula", "1.1", true, x.value === "qavssiz"); });
     el("qarang").textContent = havolaMatni(tur, raqam, true);
     el("oddiy").textContent = havolaMatni(tur, raqam, false);
   }
@@ -265,28 +288,25 @@
     royxatniChiqar(n.yozuvlar);
     holat([_`${n.rasm} ta rasm, ${n.jadval} ta jadval, ${n.formula} ta formula. ${n.ozgardi} ta raqam yangilandi.`, ...n.izoh].join("\n"));
   }
-  const raqamYangila = async () => raqamNatijasi(await wordda((c) => H.raqamlarniYangila(c)));
+  const raqamYangila = async () => raqamNatijasi(await wordda((c) => H.raqamlarniYangila(c, { til: hujjatTili() })));
   async function raqamAvto(saqla) {
-    const n = await wordda((c) => H.raqamlarniYangila(c, { avto: true, saqla }));
+    const n = await wordda((c) => H.raqamlarniYangila(c, { avto: true, saqla, til: hujjatTili() }));
     if (n && n.yozuvlar) royxatniChiqar(n.yozuvlar);
     return n;
   }
 
-  const soz = (tur) => R.SOZ[el("yozuv").value][tur];
-
   async function nomQoy(tur) {
     const nom = el("nom").value.trim();
     if (!nom) { holat(_("Avval nomini yozing.")); el("nom").focus(); return; }
-    raqamNatijasi(await wordda((c) => H.nomQoy(c, tur, nom, soz(tur))));
+    raqamNatijasi(await wordda((c) => H.nomQoy(c, tur, nom, hujjatTili())));
     el("nom").value = "";
   }
 
   function havolaMatni(tur, raqam, qavsda) {
-    const kirill = el("yozuv").value === "kirill", nom = `${tur === "formula" && el("f-shakl").value === "qavsli" ? `(${raqam})` : raqam}-${soz(tur)}`;
-    return qavsda ? `(${nom}${kirill ? "га қаранг" : "ga qarang"})` : nom;
+    return At.havolasi(hujjatTili(), tur, raqam, qavsda, tur === "formula" && el("f-shakl").value === "qavssiz");
   }
   async function formulaQoy() {
-    raqamNatijasi(await wordda((c) => H.formulaQoy(c)));
+    raqamNatijasi(await wordda((c) => H.formulaQoy(c, hujjatTili())));
   }
 
   async function havolaQoy(qavsda) {
@@ -350,6 +370,7 @@
   function tilniQoy(t) {
     _.qoy(t);
     _.chiz();
+    if (tilManbai === "oyna") hujjatTilini(oynaTilidagi(), "oyna"); // bo'sh hujjat: oyna tilida boshlanadi
     el("natija").replaceChildren(); // eski tildagi xabarlar qolmasin
     holat("");
     tilIshlari.forEach((f) => f());
@@ -360,7 +381,8 @@
   let boshlandi = false;
   const kutayotgan = [];
   /** @type {any} */ (window).OakOyna = {
-    el, yangi, holat, bajar, wordda, xatoMatni, bandmi: () => band > 0,
+    el, yangi, holat, bajar, wordda, xatoMatni, bandmi: () => band > 0, hujjatTili,
+    hujjatTilida: (f) => { tilOzgarganda.push(f); }, // hujjat tili almashganda
     tayyor: (f) => { if (boshlandi) f(); else kutayotgan.push(f); },
     doimiy: xotira("localStorage"), vaqtincha: xotira("sessionStorage"),
     avtoIshlar: [{ nom: "raqam", ish: raqamAvto }], // tugmasiz bajariladigan ishlar
@@ -377,6 +399,18 @@
     stillarniChiqar();
     if (info.host !== Office.HostType.Word) { holat(_("Bu plagin Word ichida ishlaydi.")); return; }
     boshlandi = true;
+    const tanlangan = H.tilniOl();
+    hujjatTilini(tanlangan || oynaTilidagi(), tanlangan ? "tanlov" : "oyna");
+    tilOzgarganda.forEach((f) => f());
+    // Navbatda birinchi: raqam va havolalar hujjat tili ma'lum bo'lgandan keyin yangilanadi
+    if (!tanlangan) wordda(async (c) => tilniMoslash(await H.tilniAniqla(c))).catch(() => { /* oyna tili qoladi */ });
+    el("yozuv").addEventListener("change", () => {
+      tilManbai = "tanlov";
+      H.tilniSaqla(hujjatTili());
+      tilOzgarganda.forEach((f) => f());
+      if (royxat) royxatniChiqar(royxat);
+      /** @type {any} */ (window).OakOyna.avtoKerak("havola"); // "25–26-b." -> "с. 25–26"
+    });
     kutayotgan.forEach((f) => f());
     const ulash = (id, xabar, ish) => el(id).addEventListener("click", () => { if (xabar) holat(xabar); bajar(ish); });
     ulash("tekshir", _("Tekshirilmoqda…"), () => { el("natija").replaceChildren(); return tekshir(); });
@@ -388,7 +422,6 @@
     const shakl = xotira("localStorage");
     el("f-shakl").value = shakl.ol("oakFormula") || "qavsli";
     el("f-shakl").addEventListener("change", () => { shakl.qoy("oakFormula", el("f-shakl").value); havolaShakli(); });
-    el("yozuv").addEventListener("change", havolaShakli);
     el("royxat").addEventListener("change", havolaShakli);
     ulash("qarang", "", () => havolaQoy(true));
     ulash("oddiy", "", () => havolaQoy(false));

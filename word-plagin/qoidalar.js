@@ -1,4 +1,4 @@
-/* global OakTil */
+/* global OakTil, OakAtama */
 /*
  * OAK qoidalarini (ro'yxat raqami 4012, 2027-yil 1-yanvardan amalda) tekshirish.
  * Bu fayl Word'ga bog'liq emas: abzaslar ro'yxatini oladi, topilmalar ro'yxatini qaytaradi.
@@ -8,9 +8,9 @@
  * Topilma: { daraja: "xato" | "tavsiya" | "malumot", band, matn, joy: abzas indeksi yoki null, soni }
  */
 (function (root, factory) {
-  if (typeof module === "object" && module.exports) module.exports = factory();
-  else root.OakQoidalar = factory();
-})(typeof self !== "undefined" ? self : this, function () {
+  if (typeof module === "object" && module.exports) module.exports = factory(require("./atama.js"));
+  else root.OakQoidalar = factory(OakAtama);
+})(typeof self !== "undefined" ? self : this, function (At) {
   "use strict";
   const _ = typeof OakTil !== "undefined" ? OakTil : require("./til.js"); // matnlarni oyna tiliga o'giradi
 
@@ -27,12 +27,14 @@
     annotatsiya: ["annotatsiya", "аннотация", "abstract"],
     mundarija: ["mundarija", "мундарижа", "содержание", "оглавление", "contents", "table of contents"],
     kirish: ["kirish", "кириш", "введение", "introduction"],
-    tahliliy: ["umumlashtiruvchi ilmiy-tahliliy qism", "умумлаштирувчи илмий-таҳлилий қисм"],
+    tahliliy: ["umumlashtiruvchi ilmiy-tahliliy qism", "умумлаштирувчи илмий-таҳлилий қисм", "обобщающая научно-аналитическая часть",
+      "general scientific and analytical part"],
     xulosa: ["xulosa", "хулоса", "заключение", "conclusion", "conclusions"],
     adabiyotlar: ["foydalanilgan adabiyotlar ro'yxati", "фойдаланилган адабиётлар рўйхати",
-      "список использованной литературы", "references"],
-    belgilar: ["shartli belgilar va atamalar ro'yxati", "шартли белгилар ва атамалар рўйхати"],
-    ilovalar: ["ilovalar", "иловалар", "приложения", "appendices"],
+      "список использованной литературы", "список литературы", "references", "list of references", "bibliography"],
+    belgilar: ["shartli belgilar va atamalar ro'yxati", "шартли белгилар ва атамалар рўйхати", "список условных обозначений и терминов",
+      "список условных обозначений", "список сокращений и условных обозначений", "список сокращений", "list of symbols and terms", "list of abbreviations"],
+    ilovalar: ["ilovalar", "иловалар", "приложения", "приложение", "appendices", "appendix"],
   };
   // Avtoreferat qismlari (38 va 46-bandlar), tillar bo'yicha
   const AVTO_QISMLAR = {
@@ -40,19 +42,16 @@
       ishlar: ["e'lon qilingan ilmiy ishlar ro'yxati", "эълон қилинган илмий ишлар рўйхати"] },
     en: { kirish: ["introduction"], asosiy: ["main content"], xulosa: ["conclusion", "conclusions"],
       ishlar: ["list of published works", "list of published scientific works"] },
-    ru: { kirish: ["введение"], asosiy: ["основное содержание"], xulosa: ["заключение"], ishlar: ["список опубликованных работ"] },
-  };
-  const NOMLAR = {
-    annotatsiya: "ANNOTATSIYA", mundarija: "MUNDARIJA", kirish: "KIRISH",
-    tahliliy: "UMUMLASHTIRUVCHI ILMIY-TAHLILIY QISM", xulosa: "XULOSA",
-    adabiyotlar: "FOYDALANILGAN ADABIYOTLAR RO‘YXATI",
-    belgilar: "SHARTLI BELGILAR VA ATAMALAR RO‘YXATI", ilovalar: "ILOVALAR",
+    ru: { kirish: ["введение"], asosiy: ["основное содержание"], xulosa: ["заключение"], ishlar: ["список опубликованных работ", "список опубликованных научных работ"] },
   };
 
-  const norm = (s) => String(s || "")
+  /** Matnni taqqoslash uchun bir xil ko'rinishga keltiradi: tutuq belgisi, chiziqcha, yangi alifbo harflari (ö -> o', ş -> sh). Ko'rsatish uchun ixcham() */
+  const YANGI_HARF = { ö: "o'", ğ: "g'", ş: "sh", ç: "ch", Ö: "O'", Ğ: "G'", Ş: "SH", Ç: "CH" };
+  const norm = (s) => String(s || "").normalize("NFC").replace(/[öğşç]/gi, (h) => YANGI_HARF[h])
     .replace(/[\u02BB\u02BC\u2018\u2019\u0060\u00B4\u02B9]/g, "'")
     .replace(/[\u2011\u001E]/g, "-") // uzilmas chiziqcha
     .replace(/[\u00A0\s]+/g, " ").trim();
+  const ixcham = (s) => String(s || "").replace(/\s+/g, " ").trim();
 
   // Ba'zi Word versiyalari abzas matniga Zotero/Mendeley maydon kodini ham qo'shadi
   const tozala = (s) => String(s || "").replace(/ADDIN [\s\S]*?\}\s*(?=\[\d)/g, "");
@@ -72,10 +71,12 @@
   const BOB = /^(?:([IVXLC]+|\d+)\s*[-–.]?\s*(?:BOB|БОБ)|(?:ГЛАВА|CHAPTER)\s+([IVXLC]+|\d+))(?=[\s.:]|$)/i;
   /** "I bob bo'yicha xulosalar": bob oxiridagi sarlavha, yangi bob emas */
   const BOB_XULOSASI = /^(?:[IVXLC]+|\d+)\s*[-–.]?\s*(?:bob|боб)(?:ga|га)?\s+(?:bo'yicha|бўйича|yuzasidan|юзасидан|oid|оид)\s+(?:xulosa|хулоса)(?:lar|лар)?[.:]?$/i;
-  const bobXulosasi = (p) => !p.table && BOB_XULOSASI.test(norm(p.text));
+  const BOB_XULOSASI2 = /^(?:(?:краткие\s+)?выводы\s+(?:по|к)\s+(?:\S+\s+главе|главе\s+[IVXLC\d]+)|(?:conclusions?|summary)\s+(?:to|of|for|on)\s+(?:the\s+)?(?:chapter\s+\S+|\S+\s+chapter)|chapter\s+[IVXLC\d]+\s+(?:conclusions?|summary))[.:]?$/i;
+  const xulosami = (t) => BOB_XULOSASI.test(t) || BOB_XULOSASI2.test(t);
+  const bobXulosasi = (p) => !p.table && xulosami(norm(p.text));
   function bobRaqami(p) {
     const t = norm(p.text);
-    if (t.length > 250 || BOB_XULOSASI.test(t)) return null;
+    if (t.length > 250 || xulosami(t)) return null;
     const m = t.match(BOB);
     if (!m) return null;
     const sarlavha = /^Heading/.test(p.builtIn || "");
@@ -102,8 +103,11 @@
   /** Titulida "AVTOREFERATI" yoki sarlavhalari orasida "ASOSIY MAZMUN" bor, mundarijasi esa yo'q. */
   function avtoreferatmi(abzaslar) {
     let titulda = true, bor = false;
-    for (const p of abzaslar) {
+    for (let i = 0; i < abzaslar.length; i++) {
+      const p = abzaslar[i];
       if (!p.text || p.text.length > 60 || !ajralgan(p)) continue;
+      // Inglizcha titulda "ABSTRACT" va ostida "of the Doctor of Philosophy (PhD) dissertation" turadi: bu annotatsiya emas
+      if (norm(p.text) === "ABSTRACT" && /dissertation/i.test((abzaslar.slice(i + 1).find((x) => norm(x.text)) || { text: "" }).text)) { bor = true; continue; }
       const k = qismTuri(p.text), a = avtoQismi(p.text);
       if (k === "mundarija" || k === "annotatsiya") return false;
       if (k || a) titulda = false;
@@ -152,17 +156,19 @@
   const ASOSIY = new Set(["annotatsiya", "kirish", "tahliliy", "bob", "asosiy", "xulosa", "belgilar"]);
   const RASM_YOKI_JADVAL = /^(\d+(?:\.\d+)*)\s*[-–]\s*(rasm|расм|jadval|жадвал)(?![\p{L}])/iu;
 
-  const turi = (soz) => (/^[rр]/iu.test(soz) ? "rasm" : "jadval");
+  // Ruscha va inglizcha nomda so'z raqamdan oldin turadi: "Рис. 1.1. Nomi", "Таблица 1.1", "Figure 1.1. Nomi"
+  const SOZ_OLDIN = /^(рис\.|рисунок|fig\.|figure|табл\.|таблица|table)\s*(?:№\s*)?(\d+(?:\.\d+)*)(?![\p{L}\d])/iu;
+  const turi = (soz) => (/^([rр]|fig)/iu.test(soz) ? "rasm" : "jadval");
 
-  /** "1.1-rasm. Nomi" yoki "1.1-jadval" yozuvimi? "1.1-rasm asosida..." kabi gap uchun null. */
+  /** "1.1-rasm. Nomi" yoki "1.1-jadval" yozuvimi? "1.1-rasm asosida..." kabi gap uchun null. nomsiz: raqamdan keyin nomi yozilmagan */
   function yozuv(p) {
-    const t = norm(p.text), m = t.match(RASM_YOKI_JADVAL);
+    const t = norm(p.text), uz = t.match(RASM_YOKI_JADVAL), b = uz ? null : t.match(SOZ_OLDIN), m = uz || (b && [b[0], b[2], b[1]]);
     if (!m || t.length > 300) return null;
     const qoldi = t.slice(m[0].length);
     // Rasm bilan nomini chegarasiz jadval katagiga joylashtirish odati bor. Katakdagi boshqa raqamlar nom emas
     if (p.table && !(turi(m[2]) === "rasm" && /^\s*[.:–—]\s*\S/.test(qoldi))) return null;
-    const ajralgan = /^\s*([.:–—]|$)/.test(qoldi) || /^(Centered|Right)$/.test(p.align || "") || p.builtIn === "Caption";
-    return ajralgan ? { raqam: m[1], tur: turi(m[2]) } : null;
+    const ajralgan = (uz ? /^\s*([.:–—]|$)/ : /^\s*([.:]|$|[-–—]\s*["«“]?[\p{Lu}\d])/u).test(qoldi) || /^(Centered|Right)$/.test(p.align || "") || p.builtIn === "Caption";
+    return ajralgan ? { raqam: m[1], tur: turi(m[2]), nomsiz: !/[^\s.]/.test(qoldi) } : null;
   }
 
   const FORMULA_RAQAMI = /(^|\t)\s*\(\s*(\d+(?:\.\d+)*)\s*\)\s*[.,;]?\s*$/;
@@ -178,6 +184,19 @@
 
   // "(1.1)-formulaga", "1.1-formula", "(1.1) va (1.2)-formulalar". "3 formula" da son ishora emas
   const FORMULA_ISHORA = /(^|[^\d.])((?:\(\d+(?:\.\d+)*\)\s*(?:,|va|ва|hamda|ҳамда|[-–])\s*)*)(\(?)(\d+(?:\.\d+)*)(\)\s*[-–\u2011\u001E]?\s*|\s*[-–\u2011\u001E]\s*)(formula|формула|tenglama|тенглама)/giu;
+  // "рис. 1.1", "в таблицах 1.1 и 1.2", "Figs. 1.1 and 1.2", "формуле (1.1)", "Equations (1.1) and (1.2)"
+  const ISHORA2 = /(^|[^\p{L}])(рис\.|рисун(?:ок|к\p{L}+)|figs?\.|figures?|табл\.|таблиц\p{L}*|tables?)(\s*)(\d+(?:\.\d+)*)((?:\s*(?:,|и|and|[-–])\s*\d+(?:\.\d+)+(?![\d%]))*)/giu;
+  const FORMULA_ISHORA2 = /(^|[^\p{L}])(формул\p{L}*|уравнени\p{L}*|equations?|eqs?\.|formulas?)(\s*)(\(\d+(?:\.\d+)*\))((?:\s*(?:,|и|and|[-–])\s*\(\d+(?:\.\d+)*\))*)/giu;
+  function ishoralar2(text) {
+    const r = [];
+    for (const [re, formula] of /** @type {[RegExp, boolean][]} */ ([[ISHORA2, false], [FORMULA_ISHORA2, true]])) for (const m of String(text).matchAll(re)) {
+      const tur = formula ? "formula" : turi(m[2]), boshi = m.index + m[1].length, son1 = boshi + m[2].length + m[3].length;
+      // Uzilmas bo'sh joyni Word qidiruvi boshqacha ko'radi: unda raqamning o'zi qidiriladi
+      r.push({ raqam: m[4].replace(/[()]/g, ""), tur, matn: m[3] === " " ? m[2] + " " + m[4] : m[4], orni: m[3] === " " ? boshi : son1 });
+      for (const n of m[5].matchAll(/\(?(\d+(?:\.\d+)*)\)?/g)) r.push({ raqam: n[1], tur, matn: n[0], orni: son1 + m[4].length + n.index });
+    }
+    return r;
+  }
   /** Matndagi "1.1-rasmga", "(2.3-jadvalga qarang)", "1.1 va 1.2-rasmlar", "(1.1)-formula" kabi ishoralar. matn: Word qidiradigan qism. */
   function ishoralar(text) {
     const r = [];
@@ -191,20 +210,20 @@
       for (const n of m[2].matchAll(/\((\d+(?:\.\d+)*)\)/g)) r.push({ raqam: n[1], tur: "formula", matn: n[0], orni: boshi + n.index });
       r.push({ raqam: m[4], tur: "formula", matn: /[\u2011\u001E]/.test(m[5]) ? m[4] : m[4] + m[5] + m[6], orni });
     }
-    return r;
+    return r.concat(ishoralar2(text));
   }
 
   /** Formatlash kerak bo'lgan oddiy matn abzasimi? */
   function oddiyMatn(p, joy) {
     return !p.table && !p.formula && !formulaRaqami(p) && !joy.tur && ASOSIY.has(joy.qism) &&
       !/^(Heading|Title|Subtitle|Toc|Caption|Foot|End|Header)/i.test(p.builtIn || "") &&
-      !RASM_YOKI_JADVAL.test(norm(p.text)) && !/^§|^\d+(\.\d+)*\.?\s*-?\s*§/.test(norm(p.text)) &&
+      !RASM_YOKI_JADVAL.test(norm(p.text)) && !(SOZ_OLDIN.test(norm(p.text)) && yozuv(p)) && !/^§|^\d+(\.\d+)*\.?\s*-?\s*§/.test(norm(p.text)) &&
       norm(p.text) !== "";
   }
 
   const SON = /^(\d+)(?:\s*[-–—]\s*(\d+))?$/;
-  const BET = /^\d+(?:\s*[-–—]\s*\d+)?\s*(?:-\s*(?:b|б)\.|\s(?:с|p|pp)\.)$/iu;
-  const BOSHQA_JOY = /^[\dIVXLC]+\s*-\s*(?:bob|боб|bo'lim|бўлим|xatboshi|хатбоши|jild|жилд|rasm|расм|son|сон|qism|қисм)$/iu;
+  const BET = /^(?:\d+(?:\s*[-–—]\s*\d+)?\s*(?:-\s*(?:b|б)\.|\s(?:с|p|pp)\.)|(?:с|pp?)\.\s*\d+(?:\s*[-–—]\s*\d+)?)$/iu;
+  const BOSHQA_JOY = /^(?:гл|разд|абз|т|ч|ch|sec|para|vol|pt)\.\s*[\dIVXLC]+$|^[\dIVXLC]+\s*-\s*(?:bob|боб|bo'lim|бўлим|xatboshi|хатбоши|jild|жилд|rasm|расм|son|сон|qism|қисм)$/iu;
 
   /** "[1; 25–26-b.; 3]" -> { manbalar: [1, 3], betsiz: [3], buzuq: false }; havola bo'lmasa null. */
   function havola(ichi) {
@@ -232,7 +251,7 @@
     }
     betsiz.push(...oxirgi);
     // "[1, 25-b.]": manba va bet orasida nuqtali vergul bo'lishi kerak
-    if (/,\s*\d+(?:\s*[-–—]\s*\d+)?\s*-\s*[bб]\./iu.test(boshi)) buzuq = true;
+    if (/,\s*\d+(?:\s*[-–—]\s*\d+)?\s*-\s*[bб]\.|,\s*(?:с|pp?)\.\s*\d/iu.test(boshi)) buzuq = true;
     return { manbalar, betsiz, buzuq };
   }
 
@@ -249,7 +268,7 @@
   }
 
   const yaqin = (a, b, e) => Math.abs(a - b) <= e;
-  const qisqa = (t) => { t = norm(t); return t.length > 60 ? t.slice(0, 57) + "…" : t; };
+  const qisqa = (t) => { t = ixcham(t); return t.length > 60 ? t.slice(0, 57) + "…" : t; };
 
   const son = (n) => String(n).replace(/\B(?=(\d{3})+$)/g, " ");
 
@@ -300,20 +319,20 @@
   }
   function boshHarfTekshir(abzaslar, qismlar, band, qosh) {
     qismlar.forEach((q) => {
-      const t = norm(abzaslar[q.joy].text);
+      const t = ixcham(abzaslar[q.joy].text);
       if (t !== t.toUpperCase()) qosh("xato", band, _`“${t}” bosh harflarda yozilmagan`, q.joy);
     });
   }
   /** 33-band: matnda ko'rsatilgan rasm yoki jadval hujjatda bormi */
-  function ishoraTekshir(abzaslar, kerakmi, qosh) {
+  function ishoraTekshir(abzaslar, kerakmi, qosh, til) {
     const borlar = new Set(abzaslar.map((p) => yozuv(p) || formulaRaqami(Object.assign({}, p, { table: false }))).filter(Boolean).map((y) => y.tur + y.raqam));
     abzaslar.forEach((p, i) => {
       if (!kerakmi(i) || yozuv(p)) return;
-      if (/\?\)?\s*-\s*(rasm|расм|jadval|жадвал|formula|формула)/iu.test(p.text)) {
+      if (/\?\)?\s*-\s*(rasm|расм|jadval|жадвал|formula|формула)|(?:рис\.|рисун\p{L}+|табл\.|таблиц\p{L}*|формул\p{L}*|figure|table|equation)\s*\(?\?/iu.test(p.text)) {
         qosh("xato", 33, _("o‘chirilgan rasm, jadval yoki formulaga havola qolgan (“?” belgisi)"), i);
       }
       ishoralar(tozala(p.text)).forEach((x) => {
-        if (!borlar.has(x.tur + x.raqam)) qosh("xato", 33, _`matnda “${x.tur === "formula" ? `(${x.raqam})` : x.raqam}-${x.tur}” ko‘rsatilgan, lekin hujjatda topilmadi`, i);
+        if (!borlar.has(x.tur + x.raqam)) qosh("xato", 33, _`matnda “${At.nomi(til, x.tur, x.raqam)}” ko‘rsatilgan, lekin hujjatda topilmadi`, i);
       });
     });
   }
@@ -336,11 +355,12 @@
 
   /**
    * @param {object[]} abzaslar
-   * @param {{daraja:"PhD"|"DSc", shakl:"boblar"|"maqolalar", gumanitar:boolean, usul:"raqam"|"boshqa"}} sozlama
+   * @param {{daraja:"PhD"|"DSc", shakl:"boblar"|"maqolalar", gumanitar:boolean, usul:"raqam"|"boshqa", til?:string}} sozlama  til: hujjat tili (atama.js)
    * @param {object[]|null} bolimlar  {top,bottom,left,right,width,height} punktda; o'qib bo'lmasa null
    */
   function tekshir(abzaslar, sozlama, bolimlar) {
     const s = Object.assign({ daraja: "PhD", shakl: "boblar", gumanitar: false, usul: "raqam" }, sozlama);
+    const til = s.til || At.aniqla(abzaslar) || "yangi", NOMLAR = At.NOMLAR[til];
     const { r, qosh } = topilmalar();
     const { joylar, qismlar, boblar } = tuzilma(abzaslar);
     const bor = (k) => qismlar.find((q) => q.tur === k);
@@ -357,7 +377,7 @@
       : ["annotatsiya", "mundarija", "kirish", "xulosa", "adabiyotlar"];
     shart.forEach((k) => { if (!bor(k)) qosh("xato", 5, _`“${NOMLAR[k]}” sarlavhasi topilmadi`); });
     if (!abzaslar.some((p) => /^(kalit so'zlar|калит сўзлар|ключевые слова|keywords|key words)/i.test(norm(p.text)))) {
-      qosh("xato", 5, _("“Kalit so‘zlar” topilmadi"));
+      qosh("xato", 5, _`“${At.SOZ[til].kalit}” topilmadi`);
     }
     const tartib = Object.keys(QISMLAR);
     let eng = -1;
@@ -406,7 +426,7 @@
       const teskari = t.match(/^(rasm|расм|jadval|жадвал)\s*(?:№\s*)?(\d+(?:\.\d+)*)/iu);
       if (teskari && t.length < 250) {
         const nom = /^[rр]/iu.test(teskari[1]) ? "rasm" : "jadval";
-        qosh("xato", nom === "rasm" ? 30 : 31, _`“${teskari[0]}” o‘rniga “${teskari[2]}-${nom}” yoziladi`, i);
+        qosh("xato", nom === "rasm" ? 30 : 31, _`“${teskari[0]}” o‘rniga “${At.yozuvi(til, nom, teskari[2])}” yoziladi`, i);
         return;
       }
       const y = yozuv(p);
@@ -415,26 +435,27 @@
       const kalit = nom + j.qism + j.bob;
       hisob[kalit] = (hisob[kalit] || 0) + 1;
       const kerak = j.qism === "bob" ? `${j.bob}.${hisob[kalit]}` : `${hisob[kalit]}`;
-      if (m[1] !== kerak) qosh("xato", band, _`“${m[1]}-${nom}” raqami “${kerak}-${nom}” bo‘lishi kerak`, i);
-      if (nom === "rasm" && p.align && p.align !== "Centered") qosh("xato", 30, _`“${m[1]}-rasm” nomi o‘rtada emas`, i);
-      if (nom === "jadval" && p.align && p.align !== "Right" && t.replace(RASM_YOKI_JADVAL, "").replace(/[\s.]/g, "") === "") {
-        qosh("xato", 31, _`“${m[1]}-jadval” raqami o‘ng burchakda emas`, i);
+      if (m[1] !== kerak) qosh("xato", band, _`“${At.yozuvi(til, nom, m[1])}” raqami “${At.yozuvi(til, nom, kerak)}” bo‘lishi kerak`, i);
+      if (nom === "rasm" && p.align && p.align !== "Centered") qosh("xato", 30, _`“${At.yozuvi(til, nom, m[1])}” nomi o‘rtada emas`, i);
+      if (nom === "jadval" && p.align && p.align !== "Right" && y.nomsiz) {
+        qosh("xato", 31, _`“${At.yozuvi(til, nom, m[1])}” raqami o‘ng burchakda emas`, i);
       }
     });
 
     // --- 32-band: formulalar
     formulaTekshir(abzaslar, 32, (i) => (maqolada(i) ? null : joylar[i].qism === "bob" ? joylar[i].bob : joylar[i].qism === "tahliliy" ? 0 : null), qosh);
 
-    ishoraTekshir(abzaslar, (i) => ASOSIY.has(joylar[i].qism) && !maqolada(i), qosh);
+    ishoraTekshir(abzaslar, (i) => ASOSIY.has(joylar[i].qism) && !maqolada(i), qosh, til);
 
     // --- 36-band: ilovalar
     let ilova = 0;
     abzaslar.forEach((p, i) => {
       if (joylar[i].qism !== "ilovalar") return;
-      const m = norm(p.text).match(/^(\d+)\s*-\s*(?:ilova|илова)(?![\p{L}])/iu);
+      const t = norm(p.text), b = t.match(/^(?:приложение|appendix)\s*(?:№\s*)?(\d+)(?![\p{L}\d])/iu);
+      const m = b || t.match(/^(\d+)\s*-\s*(?:ilova|илова)(?![\p{L}])/iu);
       if (!m) return;
       ilova += 1;
-      if (+m[1] !== ilova) qosh("xato", 36, _`“${m[0]}” raqami “${ilova}-ilova” bo‘lishi kerak`, i);
+      if (+m[1] !== ilova) qosh("xato", 36, _`“${m[0]}” raqami “${At.ilova(til, ilova)}” bo‘lishi kerak`, i);
     });
 
     // --- 17 va 28-bandlar: havolalar
@@ -446,7 +467,7 @@
         for (const m of tozala(p.text).matchAll(/\[([^\[\]]{1,200})\]/g)) {
           const h = havola(m[1]);
           if (!h) continue;
-          if (h.buzuq) qosh("xato", 28, _`havola “${m[0]}” shakli noto‘g‘ri, namuna: [1; 25–26-b.]`, i);
+          if (h.buzuq) qosh("xato", 28, _`havola “${m[0]}” shakli noto‘g‘ri, namuna: ${At.SOZ[til].havola}`, i);
           else if (h.betsiz.length) betsiz.push(i);
           h.manbalar.forEach((n) => {
             olingan.add(n);
@@ -471,6 +492,6 @@
     return saralash(r);
   }
 
-  return { ME_YOR, tekshir, tuzilma, oddiyMatn, yozuv, formulaRaqami, formulaTekshir, ishoralar, havola, qismTuri, bobXulosasi, rim, sozSoni, norm, qisqa, son,
+  return { ME_YOR, tekshir, tuzilma, oddiyMatn, yozuv, formulaRaqami, formulaTekshir, ishoralar, havola, qismTuri, bobXulosasi, rim, sozSoni, norm, ixcham, qisqa, son,
     topilmalar, saralash, betTekshir, korinishTekshir, titulTekshir, boshHarfTekshir, ishoraTekshir };
 });

@@ -1,8 +1,9 @@
+/* global OakAtama */
 /* Mendeley yozuvlarini CSL'ga o'girish, havola va ro'yxat matnini tuzish, hujjatdagisi bilan solishtirish. Word'ga bog'liq emas. */
 (function (root, factory) {
-  if (typeof module === "object" && module.exports) module.exports = factory();
-  else root.OakManbalar = factory();
-})(typeof self !== "undefined" ? self : this, function () {
+  if (typeof module === "object" && module.exports) module.exports = factory(require("./atama.js"));
+  else root.OakManbalar = factory(OakAtama);
+})(typeof self !== "undefined" ? self : this, function (At) {
   "use strict";
 
   // https://www.elsevier.support/mendeley: "How do Mendeley document types and fields map to CSL"
@@ -30,7 +31,8 @@
   const INGLIZGA_OXSHASH = /w|c(?!h)|ph|th|gh|[à-žß]|[ts]ions?(?![a-z])|[^aeiou\W]y(?![a-z])|(^|[^a-z])(learning|machines?|deep|data|analysis|management|development|markets?)(?![a-z])/;
   function lotin(t) {
     if (INGLIZ.test(t)) return "en";
-    if (OZBEK.test(t)) return "uz";
+    // Yangi alifbodagi sarlavha: "uçun", "böyiça". Turkchadagi "ğ" o'zgartirilmaydi
+    if (OZBEK.test(t) || (/[öşç]/.test(t) && OZBEK.test(t.replace(/ş/g, "sh").replace(/ç/g, "ch").replace(/ö/g, "o")))) return "uz";
     return INGLIZGA_OXSHASH.test(t) ? "en" : null;
   }
   /** "uz", "ru" yoki "en". Language to'ldirilmagan bo'lsa, sarlavhadan, u ham bilinmasa jurnal yoki nashriyot nomidan taxmin qilinadi. */
@@ -58,9 +60,18 @@
     .replace(BET_OLDI, "").replace(BET_ORTI, "$1").replace(/\s*[–—-]\s*/g, "-").replace(/[-\s]+$/, "");
   const BOSHQA = { bob: "chapter", "боб": "chapter", "bo'lim": "section", "бўлим": "section", xatboshi: "paragraph", "хатбоши": "paragraph",
     jild: "volume", "жилд": "volume", qism: "part", "қисм": "part" };
+  // Hujjat tilidagi shakli: "2-bob", "гл. 2", "ch. 2". Bet: "25–26-b.", "с. 25–26", "pp. 25–26"
+  const JOYLAR = {
+    page: ["b.", "b.", "б.", "с.", "p."], chapter: ["bob", "bob", "боб", "гл.", "ch."], section: ["bölim", "bo‘lim", "бўлим", "разд.", "sec."],
+    paragraph: ["xatboşi", "xatboshi", "хатбоши", "абз.", "para."], volume: ["jild", "jild", "жилд", "т.", "vol."], part: ["qism", "qism", "қисм", "ч.", "pt."],
+  };
+  const OLDIN = { "гл.": "chapter", "глава": "chapter", "ch.": "chapter", chapter: "chapter", "разд.": "section", "раздел": "section", "sec.": "section", section: "section",
+    "абз.": "paragraph", "para.": "paragraph", "т.": "volume", "vol.": "volume", "ч.": "part", "pt.": "part", part: "part" };
   /** Havoladagi joy: bet yoki "2-bob" kabi yozuv (28-band). */
   function joy(s) {
-    const t = bet(s), m = t.replace(/[‘’ʻʼ`]/g, "'").match(/^(\S+)-([^\d\s]+)$/), label = m && BOSHQA[m[2].toLowerCase()];
+    const t = bet(s), o = t.match(/^(\p{L}+\.?)\s*([\dIVXLC]+)$/u);
+    if (o && OLDIN[o[1].toLowerCase()]) return { locator: o[2], label: OLDIN[o[1].toLowerCase()] };
+    const m = t.replace(/[‘’ʻʼ`]/g, "'").replace(/ö/g, "o'").replace(/ş/g, "sh").match(/^(\S+)-([^\d\s]+)$/), label = m && BOSHQA[m[2].toLowerCase()];
     return label ? { locator: m[1], label } : { locator: t, label: "page" };
   }
 
@@ -108,26 +119,40 @@
     return [...mos.filter(boshidan), ...mos.filter((x) => !boshidan(x))].map((x) => x.c);
   }
 
+  /** Stildagi o'zbekcha atamalar yangi alifboda: "va boshq." -> "va boşq." */
+  const yangiStil = (stil) => stil.replace(/<locale>[\s\S]*?<\/locale>/, (l) => l.replace(/(<term [^>]*>)([^<]*)(?=<)/g, (_m, a, b) => a + At.yangila(b)));
+  /** "[1; 25–26-b.; 3]" -> "[1; с. 25–26; 3]": joy hujjat tilida yoziladi, manba tavsifi esa o'z tilida qoladi */
+  function tilga(havola, til) {
+    const n = At.TILLAR.indexOf(til);
+    return havola.replace(/^\[(.*)\]$/, (_m, ichi) => "[" + ichi.split("; ").map((q) => {
+      const m = q.match(/^([\dIVXLCivxlc][\dIVXLCivxlc\s,–-]*?)(?:-|\s)([^\d\s–-]+)$/);
+      const tur = m && (/^(b|б|с|pp?)\.$/.test(m[2]) ? "page" : joy("1-" + m[2]).label);
+      if (!tur || (tur === "page" && !/\.$/.test(m[2]))) return q;
+      const soz = JOYLAR[tur][n];
+      return n < 3 ? `${m[1]}-${soz}` : `${soz === "p." && /[–,-]/.test(m[1]) ? "pp." : soz} ${m[1]}`;
+    }).join("; ") + "]");
+  }
   /**
    * @param {any} CSL citeproc-js
    * @param {{stil:string, lokal:Object<string,string>}} manba
    * @param {Object<string,object>} yozuvlar  id -> CSL
    * @param {{id:string, bet?:string}[][]} havolalar  hujjatdagi tartibda
+   * @param {string} [til] hujjat tili (atama.js). Berilmasa, stilning o'zidagi shakl qoladi
    * @returns {{havolalar:string[], royxat:{id:string, raqam:string, matn:string}[]}}
    */
-  function tuz(CSL, manba, yozuvlar, havolalar) {
+  function tuz(CSL, manba, yozuvlar, havolalar, til) {
     if (!havolalar.length) return { havolalar: [], royxat: [] };
     const e = new CSL.Engine({
       retrieveLocale: (l) => manba.lokal[l] || manba.lokal["en-US"],
       retrieveItem: (id) => yozuvlar[id],
-    }, manba.stil);
+    }, til === "yangi" ? yangiStil(manba.stil) : manba.stil);
     const r = e.rebuildProcessorState(havolalar.map((h, i) => ({
       citationID: "h" + i,
       citationItems: h.map((x) => (x.bet ? Object.assign({ id: x.id }, joy(x.bet)) : { id: x.id })),
       properties: { noteIndex: 0 },
     })), "text");
     const matn = [];
-    r.forEach((x) => { matn[+x[0].slice(1)] = x[2]; });
+    r.forEach((x) => { matn[+x[0].slice(1)] = til ? tilga(x[2], til) : x[2]; });
     e.setOutputFormat("text");
     const [p, qatorlar] = e.makeBibliography();
     return { havolalar: matn, royxat: qatorlar.map((x, i) => {
@@ -157,7 +182,7 @@
     for (const q of oddiy(havola).replace(/^\[|\]$/g, "").split(/\s*;\s*/)) {
       const s = q.match(/^(\d+)(?:\s*[-–—]\s*(\d+))?$/), j = joy(q);
       if (s) soni += s[2] ? Math.max(0, +s[2] - +s[1] + 1) : 1;
-      else if (soni && SOF.test(j.locator) && (j.label !== "page" || BET_ORTI.test(q))) joylar.push(bet(q));
+      else if (soni && SOF.test(j.locator) && (j.label !== "page" || BET_ORTI.test(q) || BET_OLDI.test(q))) joylar.push(bet(q));
       else return null;
     }
     return soni ? { soni, joylar } : null;
@@ -183,9 +208,10 @@
     const a = ajrat(havola);
     if (!a) return r("qolda");
     if (q.length > 1 && q.every(ajrat) && !oddiy(t.replace(/\[[^[\]]*\]/g, ""))) return r("kuzatuv");
-    const kerak = m.filter((x) => x.b).map((x) => bet(x.b)).sort(), bor = a.joylar.slice().sort();
+    const shakl = (x) => { const j = joy(x); return j.label === "page" ? j.locator : `${j.label} ${j.locator}`; }; // "2-bob" va "гл. 2" bir xil
+    const kerak = m.filter((x) => x.b).map((x) => shakl(x.b)).sort(), bor = a.joylar.map(shakl).sort();
     if (a.soni === m.length && String(kerak) === String(bor)) return r("oz");
-    return a.soni === 1 && m.length === 1 && bor.length < 2 ? r("bet", bor[0]) : r("qolda");
+    return a.soni === 1 && m.length === 1 && bor.length < 2 ? r("bet", a.joylar[0]) : r("qolda");
   }
 
   // ---------- Takror manbalar ----------
@@ -255,14 +281,13 @@
    * Avtoreferatdagi "E'lon qilingan ilmiy ishlar ro'yxati" (42-band): ikki bo'lim, har birida sana tartibida, raqam davom etadi.
    * @param {{c: any, b: number}[]} ishlar  b: 1 — talabga hisobga olinadiganlar, 2 — boshqalar
    */
-  function ishlarRoyxati(CSL, manba, ishlar, yozuv) {
-    const soz = yozuv === "kirill" ? "бўлим" : "bo‘lim";
+  function ishlarRoyxati(CSL, manba, ishlar, til) {
     const a = [1, 2].map((b) => ishlar.filter((x) => x.b === b).map((x) => x.c).sort((x, y) => sanasi(x) - sanasi(y)));
     const hammasi = a[0].concat(a[1]);
-    const { royxat } = tuz(CSL, manba, Object.fromEntries(hammasi.map((c) => [c.id, c])), hammasi.map((c) => [{ id: c.id }]));
+    const { royxat } = tuz(CSL, manba, Object.fromEntries(hammasi.map((c) => [c.id, c])), hammasi.map((c) => [{ id: c.id }]), til);
     const qator = new Map(royxat.map((x) => [x.id, x.matn])); // raqam o'zimizniki: alifbo uslubi uni boshqacha beradi
     let n = 0;
-    return a.flatMap((q, i) => (q.length ? [`${["I", "II"][i]} ${soz}`, ...q.map((c) => `${++n}. ${qator.get(String(c.id))}`)] : []));
+    return a.flatMap((q, i) => (q.length ? [At.bolim(til, ["I", "II"][i]), ...q.map((c) => `${++n}. ${qator.get(String(c.id))}`)] : []));
   }
 
   return { TEG, YANGI, cslga, til, nashr, bet, joy, qidir, tuz, joyla, och, boshmi, ajrat, solishtir, takrorlar, tuzatishlar, oddiy, ishlarRoyxati };

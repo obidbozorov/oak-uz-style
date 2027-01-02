@@ -107,7 +107,7 @@ test("ishoralar: bir nechta raqam, uzilmas chiziqcha", () => {
 });
 
 test("rasm chegarasiz jadval katagida bo‘lishi mumkin", () => {
-  assert.deepEqual(Q.yozuv(M("1.2-rasm. Sxema", { table: true })), { raqam: "1.2", tur: "rasm" });
+  assert.deepEqual(Q.yozuv(M("1.2-rasm. Sxema", { table: true })), { raqam: "1.2", tur: "rasm", nomsiz: false });
   for (const t of ["1.2-rasm", "1.2-rasmda ko‘rsatilgan", "1.2-jadval. Nomi"]) assert.equal(Q.yozuv(M(t, { table: true })), null, t);
 });
 

@@ -29,7 +29,7 @@ const kod = FAYLLAR.flatMap((f) => {
   return [...shablonlar(s), ...[...s.matchAll(/(?<![\w$])_(?:\.n)?\("((?:[^"\\]|\\.)*)"/g)].map((m) => JSON.parse(`"${m[1]}"`))];
 }).concat(Object.values(require("../titul.js").MAYDONLAR));
 // Nomlar va hujjatga yoziladigan namunalar tarjima qilinmaydi
-const ATAYLAB = ["Русский", "English", "PhD", "DSc", "(1.1-rasmga qarang)", "1.1-rasm", "((1.1)-formulaga qarang)", "(1.1-formulaga qarang)",
+const ATAYLAB = ["Русский", "English", "PhD", "DSc", "O‘zbekcha (eski alifbo)", "Ўзбекча (кирилл)", "(1.1-rasmga qarang)", "1.1-rasm", "((1.1)-formulaga qarang)", "(1.1-formulaga qarang)",
   "Add custom style", "Cite → Styles → +", "citeproc-js", "Til / Язык / Language", "Özbekça"];
 const sahifa = ["oyna.html", "mendeley.html"].flatMap((f) => {
   const s = oqi(f).replace(/^[\s\S]*<body>/, "").replace(/<(script|noscript)[\s\S]*?<\/\1>/g, "");
@@ -70,7 +70,7 @@ test("til almashadi, odatiysi o‘zbekcha", () => {
   const m = () => Q.tekshir([P("I BOB. A")], {}, null).map((x) => x.matn);
   assert.equal(_.til(), "uz"); assert.ok(m().includes("1 ta bob topildi, PhD uchun kamida 3 ta kerak"));
   try {
-    _.qoy("ru"); assert.ok(m().includes("найдено глав: 1, для PhD нужно не менее 3")); assert.ok(m().includes("заголовок “KIRISH” не найден"));
+    _.qoy("ru"); assert.ok(m().includes("найдено глав: 1, для PhD нужно не менее 3")); assert.ok(m().includes("заголовок “KIRIŞ” не найден"));
     _.qoy("en"); assert.equal(_`${5} ta abzasda ${_("xatboshi 1,27 sm emas")}`, "first-line indent is not 1.27 cm, paragraphs: 5");
     assert.equal(_("notanish matn: 1"), _.yangiAlifbo("notanish matn: 1")); assert.equal(_(undefined), undefined);
     _.qoy("de"); assert.equal(_.til(), "uz");
@@ -78,10 +78,10 @@ test("til almashadi, odatiysi o‘zbekcha", () => {
   } finally { _.qoy("uz"); }
 });
 
-test("yangi alifbo: eski harf qolmaydi, hujjat sarlavhalari va inglizcha nomlar o‘zgarmaydi", () => {
+test("yangi alifbo: eski harf qolmaydi, Word’ning inglizcha nomlari o‘zgarmaydi", () => {
   const y = _.yangiAlifbo;
   assert.equal(y("O‘ng, CHAP, G‘oya, ma’lumot, Shakli"), "Öng, ÇAP, Ğoya, ma’lumot, Şakli");
   assert.ok(y([...bor.keys()].find((k) => k.includes("Track Changes"))).includes("Track Changes"));
-  const qolgan = [...bor.keys()].map((k) => y(k).replace(/FOYDALANILGAN ADABIYOTLAR RO‘YXATI|E’LON QILINGAN ILMIY ISHLAR RO‘YXATI|“Kalit so‘zlar”|KIRISH|Track Changes/g, "")).filter((k) => /[og]‘|sh|ch/i.test(k));
+  const qolgan = [...bor.keys()].map((k) => y(k).replace(/Track Changes/g, "")).filter((k) => /[og]‘|sh|ch/i.test(k));
   assert.deepEqual(qolgan, []);
 });

@@ -1,9 +1,9 @@
-/* global OakTil, Office, OakOyna, OakManbalar, OakHujjat */
+/* global OakTil, Office, OakOyna, OakManbalar, OakHujjat, OakTuzilma */
 /* Mendeley kutubxonasi va havola qo'yish oynasi. Hujjatning o'zidagi ishlar hujjat.js da */
 (function () {
   "use strict";
   const _ = OakTil;
-  const { el, yangi, holat, bajar, wordda, xatoMatni, doimiy, vaqtincha } = OakOyna, M = OakManbalar, H = OakHujjat;
+  const { el, yangi, holat, bajar, wordda, xatoMatni, doimiy, vaqtincha, hujjatTili } = OakOyna, M = OakManbalar, H = OakHujjat;
   const STILLAR = [["OAKUZ-koptilli.csl", _.n("Har bir manba o‘z tilida (B. / С. / P.)")], ["OAKUZ.csl", _.n("Hammasi o‘zbekcha (B.)")],
     ["OAKUZ-alifbo.csl", _.n("Alifbo tartibida")], ["OAKUZ-kirill.csl", _.n("Kirill (Б.)")]];
   const TILLAR = [["uz", _.n("O‘zbekcha")], ["ru", _.n("Ruscha")], ["en-GB", _.n("Inglizcha")]];
@@ -12,7 +12,7 @@
   let kutubxona = [], xarita = new Map(), ism = "", sana = 0;
   let tanlangan = []; // {c: manba, bet, til: foydalanuvchi o'zi tanlagan til}
   let tahrir; // o'zgartirilayotgan havolaning id si
-  let hujjatTili = {}; // shu hujjatda manbalar uchun tanlangan tillar
+  let manbaTili = {}; // shu hujjatda manbalar uchun tanlangan tillar
 
   const xato = (matn, kod) => Object.assign(new Error(matn), { kod: kod || "holat" });
 
@@ -223,7 +223,7 @@
       bet.type = "text"; bet.placeholder = _("Bet: 25-26"); bet.value = x.bet; bet.setAttribute("aria-label", _("Bet"));
       bet.addEventListener("input", () => { x.bet = bet.value; });
       bet.addEventListener("keydown", (e) => { if (e.key === "Enter") el("m-qoy").click(); });
-      const til = document.createElement("select"), hozirgi = x.til || hujjatTili[x.c.id] || x.c.language;
+      const til = document.createElement("select"), hozirgi = x.til || manbaTili[x.c.id] || x.c.language;
       til.setAttribute("aria-label", _("Manba tili"));
       TILLAR.forEach(([v, n]) => til.append(new Option(_(n), v, false, hozirgi === v)));
       til.addEventListener("change", () => { x.til = til.value; });
@@ -265,16 +265,16 @@
     } catch (e) { resurs = null; throw e; }
   }
   async function tuz(yozuvlar, havolalar) {
-    const { CSL, manba, nom } = await dvigatel(), k = JSON.stringify([nom, yozuvlar, havolalar]);
-    if (k !== oxirgi.kalit) oxirgi = { kalit: k, natija: M.tuz(CSL, manba, yozuvlar, havolalar) };
+    const { CSL, manba, nom } = await dvigatel(), k = JSON.stringify([nom, yozuvlar, havolalar, hujjatTili()]);
+    if (k !== oxirgi.kalit) oxirgi = { kalit: k, natija: M.tuz(CSL, manba, yozuvlar, havolalar, hujjatTili()) };
     return oxirgi.natija;
   }
 
   // ---------- Hujjat ----------
-  const sozlamasi = (q) => Object.assign({ tuz, kutubxona: xarita }, q);
+  const sozlamasi = (q) => Object.assign({ tuz, kutubxona: xarita, til: hujjatTili() }, q);
   function qabulQil(n) {
     el("m-boshidan").hidden = !(n && n.boshidan);
-    if (n) hujjatTili = n.til;
+    if (n) manbaTili = n.til;
   }
   function yakunla(n) {
     qabulQil(n);
@@ -336,10 +336,10 @@
   }
   async function ishlarQoy() {
     if (!ishlar.size) { holat(_("Avval ro‘yxatdagi ishlaringiz yonida I yoki II bo‘limni tanlang.")); return; }
-    const { CSL, manba, nom } = await dvigatel();
+    const { CSL, manba } = await dvigatel(), til = OakTuzilma.avtoTili(hujjatTili());
     const a = [...ishlar.values()].map((x) => ({ c: xarita.get(x.c.id) || x.c, b: x.b }));
-    const qatorlar = M.ishlarRoyxati(CSL, manba, a, /kirill/.test(nom) ? "kirill" : "lotin");
-    const izoh = await wordda((c) => H.ishlarQoy(c, qatorlar));
+    const qatorlar = M.ishlarRoyxati(CSL, manba, a, til);
+    const izoh = await wordda((c) => H.ishlarQoy(c, qatorlar, til));
     ishlar = new Map(a.map((x) => [x.c.id, x]));
     await ishlarniSaqla();
     const yilsiz = a.filter((x) => !x.c.issued).length;
