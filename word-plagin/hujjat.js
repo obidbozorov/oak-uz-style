@@ -727,15 +727,21 @@
   /**
    * Titul maydonlarini to'ldiradi. Hujjatda titul bo'lmasa, boshiga qo'yadi. Bo'sh qoldirilgan maydonning matniga tegmaydi.
    * @param {Word.RequestContext} context
-   * @param {{tur: "dissertatsiya"|"avtoreferat", daraja: "PhD"|"DSc", yozuv: string, qiymatlar: Object<string, string>, namunalar?: Object<string, string>, betsiz?: boolean}} o  namunalar: yangi titulda bo'sh maydon o'rniga. betsiz: keyingi sarlavha o'zi yangi betdan boshlanadi
-   * @returns {Promise<{yangi: boolean, maydon: number, izoh: string}>}
+   * @param {{tur: "dissertatsiya"|"avtoreferat", daraja: "PhD"|"DSc", yozuv: string, qiymatlar: Object<string, string>, betsiz?: boolean}} o  betsiz: keyingi sarlavha o'zi yangi betdan boshlanadi
+   * @returns {Promise<{yangi: boolean, maydon: number, namuna: string[], izoh: string}>}
    */
   async function titulQoy(context, o) {
     const k = context.document.contentControls;
     k.load("items/tag,items/text");
     kuzatuvniOqi(context);
     await context.sync();
-    const a = k.items.map((c) => ({ c, q: T.qiymat(c.tag, o.qiymatlar) })).filter((x) => x.q);
+    // Kiritilmagan maydonga namuna yoziladi, lekin faqat hali to'ldirilmagan "[Yil]" kabi joyga
+    const standart = At.STANDART[o.yozuv], toliq = Object.fromEntries(Object.keys(T.MAYDONLAR).map((x) => [x, M.oddiy(o.qiymatlar[x]) || standart[x]]));
+    const namunaviy = (maydon) => !M.oddiy(o.qiymatlar[maydon]);
+    const a = k.items.map((c) => {
+      const q = T.qiymat(c.tag, o.qiymatlar);
+      return { c, q: q && !q.matn && /^\[[^\[\]]*\]$/.test(M.oddiy(c.text)) ? T.qiymat(c.tag, toliq) : q, n: T.qiymat(c.tag, toliq) };
+    }).filter((x) => x.q);
     if (a.length) {
       const fan = a.find((x) => x.q.maydon === "tarmoq"), p = fan && fan.c.paragraphs;
       if (p) p.load("items/text");
@@ -744,6 +750,7 @@
       const mos = !p || (T.darajasi(p.items[0].text, o.daraja, o.yozuv) && /-b$/.test(fan.c.tag) === (o.tur === "avtoreferat"));
       await kuzatuvsiz(context, () => yoz(context, yozish));
       return { yangi: false, maydon: yozish.length,
+        namuna: [...new Set(a.filter((x) => namunaviy(x.q.maydon) && (x.q.matn || M.oddiy(x.c.text)) === x.n.matn).map((x) => x.q.maydon))],
         izoh: mos ? "" : _("Hujjatdagi titul boshqa shaklda (daraja, hujjat turi yoki yozuvi). Almashtirish uchun eski titulni o‘chirib, tugmani qayta bosing.") };
     }
     const toplam = context.document.body.paragraphs;
@@ -754,11 +761,12 @@
     const eski = abzaslar.findIndex((p) => /^\[Titul varag/.test(p.text)); // birinchi shablondagi o'rinbosar
     const matnli = abzaslar.some((p, i) => i !== eski && joylar[i].qism === "titul" && M.oddiy(p.text));
     await kuzatuvsiz(context, async () => {
-      context.document.body.insertOoxml(T.ooxml(o.tur, o.daraja, o.yozuv, o.namunalar ? Object.fromEntries(Object.keys(T.MAYDONLAR).map((x) => [x, M.oddiy(o.qiymatlar[x]) || o.namunalar[x]])) : o.qiymatlar, !boshmi && eski < 0 && !o.betsiz), "Start");
+      context.document.body.insertOoxml(T.ooxml(o.tur, o.daraja, o.yozuv, toliq, !boshmi && eski < 0 && !o.betsiz), "Start");
       if (eski >= 0) toplam.items[eski].delete();
       await context.sync();
     });
-    return { yangi: true, maydon: Object.keys(T.MAYDONLAR).filter((x) => M.oddiy(o.qiymatlar[x])).length,
+    return { yangi: true, namuna: Object.keys(T.MAYDONLAR).filter((x) => namunaviy(x) && T.qatorlar(o.tur, o.daraja, o.yozuv).some((y) => JSON.stringify(y).includes(T.TEG + x))),
+      maydon: Object.keys(T.MAYDONLAR).filter((x) => M.oddiy(o.qiymatlar[x])).length,
       izoh: boshmi || o.betsiz ? "" : (matnli ? _("Undan keyin qo‘lda yozilgan eski titul bo‘lsa, uni o‘chiring. ") : "") + _("Titul bilan matn orasida bo‘sh bet qolsa, uni ham o‘chiring.") };
   }
 
@@ -783,7 +791,7 @@
 
   /** Yetishmagan qismlarni o'z o'rniga, keyin titulni qo'yadi. Bor matnga tegmaydi.
    * @param {Word.RequestContext} context
-   * @param {{tur: "boblar"|"maqolalar"|"avtoreferat", daraja: "PhD"|"DSc", yozuv: string, qiymatlar: Object<string, string>, namunalar?: Object<string, string>, namuna?: Object<string, any>}} o  namuna: OakNamuna.ol(...) */
+   * @param {{tur: "boblar"|"maqolalar"|"avtoreferat", daraja: "PhD"|"DSc", yozuv: string, qiymatlar: Object<string, string>, namuna?: Object<string, any>}} o  namuna: OakNamuna.ol(...) */
   async function tuzilmaQoy(context, o) {
     kuzatuvniOqi(context);
     const toplam = context.document.body.paragraphs, a = await oqi(context, toplam);
@@ -793,7 +801,7 @@
       for (const g of reja) await qatorlarniQoy(context, g.oldin === null ? null : toplam.items[g.oldin], g.qatorlar, { betdan: !uzilganmi(a, g.oldin), bosh });
     });
     const oldida = (joy) => a.slice(0, joy === null ? a.length : joy).some((p) => M.oddiy(p.text));
-    const titul = await titulQoy(context, { tur: o.tur === "avtoreferat" ? "avtoreferat" : "dissertatsiya", daraja: o.daraja, yozuv: o.yozuv, qiymatlar: o.qiymatlar, namunalar: o.namunalar,
+    const titul = await titulQoy(context, { tur: o.tur === "avtoreferat" ? "avtoreferat" : "dissertatsiya", daraja: o.daraja, yozuv: o.yozuv, qiymatlar: o.qiymatlar,
       betsiz: reja.some((g) => !oldida(g.oldin)) });
     return { nomlar: reja.flatMap((g) => g.nomlar), titul };
   }

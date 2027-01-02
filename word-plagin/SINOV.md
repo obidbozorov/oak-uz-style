@@ -71,7 +71,8 @@ Har bir qadamdan keyin “Kutiladi” ustuniga qarang.
 | 25 | Mendeley’dan bet bilan havola qöyib, “Hujjat tili” ni **English** ga özgartiring, 5 soniya kuting | `[1; с. 25–26]` örniga `[1; pp. 25–26]` çiqadi |
 | 26 | Eski alifboda yozgan hujjatingizning nusxasini oçing | “Hujjat tili” özi “O‘zbekcha (eski alifbo)” ga ötadi |
 | 27 | Yangi böş hujjatda “Tuzilma” ni oçing, mavzuni yozib, **Namuna matnlari bilan tuziş** ni bosing | Har bir qismda tayyor jumlalar, II bobda rasm va jadval namunasi. Mavzu titul, kiriş va xulosada turadi |
-| 28 | Şu hujjatda **Hujjatni tekşiriş** ni bosing | “namunadan töldirilmagan joy qolgan” xatosi çiqadi, tugmasi birinçisini körsatadi |
+| 28 | Titul ma’lumotini böş qoldirib, yangi hujjatda **Titul va boblarni joylaştiriş** ni bosing. Keyin ismni yozib, yana bosing | Avval titulda “ALIYEV VALI” va boşqa namunalar çiqadi, keyin ism özingiznikiga almaşadi |
+| 29 | 27-qadamdagi hujjatda **Hujjatni tekşiriş** ni bosing | “namunadan töldirilmagan joy qolgan” xatosi çiqadi, tugmasi birinçisini körsatadi |
 
 ## 3. Nima yuboriş kerak
 

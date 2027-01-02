@@ -55,3 +55,14 @@ test("kiritilgan mavzu kirish va xulosaga tushadi", () => {
     if (n["en.xulosa"]) assert.ok(!JSON.stringify(n["en.xulosa"]).includes("A $&")); // o'zbekcha mavzu inglizcha qismga yozilmaydi
   }
 });
+
+test("titulda namunaligicha qolgan ism, mavzu va rahbar topiladi", () => {
+  const ot = (x) => x.replace(/<\/w:p>/g, "\n").replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").split("\n").filter(Boolean).map((t) => abzas([0, t]));
+  for (const til of At.TILLAR) for (const tur of ["dissertatsiya", "avtoreferat"]) {
+    if (tur === "avtoreferat" && !At.ozbekcha(til)) continue;
+    const f = (q) => (tur === "avtoreferat" ? A : Q).tekshir(ot(T.abzaslarXml(tur, "PhD", til, Object.assign({}, At.STANDART[til], q))).concat(abzas([1, At.NOMLAR[til].kirish])), { daraja: "PhD", til }, null)
+      .filter((x) => /titulda namuna/.test(x.matn)).map((x) => x.soni);
+    assert.deepEqual(f({}), [tur === "avtoreferat" ? 2 : 3], til + tur);
+    assert.deepEqual(f({ muallif: "Valiyev Ali", mavzu: "Boshqa mavzu", rahbar: "Salimov B." }), [], til + tur);
+  }
+});

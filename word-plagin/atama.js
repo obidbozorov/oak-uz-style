@@ -39,6 +39,18 @@
     en: { kalit: "Keywords", havola: "[1; pp. 25–26]", bobNomi: "TITLE", parNomi: "Title", bosh: "[The reference list is empty]",
       rasm: "Figure", jadval: "Table", formula: "Equation", ilova: "Appendix", bolim: "Part", bob: "CHAPTER" },
   });
+  // Titulning kiritilmagan maydonlariga yoziladigan namuna. Tekshiruv muallif, mavzu va rahbar namunaligicha qolganini topadi
+  const STANDART = bilan({
+    lotin: { tashkilot: "O‘zbekiston Milliy universiteti", muallif: "Aliyev Vali", mavzu: "Hududlarda xizmat ko‘rsatish sohasini rivojlantirish yo‘llari",
+      ixtisoslik: "08.00.05 – Mintaqaviy iqtisodiyot", tarmoq: "Iqtisodiyot", rahbar: "Karimov Anvar Botirovich, iqtisodiyot fanlari doktori, professor", shahar: "Toshkent" },
+    kirill: { tashkilot: "Ўзбекистон Миллий университети", muallif: "Алиев Вали", mavzu: "Ҳудудларда хизмат кўрсатиш соҳасини ривожлантириш йўллари",
+      ixtisoslik: "08.00.05 – Минтақавий иқтисодиёт", tarmoq: "Иқтисодиёт", rahbar: "Каримов Анвар Ботирович, иқтисодиёт фанлари доктори, профессор", shahar: "Тошкент" },
+    ru: { tashkilot: "Национальный университет Узбекистана", muallif: "Алиев Вали", mavzu: "Пути развития сферы услуг в регионах",
+      ixtisoslik: "08.00.05 – Региональная экономика", tarmoq: "экономические", rahbar: "Каримов Анвар Ботирович, доктор экономических наук, профессор", shahar: "Ташкент" },
+    en: { tashkilot: "National University of Uzbekistan", muallif: "Aliyev Vali", mavzu: "Ways to develop the service sector in the regions",
+      ixtisoslik: "08.00.05 – Regional economics", tarmoq: "economic", rahbar: "Karimov Anvar Botirovich, Doctor of Economic Sciences, Professor", shahar: "Tashkent" },
+  });
+  Object.values(STANDART).forEach((x) => Object.assign(x, { uok: "338.46", kengash: "DSc.00/00.00.0000.I.00.00", yil: "2027" }));
   const ozbekcha = (til) => til !== "ru" && til !== "en";
 
   const raqami = (tur, raqam) => (tur === "formula" ? `(${raqam})` : raqam);
@@ -98,5 +110,5 @@
     return yangi * 3 >= eski ? "yangi" : "lotin"; // farqlaydigan harf bo'lmasa: yangi
   }
 
-  return { TILLAR, yangila, NOMLAR, SOZ, bilan, ozbekcha, nomi, yozuvi, havolasi, ilova, bolim, bob, aniqla };
+  return { TILLAR, yangila, NOMLAR, SOZ, STANDART, bilan, ozbekcha, nomi, yozuvi, havolasi, ilova, bolim, bob, aniqla };
 });

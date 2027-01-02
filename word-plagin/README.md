@@ -35,7 +35,7 @@ Avtoreferatni özi taniydi (titulidagi “AVTOREFERATI” yoki “ASOSIY MAZMUN�
 - **Yangi bob**, **Yangi paragraf (§):** keyingi raqami bilan qöyadi, nomini darhol yozasiz.
 - **Tayyor sarlavhalarga uslub beriş:** qölda yozilgan `KIRIŞ`, `I BOB. …`, `§ 1.1. …` ga Word’ning Heading 1 va 2 uslublarini beradi, şunda ular mundarijaga tuşadi.
 
-Titul ma’lumoti (mavzu, ism, ixtisoslik) bir marta kiritiladi va faqat şu kompyuterda saqlanadi.
+Titul ma’lumoti (mavzu, ism, ixtisoslik) bir marta kiritiladi va faqat şu kompyuterda saqlanadi. Kiritilmagan maydonga namuna yoziladi (“Aliyev Vali”, “Toşkent”): keyin özingiznikini yozib, tugmani qayta bossangiz, almaşadi. Muallif, mavzu yoki rahbar namunaligiça qolsa, tekşiruv aytadi.
 
 **Formatlaydi:** A4 va hoşiyalar, asosiy matn, bet raqami. Titul, sarlavhalar, jadvallar, adabiyotlar röyxati va ilovalarga tegmaydi.
 

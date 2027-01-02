@@ -5,18 +5,8 @@
   const _ = OakTil;
   const { el, yangi, holat, bajar, wordda, doimiy, hujjatTili } = OakOyna, T = OakTitul, H = OakHujjat, At = OakAtama;
   const KALIT = "oakTitul";
-  const NAMUNA = At.bilan({
-    lotin: { tashkilot: "O‘zbekiston Milliy universiteti", muallif: "Karimov Anvar Botir o‘g‘li", mavzu: "Hududlarda xizmat ko‘rsatish sohasini rivojlantirish yo‘llari", ixtisoslik: "08.00.05 – Mintaqaviy iqtisodiyot",
-      tarmoq: "Iqtisodiyot", rahbar: "Aliyev Botir Salimovich, iqtisodiyot fanlari doktori, professor", shahar: "Toshkent" },
-    kirill: { tashkilot: "Ўзбекистон Миллий университети", muallif: "Каримов Анвар Ботир ўғли", mavzu: "Ҳудудларда хизмат кўрсатиш соҳасини ривожлантириш йўллари", ixtisoslik: "08.00.05 – Минтақавий иқтисодиёт",
-      tarmoq: "Иқтисодиёт", rahbar: "Алиев Ботир Салимович, иқтисодиёт фанлари доктори, профессор", shahar: "Тошкент" },
-    ru: { tashkilot: "Национальный университет Узбекистана", muallif: "Каримов Анвар Ботир угли", mavzu: "Пути развития сферы услуг в регионах", ixtisoslik: "08.00.05 – Региональная экономика",
-      tarmoq: "экономические", rahbar: "Алиев Ботир Салимович, доктор экономических наук, профессор", shahar: "Ташкент" },
-    en: { tashkilot: "National University of Uzbekistan", muallif: "Karimov Anvar Botir ugli", mavzu: "Ways to develop the service sector in the regions", ixtisoslik: "08.00.05 – Regional economics",
-      tarmoq: "economic", rahbar: "Aliyev Botir Salimovich, Doctor of Economic Sciences, Professor", shahar: "Tashkent" },
-  });
   const namunalar = () => Object.keys(maydon).forEach((k) => {
-    maydon[k].placeholder = k === "yil" ? "2027" : k === "kengash" ? _("Avtoreferat uchun") : NAMUNA[hujjatTili()][k] || "";
+    maydon[k].placeholder = k === "kengash" ? _("Avtoreferat uchun") : At.STANDART[hujjatTili()][k];
   });
   const maydon = {};
 
@@ -33,14 +23,13 @@
     holat([n.nomlar.length ? _`Qo‘yildi: ${n.nomlar.join(", ")}.` : _("Hamma qism joyida, yangisi qo‘yilmadi."), ...titulXabari(n.titul),
       avtomi() && !At.ozbekcha(hujjatTili()) ? _("Avtoreferat o‘zbek va ingliz tillarida tayyorlanadi (44-band), shuning uchun qismlar shu ikki tilda qo‘yildi.") : ""].filter(Boolean).join("\n"));
   }
-  /** Tuzilma namuna matnlar bilan. Titulning bo'sh maydonlariga ham namuna qavsda yoziladi: tekshiruv ularni topadi */
+  /** Tuzilma namuna matnlar bilan */
   async function namunali() {
     const t = tanlov(), til = avtomi() ? OakTuzilma.avtoTili(t.yozuv) : t.yozuv;
-    const namunalar = Object.fromEntries(Object.entries(Object.assign({ yil: "2027" }, NAMUNA[til])).map(([k, v]) => [k, `[${v}]`]));
-    const n = await wordda((c) => H.tuzilmaQoy(c, Object.assign(t, { namuna: OakNamuna.ol(til, t.daraja, t.qiymatlar.mavzu), namunalar })));
+    const n = await wordda((c) => H.tuzilmaQoy(c, Object.assign(t, { namuna: OakNamuna.ol(til, t.daraja, t.qiymatlar.mavzu) })));
     // Namunadagi rasm va jadval raqamlari darhol ulanadi. Alohida so'rovda: kutubxona abzaslar to'plamini eslab qoladi
     if (n.nomlar.length) await wordda((c) => H.raqamlarniYangila(c, { til }));
-    holat((n.nomlar.length ? [_`Namuna qo‘yildi: ${n.nomlar.join(", ")}.`, _("Kvadrat qavsdagi joylarni o‘zingiznikiga almashtiring. Qolib ketganini “Hujjatni tekshirish” topadi."), n.titul.izoh]
+    holat((n.nomlar.length ? [_`Namuna qo‘yildi: ${n.nomlar.join(", ")}.`, _("Kvadrat qavsdagi joylarni o‘zingiznikiga almashtiring. Qolib ketganini “Hujjatni tekshirish” topadi."), ...titulXabari(n.titul)]
       : [_("Hamma qism joyida, yangisi qo‘yilmadi."), _("Namuna faqat yo‘q qismlarga qo‘yiladi. To‘liq ko‘rish uchun tugmani bo‘sh hujjatda bosing.")]).filter(Boolean).join("\n"));
   }
   async function qism(nima) {
@@ -57,10 +46,8 @@
     holat(titulXabari(await wordda((c) => H.titulQoy(c, { tur: avtomi() ? "avtoreferat" : "dissertatsiya", daraja: el("daraja").value, yozuv: hujjatTili(), qiymatlar: qiymatlar() }))).join("\n"));
   }
   function titulXabari(n) {
-    const bosh = Object.keys(maydon).filter((k) => !maydon[k].value.trim() && (k !== "kengash" || avtomi()) &&
-      (!["rahbar", "uok"].includes(k) || !avtomi()));
     return [n.yangi ? _("Titul varag‘i hujjat boshiga qo‘yildi.") : n.maydon ? _`Titulda ${n.maydon} ta joy yangilandi.` : _("Titulda o‘zgarish yo‘q."),
-      n.izoh, bosh.length ? _("To‘ldirilmagan: ") + bosh.map((k) => (k === "uok" ? _(T.MAYDONLAR[k]) : _(T.MAYDONLAR[k]).toLowerCase())).join(", ") + "." : ""].filter(Boolean);
+      n.izoh, n.namuna.length ? _`Namuna turibdi, o‘zingiznikini yozib, tugmani qayta bosing: ${n.namuna.map((k) => (k === "uok" ? _(T.MAYDONLAR[k]) : _(T.MAYDONLAR[k]).toLowerCase())).join(", ")}.` : ""].filter(Boolean);
   }
 
   OakOyna.tayyor(() => {

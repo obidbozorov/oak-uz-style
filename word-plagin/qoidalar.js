@@ -317,6 +317,12 @@
     const a = abzaslar.map((p, i) => (joylar[i].qism === "titul" && /\[[^\]]{2,}\]/.test(p.text) ? i : -1)).filter((i) => i >= 0);
     if (a.length) qosh("xato", band, _`titulda to‘ldirilmagan joy bor: “${qisqa(abzaslar[a[0]].text)}”`, a[0], a.length);
   }
+  /** Kiritilmagani uchun namunaligicha qolgan muallif, mavzu yoki rahbar (atama.js) */
+  const STANDART = new Set(Object.values(At.STANDART).flatMap((x) => [x.muallif, x.mavzu, x.rahbar]).map((x) => norm(x).toUpperCase()));
+  function standartTekshir(abzaslar, joylar, band, qosh) {
+    const a = abzaslar.map((p, i) => (joylar[i].qism === "titul" && [p.text, p.text.replace(/^[^:]*:/, "")].some((t) => STANDART.has(norm(t).toUpperCase())) ? i : -1)).filter((i) => i >= 0);
+    if (a.length) qosh("xato", band, _`titulda namuna ma’lumot turibdi, o‘zingiznikini yozing: “${qisqa(abzaslar[a[0]].text)}”`, a[0], a.length);
+  }
   /** Namunadan (namuna.js) qolgan joylar: "[obyekt…]" */
   function namunaTekshir(abzaslar, joylar, band, qosh) {
     const a = abzaslar.map((p, i) => (joylar[i].qism !== "titul" && /\[[^\[\]]*\p{L}[^\[\]]*…\]/u.test(p.text) ? i : -1)).filter((i) => i >= 0);
@@ -375,6 +381,7 @@
     betTekshir(bolimlar, qosh);
     korinishTekshir(abzaslar, (p, i) => oddiyMatn(p, joylar[i]) && !maqolada(i), qosh);
     titulTekshir(abzaslar, joylar, 4, qosh);
+    standartTekshir(abzaslar, joylar, 4, qosh);
     namunaTekshir(abzaslar, joylar, maqolali ? 13 : 8, qosh);
 
     // --- 5-band: tarkibiy qismlar
@@ -499,5 +506,5 @@
   }
 
   return { ME_YOR, tekshir, tuzilma, oddiyMatn, yozuv, formulaRaqami, formulaTekshir, ishoralar, havola, qismTuri, bobXulosasi, rim, sozSoni, norm, ixcham, qisqa, son,
-    topilmalar, saralash, betTekshir, korinishTekshir, titulTekshir, namunaTekshir, boshHarfTekshir, ishoraTekshir };
+    topilmalar, saralash, betTekshir, korinishTekshir, titulTekshir, standartTekshir, namunaTekshir, boshHarfTekshir, ishoraTekshir };
 });
