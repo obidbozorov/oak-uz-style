@@ -4,19 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>OAK yordamchisi</title>
-<link rel="stylesheet" href="oyna.css?v=1.3.0">
+<link rel="stylesheet" href="oyna.css?v=1.4.0">
 <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
-<script src="qoidalar.js?v=1.3.0" defer></script>
-<script src="raqamlash.js?v=1.3.0" defer></script>
-<script src="manbalar.js?v=1.3.0" defer></script>
-<script src="titul.js?v=1.3.0" defer></script>
-<script src="avtoreferat.js?v=1.3.0" defer></script>
-<script src="tuzilma.js?v=1.3.0" defer></script>
-<script src="hujjat.js?v=1.3.0" defer></script>
-<script src="oyna.js?v=1.3.0" defer></script>
-<script src="titul-oyna.js?v=1.3.0" defer></script>
-<script src="adabiyotlar.js?v=1.3.0" defer></script>
-<script src="avto.js?v=1.3.0" defer></script>
+<script src="qoidalar.js?v=1.4.0" defer></script>
+<script src="raqamlash.js?v=1.4.0" defer></script>
+<script src="manbalar.js?v=1.4.0" defer></script>
+<script src="titul.js?v=1.4.0" defer></script>
+<script src="avtoreferat.js?v=1.4.0" defer></script>
+<script src="tuzilma.js?v=1.4.0" defer></script>
+<script src="formula.js?v=1.4.0" defer></script>
+<script src="hujjat.js?v=1.4.0" defer></script>
+<script src="oyna.js?v=1.4.0" defer></script>
+<script src="titul-oyna.js?v=1.4.0" defer></script>
+<script src="adabiyotlar.js?v=1.4.0" defer></script>
+<script src="avto.js?v=1.4.0" defer></script>
 </head>
 <body>
 <main>
@@ -31,7 +32,7 @@
   <div role="tablist" aria-label="Bo‘limlar" class="tablar">
     <button role="tab" id="t-tekshir" aria-controls="p-tekshir" aria-selected="true">Tekshirish</button>
     <button role="tab" id="t-titul" aria-controls="p-titul" aria-selected="false">Tuzilma</button>
-    <button role="tab" id="t-rasm" aria-controls="p-rasm" aria-selected="false">Rasm, jadval</button>
+    <button role="tab" id="t-rasm" aria-controls="p-rasm" aria-selected="false">Raqamlash</button>
     <button role="tab" id="t-adabiyot" aria-controls="p-adabiyot" aria-selected="false">Adabiyotlar</button>
   </div>
   <div id="holat" role="status" aria-live="polite"></div>
@@ -107,7 +108,7 @@
 
   <div role="tabpanel" id="p-rasm" aria-labelledby="t-rasm" hidden>
   <section aria-labelledby="s4">
-    <h2 id="s4">Rasm va jadvallar</h2>
+    <h2 id="s4">Rasm, jadval va formulalar</h2>
     <label>Nomi
       <input type="text" id="nom" placeholder="Masalan: Tadqiqot bosqichlari"></label>
     <div class="ikki">
@@ -115,7 +116,11 @@
       <button id="jadval">Jadval nomini qo‘yish</button>
     </div>
     <p class="izoh">Kursorni rasm turgan qatorga yoki jadval ichiga qo‘ying. Raqam bob bo‘yicha o‘zi qo‘yiladi. Rasm matn qatorida tursin (Layout Options → In Line with Text).</p>
-    <label>Matndan havola berish
+    <h3>Formula</h3>
+    <button id="formula">Formulani raqamlash</button>
+    <p class="izoh">Formulani alohida qatorga Insert → Equation bilan yozing, kursorni shu qatorga qo‘yib bosing. Formula o‘rtada, raqami <b>(1.1)</b> o‘ng chetda turadi.</p>
+    <h3>Matndan havola berish</h3>
+    <label>Nimaga
       <select id="royxat"><option value="">Avval ro‘yxatni yangilang</option></select></label>
     <div class="ikki">
       <button id="qarang">(1.1-rasmga qarang)</button>
@@ -123,8 +128,10 @@
     </div>
     <label>Yozuv
       <select id="yozuv"><option value="lotin">Lotin</option><option value="kirill">Kirill</option></select></label>
+    <label id="f-shakl-q" hidden>Formula havolasi
+      <select id="f-shakl"><option value="qavsli">((1.1)-formulaga qarang)</option><option value="qavssiz">(1.1-formulaga qarang)</option></select></label>
     <button id="yangila" class="asosiy">Raqam va havolalarni yangilash</button>
-    <p class="izoh">Birinchi marta bosganingizda qo‘lda yozilgan “1.1-rasm” kabi nom va havolalar ulanadi. Keyin ular o‘zi yangilanib turadi.</p>
+    <p class="izoh">Birinchi marta bosganingizda qo‘lda yozilgan “1.1-rasm”, “(1.1)-formula” kabi nom va havolalar ulanadi. Keyin ular o‘zi yangilanib turadi.</p>
   </section>
   </div>
 

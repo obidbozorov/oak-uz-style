@@ -2,9 +2,9 @@
 // @ts-check
 /* Word hujjati bilan ishlash: rasm va jadval raqamlari, havolalar, adabiyotlar ro'yxati. Plagin oynasi bu yerda ishlatilmaydi. */
 (function (root, factory) {
-  if (typeof module === "object" && module.exports) module.exports = factory(require("./qoidalar.js"), require("./raqamlash.js"), require("./manbalar.js"), require("./titul.js"), require("./tuzilma.js"));
-  else root.OakHujjat = factory(root.OakQoidalar, root.OakRaqamlash, root.OakManbalar, root.OakTitul, root.OakTuzilma);
-})(/** @type {any} */ (typeof self !== "undefined" ? self : this), function (Q, R, M, T, Z) {
+  if (typeof module === "object" && module.exports) module.exports = factory(require("./qoidalar.js"), require("./raqamlash.js"), require("./manbalar.js"), require("./titul.js"), require("./tuzilma.js"), require("./formula.js"));
+  else root.OakHujjat = factory(root.OakQoidalar, root.OakRaqamlash, root.OakManbalar, root.OakTitul, root.OakTuzilma, root.OakFormula);
+})(/** @type {any} */ (typeof self !== "undefined" ? self : this), function (Q, R, M, T, Z, F) {
   "use strict";
 
   const ROYXAT = "oak-royxat", ISHLAR = "oak-ishlar", ESKI = "oak-manba-", SOZLAMA = "oakAdabiyotlar";
@@ -184,8 +184,9 @@
    *   saqla: o'zgarishdan keyin saqlangan hujjat yangilangach yana saqlansin
    */
   async function raqamlarniYangila(context, o = {}) {
-    const avto = Boolean(o.avto), hammasi = context.document.contentControls, holat = avtoHolat(context, o);
+    const avto = Boolean(o.avto), holat = avtoHolat(context, o);
     if (avto) {
+      const hammasi = context.document.contentControls;
       hammasi.load("items/tag");
       await context.sync();
       if (!hammasi.items.some((c) => raqamTuri(c.tag))) return null;
@@ -195,7 +196,7 @@
     const a = await oqi(context, toplam);
 
     // 1. Nomlar: oldin ulanganini topamiz, qo'lda yozilganini ulaymiz
-    const nomzod = a.map((p, i) => (Q.yozuv(Object.assign({}, p, { table: false })) ? toplam.items[i].contentControls : null));
+    const nomzod = a.map((p, i) => (Q.yozuv(Object.assign({}, p, { table: false })) || Q.formulaRaqami(Object.assign({}, p, { table: false })) ? toplam.items[i].contentControls : null));
     nomzod.forEach((c) => { if (c) c.load("items/tag"); });
     await context.sync();
     const ulangan = nomzod.map((c) => (c ? c.items.find((x) => String(x.tag).startsWith(R.YOZUV)) : null));
@@ -228,13 +229,14 @@
     });
 
     // 3. Hamma ulangan raqamlarni solishtirish
-    hammasi.load("items/id,items/tag,items/text");
+    const barcha = context.document.contentControls; // kutubxona to'plamni eslab qoladi: oldinroq ochilsa, hozir ulangan raqamlar unda bo'lmaydi
+    barcha.load("items/id,items/tag,items/text");
     kuzatuvniOqi(context);
     await context.sync();
     const yangi = new Map(reja.yozuvlar.map((y) => [y.id, y.yangi]));
     const yozish = [], tor = [], bosh = [];
     let uzilgan = 0;
-    hammasi.items.forEach((c) => {
+    barcha.items.forEach((c) => {
       const tur = raqamTuri(c.tag), n = tur && yangi.get(c.tag.slice(tur.length)), matn = M.oddiy(c.text);
       if (tur && M.boshmi(matn)) { bosh.push(c); return; }
       if (!tur || (!n && tur === R.YOZUV)) return;
@@ -247,11 +249,11 @@
     });
     const soni = (t) => reja.yozuvlar.filter((y) => y.tur === t).length;
     const natija = {
-      rasm: soni("rasm"), jadval: soni("jadval"), ozgardi: yozish.length, bekor: false, saqlandi: false,
+      rasm: soni("rasm"), jadval: soni("jadval"), formula: soni("formula"), ozgardi: yozish.length, bekor: false, saqlandi: false,
       yozuvlar: avto ? reja.yozuvlar.filter((y) => ulangan[y.joy]) : reja.yozuvlar,
       izoh: [
         reja.noaniq.length ? `Bir xil raqamli nomlar bor edi, shu ishoralarni qo‘lda tekshiring: ${reja.noaniq.join(", ")}.` : "",
-        uzilgan ? `${uzilgan} ta havolaning rasmi yoki jadvali o‘chirilgan, raqami o‘rniga “?” qo‘yildi.` : "",
+        uzilgan ? `${uzilgan} ta havolaning rasmi, jadvali yoki formulasi o‘chirilgan, raqami o‘rniga “?” qo‘yildi.` : "",
         reja.bobsiz ? "“I BOB. …” sarlavhasi topilmadi, raqamlar bobsiz qo‘yildi." : ""].filter(Boolean),
     };
     const kalitlar = yozish.map((x) => `${x.c.id}:${x.eski}>${x.matn}`);
@@ -295,6 +297,68 @@
     ula(r, R.YOZUV + yangiId(), RAQAM);
     await context.sync();
     return raqamlarniYangila(context);
+  }
+
+  /** Kursor turgan qatordagi formulani o'rtaga, raqamini o'ng chetga qo'yadi (32-band).
+   * @param {Word.RequestContext} context */
+  async function formulaQoy(context) {
+    const p = context.document.getSelection().paragraphs.getFirst(), k = p.parentTableOrNullObject, keyingi = p.getNextOrNullObject();
+    const belgilar = k.getRange().contentControls;
+    k.load("rowCount"); belgilar.load("items/tag"); keyingi.load("text");
+    const x = p.getOoxml();
+    kuzatuvniOqi(context);
+    await context.sync();
+    if (!k.isNullObject) {
+      const bizda = belgilar.items.some((c) => String(c.tag).startsWith(R.YOZUV + R.F));
+      throw xato(bizda ? "Bu formula raqamlangan. Raqamini o‘chirmoqchi bo‘lsangiz, butun qatorni o‘chiring." : "Formula jadval ichida turibdi. Uni oddiy qatorga chiqarib, qaytadan bosing.");
+    }
+    const t = F.tahlil(x.value), sabab = F.sabab(t), teg = R.YOZUV + R.F + yangiId();
+    if (sabab) throw xato(sabab);
+    await kuzatuvsiz(context, async () => {
+      p.getRange("Start").insertOoxml(F.jadvalga(x.value, t, teg, RAQAM), "Start");
+      const raqam = context.document.body.getRange("Content").contentControls.getByTag(teg).getFirstOrNullObject(), qator = raqam.getRange().parentTableOrNullObject;
+      raqam.load("tag");
+      qator.load("rowCount");
+      await context.sync();
+      const ichi = qator.isNullObject ? null : qator.getRange().getOoxml();
+      await context.sync();
+      // Yangi joyda formulaning o'zi ham borligiga ishonch hosil qilmaguncha eskisi o'chirilmaydi
+      if (!ichi || !F.bormi(ichi.value, t.tur)) {
+        if (ichi) { qator.delete(); await context.sync(); }
+        throw xato("Word formulani yangi qatorga ko‘chira olmadi, formulangiz joyida qoldi. Uni Word’ning o‘zida (Insert → Equation) qaytadan yozib ko‘ring.");
+      }
+      raqam.appearance = "Hidden";
+      if (keyingi.isNullObject) p.clear(); else p.delete(); // hujjatning oxirgi abzasi o'chmaydi
+      // Word jadval bilan eski qator orasida bo'sh abzas qoldirishi mumkin. Orada foydalanuvchining matni bo'lmaydi
+      for (let n = 0; n < 3; n++) {
+        const oldingi = (keyingi.isNullObject ? p : keyingi).getPreviousOrNullObject();
+        oldingi.load("text,tableNestingLevel");
+        await context.sync();
+        if (oldingi.isNullObject || oldingi.tableNestingLevel || M.oddiy(oldingi.text)) break;
+        oldingi.delete();
+      }
+    });
+    return raqamlarniYangila(context);
+  }
+
+  const FORMULA_SONI = 60; // har biri alohida o'qiladi, tekshirish cho'zilib ketmasin
+  /** Tekshirish uchun formulalarni belgilaydi: p.formula = "raqamli" | "raqamsiz". Topa olmasa, qolgan tekshiruvga xalaqit bermaydi.
+   * @param {Word.RequestContext} context @param {Word.ParagraphCollection} toplam @param {any[]} a */
+  async function formulalarniTop(context, toplam, a) {
+    const raqamlar = a.map((p, i) => (p.table && Q.formulaRaqami(Object.assign({}, p, { table: false })) ? { p, c: toplam.items[i].contentControls } : null)).filter(Boolean);
+    raqamlar.forEach((x) => x.c.load("items/tag"));
+    await context.sync();
+    raqamlar.forEach((x) => { if (x.c.items.some((c) => String(c.tag).startsWith(R.YOZUV + R.F))) x.p.formula = "raqamli"; });
+    // Word tenglamani matnda 𝑥 kabi maxsus harflar bilan yoki bo'sh beradi
+    const nomzod = a.map((p, i) => ({ p, i })).filter(({ p }) => !p.table && !p.list && !/^(Heading|Toc|Title)/.test(p.builtIn) && p.text.length < 200 && !Q.formulaRaqami(p) &&
+      (!p.text.trim() || /[\u{1D400}-\u{1D7FF}]|[=≈≤≥∑∫]/u.test(p.text)) && !/\p{L}{4,}\s+\p{L}{4,}/u.test(p.text));
+    nomzod.sort((x, y) => Number(!x.p.text.trim()) - Number(!y.p.text.trim()) || x.i - y.i);
+    const q = nomzod.slice(0, FORMULA_SONI);
+    for (let n = 0; n < q.length; n += 10) {
+      const b = q.slice(n, n + 10).map((x) => ({ p: x.p, o: toplam.items[x.i].getOoxml() }));
+      await context.sync();
+      b.forEach((x) => { if (F.tahlil(x.o.value).tur === "tenglama") x.p.formula = "raqamsiz"; });
+    }
   }
 
   /** Matnga "(1.1-rasmga qarang)" kabi ishora qo'yadi.
@@ -767,5 +831,5 @@
     return { bosh: daraja.filter((x) => x === 1).length, kichik: daraja.filter((x) => x === 2).length };
   }
 
-  return { tuzilmaQoy, qismQoy, uslubBer, bor, ombor, saqla, oqi, ishlarQoy, titulQoy, bizniki, raqamlarniYangila, nomQoy, ishoraQoy, havolalarniYangila, havolaQoy, kursordagiHavola, royxatQoy };
+  return { formulaQoy, formulalarniTop, tuzilmaQoy, qismQoy, uslubBer, bor, ombor, saqla, oqi, ishlarQoy, titulQoy, bizniki, raqamlarniYangila, nomQoy, ishoraQoy, havolalarniYangila, havolaQoy, kursordagiHavola, royxatQoy };
 });

@@ -62,6 +62,7 @@
       hisob[y.tur] += 1;
       if (y.raqam !== String(hisob[y.tur])) qosh("xato", 43, `“${y.raqam}-${y.tur}” raqami “${hisob[y.tur]}-${y.tur}” bo‘lishi kerak`, i);
     });
+    Q.formulaTekshir(abzaslar, 43, (i) => (["titul", "ishlar"].includes(joylar[i].qism) ? null : 0), qosh);
     Q.ishoraTekshir(abzaslar, (i) => !["titul", "ishlar"].includes(joylar[i].qism), qosh);
 
     // --- 42-band: e'lon qilingan ishlar

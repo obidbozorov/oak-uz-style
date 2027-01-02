@@ -1,6 +1,6 @@
 # OAK yordamchisi (Word plagini)
 
-Dissertatsiya va avtoreferatni OAK qoidalari (ro‘yxat raqami 4012, 2027-yil 1-yanvardan amalda) bo‘yicha tekshiradi va formatlaydi, titul varag‘ini tayyorlaydi, rasm, jadval va adabiyotlarni raqamlaydi. Norasmiy yordamchi, OAK yoki Mendeley mahsuloti emas. Hujjat matni hech qayerga yuborilmaydi.
+Dissertatsiya va avtoreferatni OAK qoidalari (ro‘yxat raqami 4012, 2027-yil 1-yanvardan amalda) bo‘yicha tekshiradi va formatlaydi, titul varag‘ini tayyorlaydi, rasm, jadval, formula va adabiyotlarni raqamlaydi. Norasmiy yordamchi, OAK yoki Mendeley mahsuloti emas. Hujjat matni hech qayerga yuborilmaydi.
 
 ## Nima qiladi
 
@@ -15,7 +15,8 @@ Dissertatsiya va avtoreferatni OAK qoidalari (ro‘yxat raqami 4012, 2027-yil 1-
 | 21 | hajm, so‘zda (taxminan) |
 | 23 | A4, hoshiyalar, shrift, qator oralig‘i, xatboshi |
 | 30, 31, 36 | rasm, jadval va ilovalar raqami |
-| 33 | hujjatda yo‘q rasm yoki jadvalga havola |
+| 32 | formulalar raqami: bob bo‘yicha `(1.1)`, raqamsiz qolganlari |
+| 33 | hujjatda yo‘q rasm, jadval yoki formulaga havola |
 
 Avtoreferatni o‘zi taniydi (titulidagi “AVTOREFERATI” yoki “ASOSIY MAZMUN” sarlavhasidan) va bularni tekshiradi:
 
@@ -23,7 +24,7 @@ Avtoreferatni o‘zi taniydi (titulidagi “AVTOREFERATI” yoki “ASOSIY MAZMU
 |---|---|
 | 38, 46 | qismlar: KIRISH, ASOSIY MAZMUN, XULOSA, E’LON QILINGAN ILMIY ISHLAR RO‘YXATI |
 | 42 | ishlar ro‘yxatining ikki bo‘limi, raqamlari va xronologik tartibi |
-| 43 | rasm va jadvallar bobsiz raqamlangani (`1-rasm`, `1-jadval`) |
+| 43 | rasm, jadval va formulalar bobsiz raqamlangani (`1-rasm`, `1-jadval`, `(1)`) |
 | 44 | hajm har bir tilda: PhD 5 000, DSc 7 500 so‘z (titul va ishlar ro‘yxati hisobga kirmaydi) |
 | 45 | bet va matn ko‘rinishi |
 
@@ -38,6 +39,8 @@ Titul ma’lumoti (mavzu, ism, ixtisoslik) bir marta kiritiladi va faqat shu kom
 **Formatlaydi:** A4 va hoshiyalar, asosiy matn, bet raqami. Titul, sarlavhalar, jadvallar, adabiyotlar ro‘yxati va ilovalarga tegmaydi.
 
 **Rasm va jadvallarni raqamlaydi:** nomni talabga mos joyga qo‘yadi (`1.1-rasm. …` pastda va o‘rtada, `1.1-jadval` yuqori o‘ngda), matnga `(1.1-rasmga qarang)` havolasini qo‘shadi. Qo‘lda yozilgan nom va havolalar **Raqam va havolalarni yangilash** birinchi marta bosilganda ulanadi. O‘chirilgan rasmga havolada `?` chiqadi.
+
+**Formulalarni raqamlaydi:** formulani alohida qatorga yozing (Insert → Equation yoki MathType), kursorni unga qo‘yib **Formulani raqamlash** ni bosing. Formula o‘rtada qoladi, raqami `(1.1)` o‘ng chetga qo‘yiladi. Ular chegarasiz jadval qatorida turadi: ko‘chirish yoki o‘chirish uchun butun qatorni belgilang. Havola `((1.1)-formulaga qarang)` yoki `(1.1-formulaga qarang)` shaklida, tanlovni o‘zingiz qilasiz: qoidada formula uchun alohida namuna yo‘q.
 
 **Mendeley’dan havola qo‘yadi** (“Adabiyotlar” bo‘limi):
 
@@ -70,7 +73,7 @@ Hujjatda plagin raqamlari bo‘lsa, keyingi ochishda plagin ham o‘zi ishga tus
 - Mendeley guruhlarining (Groups) kutubxonasi yuklanmaydi, faqat shaxsiy kutubxona.
 - Hujjatni `.docx` da saqlang. `.doc` da havolalar oddiy matnga aylanadi.
 - Bitta hujjatda Mendeley Cite bilan birga ishlatmang: ikkalasi alohida raqamlaydi.
-- Tekshirmaydi: qo‘lda yozilgan qismlar yangi betdan boshlanishi, formulalar raqami, avtoreferat matnlarining mazmunan mosligi.
+- Tekshirmaydi: qo‘lda yozilgan qismlar yangi betdan boshlanishi, avtoreferat matnlarining mazmunan mosligi.
 - Qoidalarda avtoreferat sarlavhalari faqat o‘zbekcha berilgan. Inglizcha INTRODUCTION, MAIN CONTENT, CONCLUSION plagin tanlagan tarjima, kengashingiz boshqacha talab qilishi mumkin.
 
 ## O‘rnatish
@@ -109,7 +112,8 @@ Qadamma-qadam yo‘riqnoma: [SINOV.md](SINOV.md). Avval bo‘sh hujjatda yoki nu
 - `qoidalar.js`: tekshiruv qoidalari, Word’ga bog‘liq emas
 - `avtoreferat.js`: avtoreferat tekshiruvi
 - `titul.js`: titul varag‘ining to‘rt shakli, shablonlar ham shundan yasaladi
-- `raqamlash.js`: rasm va jadvallarni raqamlash rejasi
+- `raqamlash.js`: rasm, jadval va formulalarni raqamlash rejasi
+- `formula.js`: formulani raqami bilan chegarasiz jadvalga joylash
 - `manbalar.js`: Mendeley yozuvini CSL’ga o‘girish, havola va ro‘yxat matni, hujjatdagisi bilan solishtirish
 - `hujjat.js`: Word hujjatiga yozish va o‘qish, oynaga bog‘liq emas
 - `oyna.html`, `oyna.js`, `oyna.css`: plagin oynasi

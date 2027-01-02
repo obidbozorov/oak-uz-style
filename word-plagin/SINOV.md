@@ -1,6 +1,6 @@
 # Plaginni Word’da sinash
 
-Taxminan 20 daqiqa. Yangi bo‘sh hujjatda sinang, dissertatsiyangizning o‘zida emas.
+Taxminan 25 daqiqa. Yangi bo‘sh hujjatda sinang, dissertatsiyangizning o‘zida emas.
 
 ## 1. O‘rnatish (Word veb-versiyasi, eng oson yo‘l)
 
@@ -26,32 +26,34 @@ Har bir qadamdan keyin “Kutiladi” ustuniga qarang.
 | 5 | **Yangi bob** ni bosing | IV BOB xulosadan oldin chiqadi |
 | 6 | Mundarija matnini bosib, F9 ni bosing (veb-versiyada: References → Update Table) | Boblar va paragraflar bet raqami bilan chiqadi |
 
-### Rasm va jadval
+### Rasm, jadval va formula
 
 | | Qiling | Kutiladi |
 |---|---|---|
-| 7 | I bobga rasm qo‘ying, kursor uning qatorida tursin. “Rasm, jadval” da nom yozib, **Rasm nomini qo‘yish** ni bosing | Rasm ostida, o‘rtada `1.1-rasm. Nomi` |
+| 7 | I bobga rasm qo‘ying, kursor uning qatorida tursin. “Raqamlash” da nom yozib, **Rasm nomini qo‘yish** ni bosing | Rasm ostida, o‘rtada `1.1-rasm. Nomi` |
 | 8 | Kursorni matnga qo‘yib, **(1.1-rasmga qarang)** ni bosing | Matnda shu havola chiqadi |
 | 9 | Oldinroqqa yana bir rasm qo‘yib, unga ham nom bering | Yangisi 1.1, eskisi 1.2 bo‘ladi, havola ham o‘zgaradi |
+| 10 | Bo‘sh qatorga Insert → Equation bilan formula yozing (masalan, kasrli). Kursorni unga qo‘yib, **Formulani raqamlash** ni bosing | Formula o‘rtada va o‘zgarmagan, o‘ng chetda `(1.1)`. Chegara chiziqlari ko‘rinmaydi, ortiqcha bo‘sh qator yo‘q |
+| 11 | Undan oldinga yana bitta formula yozib raqamlang, matnga birinchisining havolasini qo‘ying | Yangisi (1.1), eskisi (1.2). Havola ham shunga mos |
 
 ### Adabiyotlar
 
 | | Qiling | Kutiladi |
 |---|---|---|
-| 10 | “Adabiyotlar” da **Mendeley’ga kirish** ni bosing | Kirish oynasi o‘zi yopiladi, kutubxona yuklanadi |
-| 11 | Ikki abzasga bittadan havola qo‘ying, birida bet ham yozing | `[1]` va `[2; 25–26-b.]` |
-| 12 | **Ro‘yxatni qo‘yish yoki yangilash** ni bosing | Ro‘yxat sarlavha ostida chiqadi |
-| 13 | Birinchi abzasni kesib, ikkinchisidan keyin qo‘ying va 5 soniya kuting | Raqamlar va ro‘yxat o‘zi almashadi |
-| 14 | Ctrl+Z ni bosing | Raqam eski holiga qaytadi va o‘zi qayta yozilmaydi |
+| 12 | “Adabiyotlar” da **Mendeley’ga kirish** ni bosing | Kirish oynasi o‘zi yopiladi, kutubxona yuklanadi |
+| 13 | Ikki abzasga bittadan havola qo‘ying, birida bet ham yozing | `[1]` va `[2; 25–26-b.]` |
+| 14 | **Ro‘yxatni qo‘yish yoki yangilash** ni bosing | Ro‘yxat sarlavha ostida chiqadi |
+| 15 | Birinchi abzasni kesib, ikkinchisidan keyin qo‘ying va 5 soniya kuting | Raqamlar va ro‘yxat o‘zi almashadi |
+| 16 | Ctrl+Z ni bosing | Raqam eski holiga qaytadi va o‘zi qayta yozilmaydi |
 
 ### Tekshirish va avtoreferat
 
 | | Qiling | Kutiladi |
 |---|---|---|
-| 15 | “Tekshirish” da **Hujjatni tekshirish** ni bosing | Xato va tavsiyalar chiqadi, hujjat o‘zgarmaydi. Matn qisqa bo‘lgani uchun hajm xatosi chiqishi tabiiy |
-| 16 | Yangi bo‘sh hujjat oching. “Tuzilma” da Hujjat: **Avtoreferat** ni tanlab, **Titul va boblarni joylashtirish** ni bosing | Titul ma’lumoti tayyor turadi. Avtoreferat tituli, o‘zbekcha va inglizcha qismlar, ishlar ro‘yxati sarlavhasi |
-| 17 | “Adabiyotlar” pastida **Avtoreferat: e’lon qilingan ishlar** ni ochib, 2–3 ta ishga bo‘lim tanlang va ro‘yxatni qo‘ying | I bo‘lim va II bo‘lim, sana tartibida |
-| 18 | Hujjatni saqlab yoping va qayta oching | Havola va raqamlar joyida |
+| 17 | “Tekshirish” da **Hujjatni tekshirish** ni bosing | Xato va tavsiyalar chiqadi, hujjat o‘zgarmaydi. Matn qisqa bo‘lgani uchun hajm xatosi chiqishi tabiiy |
+| 18 | Yangi bo‘sh hujjat oching. “Tuzilma” da Hujjat: **Avtoreferat** ni tanlab, **Titul va boblarni joylashtirish** ni bosing | Titul ma’lumoti tayyor turadi. Avtoreferat tituli, o‘zbekcha va inglizcha qismlar, ishlar ro‘yxati sarlavhasi |
+| 19 | “Adabiyotlar” pastida **Avtoreferat: e’lon qilingan ishlar** ni ochib, 2–3 ta ishga bo‘lim tanlang va ro‘yxatni qo‘ying | I bo‘lim va II bo‘lim, sana tartibida |
+| 20 | Hujjatni saqlab yoping va qayta oching | Havola va raqamlar joyida |
 
 ## 3. Nima yuborish kerak
 

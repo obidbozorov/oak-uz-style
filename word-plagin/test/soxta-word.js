@@ -21,6 +21,7 @@
     kuzatuv: "Off", // Track Changes
     kursorYopishadi: false, // belgi ortiga qo'yilgan kursor uning ichida qoladi
     ooxmlBosh: false, // insertOoxml oxiriga bo'sh abzas qo'shadi
+    formulaYoq: false, // insertOoxml tenglamani yo'qotadi
     htmlXato: false, htmlBuzadi: false, htmlUslub: false, // insertHtml: yiqiladi, matnni buzadi, CSS ni qo'llaydi
     satr: "\r", // abzas oxiri qaysi belgi bilan keladi
     savedYoq: false, // Document.saved yo'q
@@ -175,6 +176,7 @@
         if (x1 <= y1 && x2 >= y2) return "Contains";
         return x1 < y1 ? "OverlapsBefore" : "OverlapsAfter";
       }
+      GetOoxml() { return ooxmlOl(this.s, this.e); }
       InsertOoxml(xml, qayer) { if (qayer !== "Start") throw new XatoWord("NotImplemented"); return ooxmlQoy(xml, this.s.prev); }
       ExpandTo(b) { const a = this; return joy((a.s.i < b.s.i ? a : b).s, (a.e.i > b.e.i ? a : b).e.prev); }
       Delete() { ochir(this.s, this.e); }
@@ -249,6 +251,10 @@
         return { Whole: () => joy(s, p), Content: () => joy(s, p.prev), Start: () => joy(s, s), End: () => joy(p.prev, p.prev), After: () => joy(p, p) }[qayer || "Whole"]();
       }
       get TableNestingLevel() { let d = 0; for (let n = this.p; n; n = n.prev) d += { "T<": 1, "T>": -1 }[n.t] || 0; return d; }
+      GetNextOrNullObject() { const n = abzasOxiri(this.p.next); return n ? new Abzas(n) : null; }
+      GetOoxml() { return ooxmlOl(abzasBoshi(this.p), this.p); }
+      Clear() { for (const n of oraliq(abzasBoshi(this.p), this.p)) if (n.t !== "m") uz(n); ozgar(); }
+      get ParentTableOrNullObject() { return this.GetRange("Whole").ParentTableOrNullObject; }
       GetPreviousOrNullObject() { let n = abzasBoshi(this.p); while (n && n.t !== "p") n = n.prev; return n ? new Abzas(n) : null; }
       get IsListItem() { return Boolean(this.p.pr.list); }
       get ListItemOrNullObject() { return this.p.pr.list ? { ListString: this.p.pr.list } : null; }
@@ -277,6 +283,8 @@
 
     class Jadval { // Table
       constructor() { this.lt = { t: "T<", jadval: this }; this.gt = { t: "T>", jadval: this }; this.RowCount = 1; }
+      GetRange() { return joy(this.lt.prev, this.gt); }
+      Delete() { for (const n of oraliq(this.lt.prev, this.gt)) if (n.t !== "m") uz(n); ozgar(); }
       InsertParagraph(t, qayer) {
         return new Abzas(keyin(matnQoy(qayer === "Before" ? this.lt.prev : this.gt, t, SHRIFT, ABZAS), { t: "p", pr: nusxa(ABZAS), f: SHRIFT }));
       }
@@ -311,14 +319,27 @@
       GetByIdOrNullObject(id) { return this.a.find((x) => x.Id === id) || null; }
     }
 
+    /** getOoxml: a va b orasidagi matn. Cambria Math harflari tenglama bo'ladi. C.formulaYoq: Word formulani yo'qotadi */
+    function ooxmlOl(a, b) {
+      const q = (t) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      let t = "", m = "", o = "";
+      const yop = () => { if (o) t += `<m:oMathPara><m:oMath><m:r><m:t>${q(o)}</m:t></m:r></m:oMath></m:oMathPara>`; if (m) t += `<w:r><w:t xml:space="preserve">${q(m)}</w:t></w:r>`; m = o = ""; };
+      for (const n of oraliq(a, b)) if (n.t === "ch") { const f = n.formula || n.f.Name === "Cambria Math"; if (f ? m : o) yop(); if (f) { if (!C.formulaYoq || !n.formula) o += n.c; } else m += n.c; }
+      yop();
+      return `<pkg:package><w:document><w:body><w:p w:rsidR="00A1"><w:pPr><w:pStyle w:val="Normal"/><w:ind w:firstLine="720"/><w:rPr><w:b/></w:rPr></w:pPr>${t}</w:p><w:sectPr/></w:body></w:document></pkg:package>`;
+    }
     /** insertOoxml: oddiy abzas, matn bo'lagi va satr ichidagi content control. a tugunidan keyin qo'yadi. */
     function ooxmlQoy(xml, a) {
         const xos = (t, n) => (t.match(new RegExp(`<w:${n}\\b[^>]*?w:val="([^"]*)"`)) || [])[1];
         const ochiq = (t) => t.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&amp;/g, "&");
         let x = a;
-        for (const [, p] of xml.matchAll(/<w:p>([\s\S]*?)<\/w:p>/g)) {
+        const jadvallar = [];
+        for (const [butuni, p] of xml.matchAll(/<w:tbl>|<\/w:tbl>|<w:p(?:\s[^>]*)?>([\s\S]*?)<\/w:p>/g)) {
+          if (butuni === "<w:tbl>") { jadvallar.push(new Jadval()); x = keyin(x, jadvallar[jadvallar.length - 1].lt); continue; }
+          if (butuni === "</w:tbl>") { x = keyin(x, jadvallar.pop().gt); continue; }
           let f = SHRIFT, c = null;
-          for (const [b] of p.matchAll(/<w:sdt>|<\/w:sdt>|<w:tag [^>]*>|<w:r>[\s\S]*?<\/w:r>/g)) {
+          for (const [b] of p.matchAll(/<w:sdt>|<\/w:sdt>|<w:tag [^>]*>|<w:r>[\s\S]*?<\/w:r>|<m:oMath>[\s\S]*?<\/m:oMath>/g)) {
+            if (b.startsWith("<m:")) { f = Object.assign({}, SHRIFT, { Name: "Cambria Math" }); for (const h of ochiq(b.replace(/<[^>]+>/g, ""))) x = keyin(x, { t: "ch", c: h, f, formula: true }); continue; }
             if (b === "<w:sdt>") { c = new Belgi(false); x = keyin(x, c.lt); }
             else if (b === "</w:sdt>") x = keyin(x, c.gt);
             else if (b.startsWith("<w:tag")) c.teg = ochiq(xos(b, "tag"));
@@ -328,7 +349,7 @@
             }
           }
           x = keyin(x, { t: "p", pr: Object.assign({}, ABZAS, { StyleBuiltIn: ((p.match(/<w:pStyle w:val="(\w+)"/) || [])[1] || "Normal"), Betdan: p.includes("<w:pageBreakBefore/>"),
-            Alignment: { center: "Centered", both: "Justified" }[xos(p, "jc")], SpaceBefore: +p.match(/w:before="(\d+)"/)[1] / 20, SpaceAfter: 0 }), f });
+            Alignment: { center: "Centered", both: "Justified", left: "Left", right: "Right" }[xos(p, "jc")], SpaceBefore: +(p.match(/w:before="(\d+)"/) || [0, 0])[1] / 20, SpaceAfter: 0 }), f });
         }
         ozgar();
         if (C.ooxmlBosh) x = keyin(x, { t: "p", pr: nusxa(ABZAS), f: SHRIFT }); // Word oxiriga bo'sh abzas qo'shib qo'yishi mumkin

@@ -163,10 +163,20 @@
     return ajralgan ? { raqam: m[1], tur: turi(m[2]) } : null;
   }
 
+  const FORMULA_RAQAMI = /(^|\t)\s*\(\s*(\d+(?:\.\d+)*)\s*\)\s*[.,;]?\s*$/;
+  /** "E = mc²<tab>(1.1)" yoki alohida turgan "(1.1)": formula raqami. Jadval katagidagi "(5)" oddiy son bo'lishi mumkin,
+   * shuning uchun u faqat plagin belgilagan (p.formula) bo'lsa raqam hisoblanadi. */
+  function formulaRaqami(p) {
+    const t = String(p.text), m = t.length < 300 && (!p.table || p.formula) && t.match(FORMULA_RAQAMI);
+    return m ? { raqam: m[2], tur: "formula" } : null;
+  }
+
   // "1.1 va 1.2-rasmlar" da birinchi raqam ham ishora. Birlikda ("0.5, 1.2-rasmda") u oddiy son bo'lishi mumkin
   const ISHORA = /(^|[^\d.])((?:\d+(?:\.\d+)+\s*(?:,|;|va|ва|hamda|ҳамда|[-–])\s*)*)(\d+(?:\.\d+)*)(\s*[-–\u2011\u001E]\s*)(rasm|расм|jadval|жадвал)(?!iy|ий)(lar|лар)?/giu;
 
-  /** Matndagi "1.1-rasmga", "(2.3-jadvalga qarang)", "1.1 va 1.2-rasmlar" kabi ishoralar. matn: Word qidiradigan qism. */
+  // "(1.1)-formulaga", "1.1-formula", "(1.1) va (1.2)-formulalar". "3 formula" da son ishora emas
+  const FORMULA_ISHORA = /(^|[^\d.])((?:\(\d+(?:\.\d+)*\)\s*(?:,|va|ва|hamda|ҳамда|[-–])\s*)*)(\(?)(\d+(?:\.\d+)*)(\)\s*[-–\u2011\u001E]?\s*|\s*[-–\u2011\u001E]\s*)(formula|формула|tenglama|тенглама)/giu;
+  /** Matndagi "1.1-rasmga", "(2.3-jadvalga qarang)", "1.1 va 1.2-rasmlar", "(1.1)-formula" kabi ishoralar. matn: Word qidiradigan qism. */
   function ishoralar(text) {
     const r = [];
     for (const m of String(text).matchAll(ISHORA)) {
@@ -174,12 +184,17 @@
       if (m[6]) for (const n of m[2].matchAll(/\d+(?:\.\d+)+/g)) r.push({ raqam: n[0], tur, matn: n[0], orni: boshi + n.index });
       r.push({ raqam: m[3], tur, matn: /[\u2011\u001E]/.test(m[4]) ? m[3] : m[3] + m[4] + m[5], orni: asosiy });
     }
+    for (const m of String(text).matchAll(FORMULA_ISHORA)) {
+      const boshi = m.index + m[1].length, orni = boshi + m[2].length + m[3].length;
+      for (const n of m[2].matchAll(/\((\d+(?:\.\d+)*)\)/g)) r.push({ raqam: n[1], tur: "formula", matn: n[0], orni: boshi + n.index });
+      r.push({ raqam: m[4], tur: "formula", matn: /[\u2011\u001E]/.test(m[5]) ? m[4] : m[4] + m[5] + m[6], orni });
+    }
     return r;
   }
 
   /** Formatlash kerak bo'lgan oddiy matn abzasimi? */
   function oddiyMatn(p, joy) {
-    return !p.table && !joy.tur && ASOSIY.has(joy.qism) &&
+    return !p.table && !p.formula && !formulaRaqami(p) && !joy.tur && ASOSIY.has(joy.qism) &&
       !/^(Heading|Title|Subtitle|Toc|Caption|Foot|End|Header)/i.test(p.builtIn || "") &&
       !RASM_YOKI_JADVAL.test(norm(p.text)) && !/^§|^\d+(\.\d+)*\.?\s*-?\s*§/.test(norm(p.text)) &&
       norm(p.text) !== "";
@@ -289,16 +304,32 @@
   }
   /** 33-band: matnda ko'rsatilgan rasm yoki jadval hujjatda bormi */
   function ishoraTekshir(abzaslar, kerakmi, qosh) {
-    const borlar = new Set(abzaslar.map(yozuv).filter(Boolean).map((y) => y.tur + y.raqam));
+    const borlar = new Set(abzaslar.map((p) => yozuv(p) || formulaRaqami(Object.assign({}, p, { table: false }))).filter(Boolean).map((y) => y.tur + y.raqam));
     abzaslar.forEach((p, i) => {
       if (!kerakmi(i) || yozuv(p)) return;
-      if (/\?\s*-\s*(rasm|расм|jadval|жадвал)/iu.test(p.text)) {
-        qosh("xato", 33, "o‘chirilgan rasm yoki jadvalga havola qolgan (“?” belgisi)", i);
+      if (/\?\)?\s*-\s*(rasm|расм|jadval|жадвал|formula|формула)/iu.test(p.text)) {
+        qosh("xato", 33, "o‘chirilgan rasm, jadval yoki formulaga havola qolgan (“?” belgisi)", i);
       }
       ishoralar(tozala(p.text)).forEach((x) => {
-        if (!borlar.has(x.tur + x.raqam)) qosh("xato", 33, `matnda “${x.raqam}-${x.tur}” ko‘rsatilgan, lekin hujjatda topilmadi`, i);
+        if (!borlar.has(x.tur + x.raqam)) qosh("xato", 33, `matnda “${x.tur === "formula" ? `(${x.raqam})` : x.raqam}-${x.tur}” ko‘rsatilgan, lekin hujjatda topilmadi`, i);
       });
     });
+  }
+
+  /** Formulalar raqami. guruh(i): abzas turgan bob raqami, 0: bobsiz raqamlanadi, null: tekshirilmaydi */
+  function formulaTekshir(abzaslar, band, guruh, qosh) {
+    const hisob = {}, raqamsiz = [];
+    abzaslar.forEach((p, i) => {
+      const g = guruh(i);
+      if (g === null) return;
+      if (p.formula === "raqamsiz") { raqamsiz.push(i); return; }
+      const y = formulaRaqami(p);
+      if (!y) return;
+      hisob[g] = (hisob[g] || 0) + 1;
+      const kerak = g ? `${g}.${hisob[g]}` : `${hisob[g]}`;
+      if (y.raqam !== kerak) qosh("xato", band, `formula raqami “(${y.raqam})” emas, “(${kerak})” bo‘lishi kerak`, i);
+    });
+    if (raqamsiz.length) qosh("tavsiya", band, `${raqamsiz.length} ta formula raqamlanmagan`, raqamsiz[0], raqamsiz.length);
   }
 
   /**
@@ -389,6 +420,9 @@
       }
     });
 
+    // --- 32-band: formulalar
+    formulaTekshir(abzaslar, 32, (i) => (maqolada(i) ? null : joylar[i].qism === "bob" ? joylar[i].bob : joylar[i].qism === "tahliliy" ? 0 : null), qosh);
+
     ishoraTekshir(abzaslar, (i) => ASOSIY.has(joylar[i].qism) && !maqolada(i), qosh);
 
     // --- 36-band: ilovalar
@@ -435,6 +469,6 @@
     return saralash(r);
   }
 
-  return { ME_YOR, tekshir, tuzilma, oddiyMatn, yozuv, ishoralar, havola, qismTuri, bobXulosasi, rim, sozSoni, norm, qisqa, son,
+  return { ME_YOR, tekshir, tuzilma, oddiyMatn, yozuv, formulaRaqami, formulaTekshir, ishoralar, havola, qismTuri, bobXulosasi, rim, sozSoni, norm, qisqa, son,
     topilmalar, saralash, betTekshir, korinishTekshir, titulTekshir, boshHarfTekshir, ishoraTekshir };
 });

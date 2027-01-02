@@ -420,3 +420,49 @@ sinov("qo‘lda yozilgan sarlavhalarga uslub beriladi, matnga tegilmaydi", async
   assert.deepEqual(W.abzaslar().map((p) => [p.StyleBuiltIn, p.Alignment, p.qalin, p.olcham]), [["Normal", "Centered", false, 11], ["Heading1", "Centered", true, 12], ["Normal", "Left", false, 11],
     ["Heading1", "Centered", true, 12], ["Heading2", "Centered", true, 12], ["Normal", "Left", false, 11]]);
 });
+
+// ---------- Formulalar ----------
+const E1 = (t) => [t, { Name: "Cambria Math" }], formulaQoy = () => Word.run((c) => H.formulaQoy(c));
+for (const [nom, xulq] of Object.entries({ "1.3": { api: 1.3 }, "1.6": {}, tartibsiz: { tartibsiz: true }, veb: { web: true }, kuzatuv: { kuzatuv: "TrackAll" }, "bo‘sh abzas qoladi": { ooxmlBosh: true } })) {
+  sinov(`formula raqamlanadi, ko‘chsa va o‘chsa yangilanadi: ${nom}`, async () => {
+    hujjat([S("I BOB. A"), "Bir.", E1("E=m"), "Ikki.", E1("F=a"), "Uch.", S("II BOB. B"), E1("G=b"), "Oxiri."], xulq);
+    for (const f of ["E=m", "F=a", "G=b"]) { W.kursor(f); var n = await formulaQoy(); }
+    assert.deepEqual([n.formula, n.rasm, n.yozuvlar.map((y) => y.yangi + y.nom)], [3, 0, ["1.1E=m", "1.2F=a", "2.1G=b"]]);
+    assert.equal(W.kuzatuv, xulq.kuzatuv || "Off");
+    const t = W.chiz().replace(/¶¶/g, "¶");
+    bor(t, /Bir\.¶<jadval>¶E=m¶\(⟦1\.1⟧\)¶<\/jadval>Ikki\.¶<jadval>¶F=a¶\(⟦1\.2⟧\)¶<\/jadval>Uch\./);
+    assert.equal(W.abzaslar().filter((p) => !p.jadval && !p.matn).length, 0); // ortiqcha bo'sh qator yo'q
+    W.kursor("Uch"); await Word.run((c) => H.ishoraQoy(c, " ((1.2)-formulaga qarang)", "1.2", n.yozuvlar[1].id));
+    bor(W.chiz(), /Uch \(\(⟦1\.2⟧\)-formulaga qarang\)\./);
+    W.ochiradi("E=m"); const e = W.belgilar().find((c) => c.text === "1.1"); await Word.run(async (c) => { c.document.contentControls.getByIdOrNullObject(e.id).delete(false); await c.sync(); });
+    W.kuzatuv = "Off"; await raqamla({ avto: true });
+    bor(W.chiz(), /F=a¶\(⟦1\.1⟧\)/); bor(W.chiz(), /Uch \(\(⟦1\.1⟧\)-formulaga/);
+    W.kursor("F=a"); await assert.rejects(formulaQoy(), /raqamlangan/);
+  });
+}
+
+sinov("formula: qo‘lda yozilgan raqam va havola ulanadi", async () => {
+  hujjat([S("I BOB. A"), "a=b\t(1.5)", "(1.5)-formulaga ko‘ra 3 formula."]);
+  const n = await raqamla(); assert.equal(n.formula, 1); bor(W.chiz(), /a=b\t\(⟦1\.1⟧\)¶\(⟦1\.1⟧\)-formulaga ko‘ra 3 formula/);
+});
+
+sinov("formula: yo‘qolsa eskisi o‘chirilmaydi, noto‘g‘ri joyda sababi aytiladi", async () => {
+  hujjat([S("I BOB. A"), E1("E=m"), "Oddiy gap.", { jadval: ["x=1"] }, E1("Z=1")], { formulaYoq: true });
+  W.kursor("E=m"); await assert.rejects(formulaQoy(), /ko‘chira olmadi/); assert.equal(W.abzaslar().filter((p) => p.matn === "E=m" && !p.jadval).length, 1); assert.ok(!W.chiz().includes("(⟦0⟧)"));
+  W.kursor("Oddiy"); await assert.rejects(formulaQoy(), /formula turgan qatorga/);
+  W.kursor("x=1"); await assert.rejects(formulaQoy(), /jadval ichida/);
+  hujjat([S("I BOB. A"), E1("Z=1")]); W.kursor("Z=1"); await formulaQoy(); // hujjatning oxirgi qatori
+  bor(W.chiz(), /Z=1¶\(⟦1\.1⟧\)¶<\/jadval>¶$/);
+});
+
+sinov("tekshirish uchun formulalar topiladi", async () => {
+  hujjat([S("I BOB. A"), E1("E=m"), E1("F=a"), "a = b degan oddiy gap yozilgan.", "", { jadval: ["(5)"] }]);
+  W.kursor("E=m"); await formulaQoy();
+  const a = await Word.run(async (c) => { const t = c.document.body.paragraphs, m = await H.oqi(c, t, true); await H.formulalarniTop(c, t, m); return m; });
+  assert.deepEqual(a.filter((p) => p.formula).map((p) => [p.text, p.formula]), [["(1.1)", "raqamli"], ["F=a", "raqamsiz"]]);
+});
+
+sinov("qo‘lda yozilgan raqam birinchi bosishdayoq to‘g‘rilanadi", async () => {
+  hujjat([S("I BOB. A"), "1.5-rasmda.", "1.5-rasm. X"]);
+  assert.equal((await raqamla()).ozgardi, 2); bor(W.chiz(), /⟦1\.1⟧-rasmda\.¶⟦1\.1⟧-rasm\. X/);
+});

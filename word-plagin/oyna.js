@@ -102,6 +102,7 @@
   async function tekshir() {
     await wordda(async (context) => {
       const toplam = context.document.body.paragraphs, abzaslar = await H.oqi(context, toplam, true);
+      try { await H.formulalarniTop(context, toplam, abzaslar); } catch (e) { /* qolgan tekshiruv bunga bog'liq emas */ }
       let bolimlar = null;
       try { bolimlar = await bolimlarniOqi(context); } catch (e) { /* qolgan tekshiruv bunga bog'liq emas */ }
       const avto = Q.tuzilma(abzaslar).avtoreferat, r = (avto ? OakAvtoreferat : Q).tekshir(abzaslar, sozlama(), bolimlar);
@@ -239,15 +240,23 @@
     s.replaceChildren(...(yozuvlar.length ? yozuvlar : [null]).map((y) => {
       const o = document.createElement("option");
       o.value = y ? y.id : "";
-      o.textContent = y ? `${y.yangi}-${y.tur}${y.nom ? ". " + y.nom : ""}` : "Hujjatda rasm yoki jadval nomi yo‘q";
+      o.textContent = y ? `${y.tur === "formula" ? `(${y.yangi})` : y.yangi}-${y.tur}${y.nom ? ". " + y.nom : ""}` : "Raqamlangan rasm, jadval yoki formula yo‘q";
       if (y) { o.dataset.raqam = y.yangi; o.dataset.tur = y.tur; }
       return o;
     }));
     if (yozuvlar.some((y) => y.id === tanlangan)) s.value = tanlangan;
+    havolaShakli();
+  }
+  /** Tugmalarda tanlangan narsaning havolasi qanday chiqishi ko'rinib turadi */
+  function havolaShakli() {
+    const o = el("royxat").selectedOptions[0], tur = (o && o.dataset.tur) || "rasm", raqam = (o && o.dataset.raqam) || "1.1";
+    el("f-shakl-q").hidden = tur !== "formula";
+    el("qarang").textContent = havolaMatni(tur, raqam, true);
+    el("oddiy").textContent = havolaMatni(tur, raqam, false);
   }
   function raqamNatijasi(n) {
     royxatniChiqar(n.yozuvlar);
-    holat([`${n.rasm} ta rasm, ${n.jadval} ta jadval. ${n.ozgardi} ta raqam yangilandi.`, ...n.izoh].join("\n"));
+    holat([`${n.rasm} ta rasm, ${n.jadval} ta jadval, ${n.formula} ta formula. ${n.ozgardi} ta raqam yangilandi.`, ...n.izoh].join("\n"));
   }
   const raqamYangila = async () => raqamNatijasi(await wordda((c) => H.raqamlarniYangila(c)));
   async function raqamAvto(saqla) {
@@ -265,11 +274,18 @@
     el("nom").value = "";
   }
 
+  function havolaMatni(tur, raqam, qavsda) {
+    const kirill = el("yozuv").value === "kirill", nom = `${tur === "formula" && el("f-shakl").value === "qavsli" ? `(${raqam})` : raqam}-${soz(tur)}`;
+    return qavsda ? `(${nom}${kirill ? "га қаранг" : "ga qarang"})` : nom;
+  }
+  async function formulaQoy() {
+    raqamNatijasi(await wordda((c) => H.formulaQoy(c)));
+  }
+
   async function havolaQoy(qavsda) {
     const o = el("royxat").selectedOptions[0];
     if (!o || !o.value) { holat("Avval “Raqam va havolalarni yangilash” ni bosib, ro‘yxatdan tanlang."); return; }
-    const { raqam, tur } = o.dataset, kirill = el("yozuv").value === "kirill";
-    const matn = qavsda ? `(${raqam}-${soz(tur)}${kirill ? "га қаранг" : "ga qarang"})` : `${raqam}-${soz(tur)}`;
+    const { raqam, tur } = o.dataset, matn = havolaMatni(tur, raqam, qavsda);
     await wordda((c) => H.ishoraQoy(c, matn, raqam, o.value));
     holat(`Havola qo‘yildi: ${matn}`);
   }
@@ -345,6 +361,12 @@
     ulash("qism", "Formatlanmoqda…", () => formatla(true));
     ulash("rasm", "", () => nomQoy("rasm"));
     ulash("jadval", "", () => nomQoy("jadval"));
+    ulash("formula", "", formulaQoy);
+    const shakl = xotira("localStorage");
+    el("f-shakl").value = shakl.ol("oakFormula") || "qavsli";
+    el("f-shakl").addEventListener("change", () => { shakl.qoy("oakFormula", el("f-shakl").value); havolaShakli(); });
+    el("yozuv").addEventListener("change", havolaShakli);
+    el("royxat").addEventListener("change", havolaShakli);
     ulash("qarang", "", () => havolaQoy(true));
     ulash("oddiy", "", () => havolaQoy(false));
     ulash("yangila", "Yangilanmoqda…", raqamYangila);
