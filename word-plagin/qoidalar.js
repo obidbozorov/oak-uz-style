@@ -1,3 +1,4 @@
+/* global OakTil */
 /*
  * OAK qoidalarini (ro'yxat raqami 4012, 2027-yil 1-yanvardan amalda) tekshirish.
  * Bu fayl Word'ga bog'liq emas: abzaslar ro'yxatini oladi, topilmalar ro'yxatini qaytaradi.
@@ -11,6 +12,7 @@
   else root.OakQoidalar = factory();
 })(typeof self !== "undefined" ? self : this, function () {
   "use strict";
+  const _ = typeof OakTil !== "undefined" ? OakTil : require("./til.js"); // matnlarni oyna tiliga o'giradi
 
   const SM = 28.3465;
   const ME_YOR = {
@@ -263,16 +265,16 @@
   /** 23-band: bet o'lchami va hoshiyalar */
   function betTekshir(bolimlar, qosh) {
     (bolimlar || []).forEach((b, i) => {
-      const nom = bolimlar.length > 1 ? `${i + 1}-bo‘lim: ` : "";
+      const nom = bolimlar.length > 1 ? _`${i + 1}-bo‘lim: ` : "";
       const yotiq = b.width > b.height;
       const [w, h] = yotiq ? [b.height, b.width] : [b.width, b.height];
-      if (!yaqin(w, ME_YOR.a4.width, 3) || !yaqin(h, ME_YOR.a4.height, 3)) qosh("xato", 23, nom + "qog‘oz A4 emas");
-      if (yotiq) { qosh("malumot", 23, nom + "bet yotiq, hoshiyalarini o‘zingiz tekshiring"); return; }
+      if (!yaqin(w, ME_YOR.a4.width, 3) || !yaqin(h, ME_YOR.a4.height, 3)) qosh("xato", 23, nom + _("qog‘oz A4 emas"));
+      if (yotiq) { qosh("malumot", 23, nom + _("bet yotiq, hoshiyalarini o‘zingiz tekshiring")); return; }
       const H = ME_YOR.hoshiya;
-      const xato = [["top", "yuqori"], ["bottom", "past"], ["left", "chap"], ["right", "o‘ng"]]
+      const xato = [["top", _("yuqori")], ["bottom", _("past")], ["left", _("chap")], ["right", _("o‘ng")]]
         .filter(([k]) => !yaqin(b[k], H[k], 1.5))
-        .map(([k, n]) => `${n} ${(b[k] / SM).toFixed(1).replace(".", ",")} sm (kerak: ${(H[k] / SM).toFixed(1).replace(".", ",")})`);
-      if (xato.length) qosh("xato", 23, `${nom}hoshiya: ${xato.join("; ")}`);
+        .map(([k, n]) => _`${n} ${(b[k] / SM).toFixed(1).replace(".", ",")} sm (kerak: ${(H[k] / SM).toFixed(1).replace(".", ",")})`);
+      if (xato.length) qosh("xato", 23, _`${nom}hoshiya: ${xato.join("; ")}`);
     });
   }
   /** 23-band: matn ko'rinishi */
@@ -285,21 +287,21 @@
       if (!yaqin(p.line, ME_YOR.qator, 0.3)) sanoq.line.push(i);
       if (!p.list && !/^(Centered|Right)$/.test(p.align || "") && !yaqin(p.first, ME_YOR.xatboshi, 0.6)) sanoq.first.push(i);
     });
-    const guruh = (a, daraja, matn) => { if (a.length) qosh(daraja, 23, `${a.length} ta abzasda ${matn}`, a[0], a.length); };
-    guruh(sanoq.first, "xato", "xatboshi 1,27 sm emas");
-    guruh(sanoq.line, "tavsiya", "qator oralig‘i 1,5 emas");
-    guruh(sanoq.font, "tavsiya", "shrift Times New Roman emas yoki aralash");
-    guruh(sanoq.size, "tavsiya", "shrift o‘lchami 12 emas yoki aralash");
+    const guruh = (a, daraja, matn) => { if (a.length) qosh(daraja, 23, _`${a.length} ta abzasda ${matn}`, a[0], a.length); };
+    guruh(sanoq.first, "xato", _("xatboshi 1,27 sm emas"));
+    guruh(sanoq.line, "tavsiya", _("qator oralig‘i 1,5 emas"));
+    guruh(sanoq.font, "tavsiya", _("shrift Times New Roman emas yoki aralash"));
+    guruh(sanoq.size, "tavsiya", _("shrift o‘lchami 12 emas yoki aralash"));
   }
   /** Titulda to'ldirilmay qolgan [joy]lar */
   function titulTekshir(abzaslar, joylar, band, qosh) {
     const a = abzaslar.map((p, i) => (joylar[i].qism === "titul" && /\[[^\]]{2,}\]/.test(p.text) ? i : -1)).filter((i) => i >= 0);
-    if (a.length) qosh("xato", band, `titulda to‘ldirilmagan joy bor: “${qisqa(abzaslar[a[0]].text)}”`, a[0], a.length);
+    if (a.length) qosh("xato", band, _`titulda to‘ldirilmagan joy bor: “${qisqa(abzaslar[a[0]].text)}”`, a[0], a.length);
   }
   function boshHarfTekshir(abzaslar, qismlar, band, qosh) {
     qismlar.forEach((q) => {
       const t = norm(abzaslar[q.joy].text);
-      if (t !== t.toUpperCase()) qosh("xato", band, `“${t}” bosh harflarda yozilmagan`, q.joy);
+      if (t !== t.toUpperCase()) qosh("xato", band, _`“${t}” bosh harflarda yozilmagan`, q.joy);
     });
   }
   /** 33-band: matnda ko'rsatilgan rasm yoki jadval hujjatda bormi */
@@ -308,10 +310,10 @@
     abzaslar.forEach((p, i) => {
       if (!kerakmi(i) || yozuv(p)) return;
       if (/\?\)?\s*-\s*(rasm|расм|jadval|жадвал|formula|формула)/iu.test(p.text)) {
-        qosh("xato", 33, "o‘chirilgan rasm, jadval yoki formulaga havola qolgan (“?” belgisi)", i);
+        qosh("xato", 33, _("o‘chirilgan rasm, jadval yoki formulaga havola qolgan (“?” belgisi)"), i);
       }
       ishoralar(tozala(p.text)).forEach((x) => {
-        if (!borlar.has(x.tur + x.raqam)) qosh("xato", 33, `matnda “${x.tur === "formula" ? `(${x.raqam})` : x.raqam}-${x.tur}” ko‘rsatilgan, lekin hujjatda topilmadi`, i);
+        if (!borlar.has(x.tur + x.raqam)) qosh("xato", 33, _`matnda “${x.tur === "formula" ? `(${x.raqam})` : x.raqam}-${x.tur}” ko‘rsatilgan, lekin hujjatda topilmadi`, i);
       });
     });
   }
@@ -327,9 +329,9 @@
       if (!y) return;
       hisob[g] = (hisob[g] || 0) + 1;
       const kerak = g ? `${g}.${hisob[g]}` : `${hisob[g]}`;
-      if (y.raqam !== kerak) qosh("xato", band, `formula raqami “(${y.raqam})” emas, “(${kerak})” bo‘lishi kerak`, i);
+      if (y.raqam !== kerak) qosh("xato", band, _`formula raqami “(${y.raqam})” emas, “(${kerak})” bo‘lishi kerak`, i);
     });
-    if (raqamsiz.length) qosh("tavsiya", band, `${raqamsiz.length} ta formula raqamlanmagan`, raqamsiz[0], raqamsiz.length);
+    if (raqamsiz.length) qosh("tavsiya", band, _`${raqamsiz.length} ta formula raqamlanmagan`, raqamsiz[0], raqamsiz.length);
   }
 
   /**
@@ -353,15 +355,15 @@
     const shart = maqolali
       ? ["annotatsiya", "mundarija", "tahliliy", "xulosa", "adabiyotlar"]
       : ["annotatsiya", "mundarija", "kirish", "xulosa", "adabiyotlar"];
-    shart.forEach((k) => { if (!bor(k)) qosh("xato", 5, `“${NOMLAR[k]}” sarlavhasi topilmadi`); });
+    shart.forEach((k) => { if (!bor(k)) qosh("xato", 5, _`“${NOMLAR[k]}” sarlavhasi topilmadi`); });
     if (!abzaslar.some((p) => /^(kalit so'zlar|калит сўзлар|ключевые слова|keywords|key words)/i.test(norm(p.text)))) {
-      qosh("xato", 5, "“Kalit so‘zlar” topilmadi");
+      qosh("xato", 5, _("“Kalit so‘zlar” topilmadi"));
     }
     const tartib = Object.keys(QISMLAR);
     let eng = -1;
     qismlar.forEach((q) => {
       const n = tartib.indexOf(q.tur);
-      if (n < eng) qosh("tavsiya", 5, `“${NOMLAR[q.tur]}” odatdagi tartibda emas yoki takrorlangan`, q.joy);
+      if (n < eng) qosh("tavsiya", 5, _`“${NOMLAR[q.tur]}” odatdagi tartibda emas yoki takrorlangan`, q.joy);
       eng = Math.max(eng, n);
     });
 
@@ -370,19 +372,19 @@
     if (!maqolali) {
       // --- 10 va 27-bandlar: boblar va paragraflar
       const kam = ME_YOR.boblar[s.daraja];
-      if (boblar.length < kam) qosh("xato", 10, `${boblar.length} ta bob topildi, ${s.daraja} uchun kamida ${kam} ta kerak`);
+      if (boblar.length < kam) qosh("xato", 10, _`${boblar.length} ta bob topildi, ${s.daraja} uchun kamida ${kam} ta kerak`);
       boblar.forEach((b, i) => {
-        if (/^\d+$/.test(b.raqam)) qosh("xato", 27, `bob rim raqami bilan raqamlanmagan: “${qisqa(abzaslar[b.joy].text)}”`, b.joy);
+        if (/^\d+$/.test(b.raqam)) qosh("xato", 27, _`bob rim raqami bilan raqamlanmagan: “${qisqa(abzaslar[b.joy].text)}”`, b.joy);
         const n = /^\d+$/.test(b.raqam) ? +b.raqam : rim(b.raqam);
-        if (n !== i + 1) qosh("xato", 27, `bob raqami ketma-ket emas: “${qisqa(abzaslar[b.joy].text)}”`, b.joy);
+        if (n !== i + 1) qosh("xato", 27, _`bob raqami ketma-ket emas: “${qisqa(abzaslar[b.joy].text)}”`, b.joy);
         if (norm(abzaslar[b.joy].text).replace(BOB, "").replace(/^[\s.:–-]+/, "") === "" &&
             !/^(Heading1)$/.test((abzaslar[b.joy + 1] || {}).builtIn || "")) {
-          qosh("tavsiya", 27, `bob nomi shu qatorda yo‘q: “${qisqa(abzaslar[b.joy].text)}”`, b.joy);
+          qosh("tavsiya", 27, _`bob nomi shu qatorda yo‘q: “${qisqa(abzaslar[b.joy].text)}”`, b.joy);
         }
       });
       abzaslar.forEach((p, i) => {
         if (joylar[i].qism === "bob" && p.builtIn === "Heading2" && !/§/.test(p.text) && norm(p.text) && !bobXulosasi(p)) {
-          qosh("xato", 27, `paragrafda “§” belgisi yo‘q: “${qisqa(p.text)}”`, i);
+          qosh("xato", 27, _`paragrafda “§” belgisi yo‘q: “${qisqa(p.text)}”`, i);
         }
       });
 
@@ -392,7 +394,7 @@
       const [min, max0] = ME_YOR.sozlar[s.daraja];
       const max = Math.round(max0 * (s.gumanitar ? 1.3 : 1));
       qosh(soz < min || soz > max ? "xato" : "malumot", 21,
-        `hajm taxminan ${son(soz)} so‘z (${s.daraja} uchun ${son(min)}–${son(max)})`);
+        _`hajm taxminan ${son(soz)} so‘z (${s.daraja} uchun ${son(min)}–${son(max)})`);
     }
 
     // --- 30 va 31-bandlar: rasm va jadvallar
@@ -404,7 +406,7 @@
       const teskari = t.match(/^(rasm|расм|jadval|жадвал)\s*(?:№\s*)?(\d+(?:\.\d+)*)/iu);
       if (teskari && t.length < 250) {
         const nom = /^[rр]/iu.test(teskari[1]) ? "rasm" : "jadval";
-        qosh("xato", nom === "rasm" ? 30 : 31, `“${teskari[0]}” o‘rniga “${teskari[2]}-${nom}” yoziladi`, i);
+        qosh("xato", nom === "rasm" ? 30 : 31, _`“${teskari[0]}” o‘rniga “${teskari[2]}-${nom}” yoziladi`, i);
         return;
       }
       const y = yozuv(p);
@@ -413,10 +415,10 @@
       const kalit = nom + j.qism + j.bob;
       hisob[kalit] = (hisob[kalit] || 0) + 1;
       const kerak = j.qism === "bob" ? `${j.bob}.${hisob[kalit]}` : `${hisob[kalit]}`;
-      if (m[1] !== kerak) qosh("xato", band, `“${m[1]}-${nom}” raqami “${kerak}-${nom}” bo‘lishi kerak`, i);
-      if (nom === "rasm" && p.align && p.align !== "Centered") qosh("xato", 30, `“${m[1]}-rasm” nomi o‘rtada emas`, i);
+      if (m[1] !== kerak) qosh("xato", band, _`“${m[1]}-${nom}” raqami “${kerak}-${nom}” bo‘lishi kerak`, i);
+      if (nom === "rasm" && p.align && p.align !== "Centered") qosh("xato", 30, _`“${m[1]}-rasm” nomi o‘rtada emas`, i);
       if (nom === "jadval" && p.align && p.align !== "Right" && t.replace(RASM_YOKI_JADVAL, "").replace(/[\s.]/g, "") === "") {
-        qosh("xato", 31, `“${m[1]}-jadval” raqami o‘ng burchakda emas`, i);
+        qosh("xato", 31, _`“${m[1]}-jadval” raqami o‘ng burchakda emas`, i);
       }
     });
 
@@ -432,7 +434,7 @@
       const m = norm(p.text).match(/^(\d+)\s*-\s*(?:ilova|илова)(?![\p{L}])/iu);
       if (!m) return;
       ilova += 1;
-      if (+m[1] !== ilova) qosh("xato", 36, `“${m[0]}” raqami “${ilova}-ilova” bo‘lishi kerak`, i);
+      if (+m[1] !== ilova) qosh("xato", 36, _`“${m[0]}” raqami “${ilova}-ilova” bo‘lishi kerak`, i);
     });
 
     // --- 17 va 28-bandlar: havolalar
@@ -444,25 +446,25 @@
         for (const m of tozala(p.text).matchAll(/\[([^\[\]]{1,200})\]/g)) {
           const h = havola(m[1]);
           if (!h) continue;
-          if (h.buzuq) qosh("xato", 28, `havola “${m[0]}” shakli noto‘g‘ri, namuna: [1; 25–26-b.]`, i);
+          if (h.buzuq) qosh("xato", 28, _`havola “${m[0]}” shakli noto‘g‘ri, namuna: [1; 25–26-b.]`, i);
           else if (h.betsiz.length) betsiz.push(i);
           h.manbalar.forEach((n) => {
             olingan.add(n);
-            if (royxat.length && !raqamlar.has(n)) qosh("xato", 17, `havola “${m[0]}”: ${n}-manba ro‘yxatda yo‘q`, i);
+            if (royxat.length && !raqamlar.has(n)) qosh("xato", 17, _`havola “${m[0]}”: ${n}-manba ro‘yxatda yo‘q`, i);
           });
         }
       });
-      if (betsiz.length) qosh("tavsiya", 28, `${betsiz.length} ta havolada bet ko‘rsatilmagan`, betsiz[0], betsiz.length);
+      if (betsiz.length) qosh("tavsiya", 28, _`${betsiz.length} ta havolada bet ko‘rsatilmagan`, betsiz[0], betsiz.length);
       royxat.forEach((m) => {
-        if (!olingan.has(m.raqam)) qosh("xato", 17, `${m.raqam}-manbaga matnda havola yo‘q: “${qisqa(m.text)}”`, m.joy);
+        if (!olingan.has(m.raqam)) qosh("xato", 17, _`${m.raqam}-manbaga matnda havola yo‘q: “${qisqa(m.text)}”`, m.joy);
       });
     }
     if (bor("adabiyotlar") && !royxat.length) {
-      qosh("tavsiya", 17, "adabiyotlar ro‘yxatida raqamlangan manba topilmadi", bor("adabiyotlar").joy);
+      qosh("tavsiya", 17, _("adabiyotlar ro‘yxatida raqamlangan manba topilmadi"), bor("adabiyotlar").joy);
     }
     const doisiz = royxat.filter((m) => !/doi|https?:\/\/|www\./i.test(m.text));
     if (doisiz.length) {
-      qosh("malumot", 42, `${doisiz.length} ta manbada DOI yoki havola yo‘q (avtoreferatdagi ishlar ro‘yxatida, mavjud bo‘lsa, ko‘rsatiladi)`,
+      qosh("malumot", 42, _`${doisiz.length} ta manbada DOI yoki havola yo‘q (avtoreferatdagi ishlar ro‘yxatida, mavjud bo‘lsa, ko‘rsatiladi)`,
         doisiz[0].joy, doisiz.length);
     }
 

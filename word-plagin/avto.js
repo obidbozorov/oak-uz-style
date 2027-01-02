@@ -1,4 +1,4 @@
-/* global Office, Word, OakOyna */
+/* global OakTil, Office, Word, OakOyna */
 // @ts-check
 /*
  * Tugmasiz yangilash. Word plaginlarga "hujjat saqlanmoqda" degan xabar bermaydi, shuning uchun raqamlar
@@ -6,6 +6,7 @@
  */
 (function () {
   "use strict";
+  const _ = OakTil;
   const { el, avtoIshlar, bandmi, xatoMatni, doimiy } = OakOyna;
   const TINCH = 3000; // foydalanuvchi shuncha vaqt to'xtasa boshlanadi
   const ULUSH = 20; // katta hujjatda ham vaqtning 1/20 qismidan ko'pini olmaydi
@@ -51,15 +52,15 @@
         i.oldin = true;
         if (n) birga();
         if (n && n.toxta) xabar.push(n.toxta);
-        else if (n && n.bekor) xabar.push("Ctrl+Z bosilgani uchun raqamlar qayta yangilanmadi. Kerak bo‘lsa, yangilash tugmasini bosing.");
-        else if (n && n.ozgardi) xabar.push(`${hozir()} da yangilandi${n.saqlandi ? " va saqlandi" : ""}.`);
+        else if (n && n.bekor) xabar.push(_("Ctrl+Z bosilgani uchun raqamlar qayta yangilanmadi. Kerak bo‘lsa, yangilash tugmasini bosing."));
+        else if (n && n.ozgardi) xabar.push(_`${hozir()} da yangilandi${n.saqlandi ? _(" va saqlandi") : ""}.`);
       } catch (e) {
         i.vaqt = 0;
         if (e && e.kod === "tarmoq") { i.keyin = Date.now() + 60000; xabar.push(e.message); continue; }
         xatolar += 1;
         if (xatolar > 1) {
           toxtadi = true;
-          yoz(`To‘xtadi: ${xatoMatni(e)} Davom ettirish uchun belgini o‘chirib, qayta yoqing.`);
+          yoz(_`To‘xtadi: ${xatoMatni(e)} Davom ettirish uchun belgini o‘chirib, qayta yoqing.`);
           return;
         }
       }
@@ -107,6 +108,7 @@
     Office.context.document.addHandlerAsync(Office.EventType.DocumentSelectionChanged, () => { if (hodisa) rejala(); else kerak(); });
   }
 
+  OakOyna.tilda(() => yoz(""));
   OakOyna.tayyor(() => {
     const belgi = el("avto");
     yoqilgan = doimiy.ol(SOZLAMA) !== false;

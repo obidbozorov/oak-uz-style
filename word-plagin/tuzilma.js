@@ -1,9 +1,11 @@
+/* global OakTil */
 /* Hujjat tuzilmasi: yetishmagan qismlar, yangi bob va paragraf (5, 10, 25–27, 38 va 46-bandlar). Word'ga bog'liq emas. */
 (function (root, factory) {
   if (typeof module === "object" && module.exports) module.exports = factory(require("./qoidalar.js"));
   else root.OakTuzilma = factory(root.OakQoidalar);
 })(typeof self !== "undefined" ? self : this, function (Q) {
   "use strict";
+  const _ = typeof OakTil !== "undefined" ? OakTil : require("./til.js"); // matnlarni oyna tiliga o'giradi
 
   // Qator: [uslub, matn]. 1, 2 — sarlavha darajasi, 0 — oddiy matn, "toc" — mundarija maydoni
   const SOZ = {
@@ -61,9 +63,9 @@
    */
   function reja(abzaslar, o) {
     const s = SOZ[o.yozuv], t = Q.tuzilma(abzaslar), avto = o.tur === "avtoreferat";
-    if (t.avtoreferat && !avto) throw xato("Ochiq hujjat avtoreferatga o‘xshaydi. “Hujjat” ro‘yxatidan Avtoreferat ni tanlang.");
+    if (t.avtoreferat && !avto) throw xato(_("Ochiq hujjat avtoreferatga o‘xshaydi. “Hujjat” ro‘yxatidan Avtoreferat ni tanlang."));
     if (avto && !t.avtoreferat && (t.boblar.length || t.qismlar.some((q) => !["kirish", "xulosa"].includes(q.tur)))) {
-      throw xato("Ochiq hujjat dissertatsiyaga o‘xshaydi. Avtoreferat uchun yangi hujjat oching.");
+      throw xato(_("Ochiq hujjat dissertatsiyaga o‘xshaydi. Avtoreferat uchun yangi hujjat oching."));
     }
     const kalit = (q) => (avto && q.tur !== "ishlar" ? `${q.til || "uz"}.${q.tur}` : q.tur);
     const borlar = t.qismlar.map((q) => ({ k: kalit(q), joy: q.joy })).concat(t.boblar.map((b) => ({ k: "bob", joy: b.joy })));
@@ -79,7 +81,7 @@
       let g = natija.find((x) => x.oldin === oldin);
       if (!g) natija.push(g = { oldin, qatorlar: [], nomlar: [] });
       g.qatorlar.push(...qatorlar);
-      g.nomlar.push(k === "bob" ? `${kerak} ta bob` : qatorlar[0][1]);
+      g.nomlar.push(k === "bob" ? _`${kerak} ta bob` : qatorlar[0][1]);
     });
     return natija;
   }
@@ -92,12 +94,12 @@
   /** Yangi bob oxirgi bobdan keyin, yangi paragraf kursor turgan (bo'lmasa oxirgi) bobning oxirida, bob xulosalaridan oldin. @param {number} kursor abzas indeksi, -1: noma'lum */
   function yangi(abzaslar, nima, yozuv, kursor) {
     const s = SOZ[yozuv], t = Q.tuzilma(abzaslar), n = t.boblar.length;
-    if (t.avtoreferat) throw xato("Avtoreferat boblarga bo‘linmaydi.");
+    if (t.avtoreferat) throw xato(_("Avtoreferat boblarga bo‘linmaydi."));
     if (nima === "bob") {
       const asos = n ? t.boblar[n - 1].joy : Math.max(-1, ...t.qismlar.filter((q) => ["annotatsiya", "mundarija", "kirish"].includes(q.tur)).map((q) => q.joy));
       return { oldin: keyingiQism(t, asos), qatorlar: bobQatorlari(s, n + 1), nomi: s.bobNomi, sarlavha: `${rim(n + 1)} ${s.bob}` };
     }
-    if (!n) throw xato("Hujjatda bob topilmadi. Avval “Yangi bob” ni bosing.");
+    if (!n) throw xato(_("Hujjatda bob topilmadi. Avval “Yangi bob” ni bosing."));
     const b = (t.joylar[kursor] || {}).bob || n;
     const bor = abzaslar.filter((p, i) => t.joylar[i].bob === b && paragrafmi(p)).length;
     const xulosasi = abzaslar.findIndex((p, i) => t.joylar[i].bob === b && Q.bobXulosasi(p));

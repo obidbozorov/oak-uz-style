@@ -1,12 +1,13 @@
-/* global OakOyna, OakTitul, OakHujjat */
+/* global OakTil, OakOyna, OakTitul, OakHujjat */
 /* "Tuzilma" bo'limi: titul, boblar va sarlavhalar. Titul ma'lumoti bir marta kiritiladi, dissertatsiyaga ham, avtoreferatga ham yoziladi */
 (function () {
   "use strict";
+  const _ = OakTil;
   const { el, yangi, holat, bajar, wordda, doimiy } = OakOyna, T = OakTitul, H = OakHujjat;
   const KALIT = "oakTitul";
   const NAMUNA = {
     tashkilot: "O‘zbekiston Milliy universiteti", muallif: "Karimov Anvar Botir o‘g‘li", ixtisoslik: "08.00.05 – Mintaqaviy iqtisodiyot",
-    tarmoq: "Iqtisodiyot", rahbar: "Aliyev Botir Salimovich, iqtisodiyot fanlari doktori, professor", kengash: "Avtoreferat uchun", shahar: "Toshkent", yil: "2027",
+    tarmoq: "Iqtisodiyot", rahbar: "Aliyev Botir Salimovich, iqtisodiyot fanlari doktori, professor", kengash: _.n("Avtoreferat uchun"), shahar: "Toshkent", yil: "2027",
   };
   const maydon = {};
 
@@ -20,16 +21,16 @@
 
   async function hammasi() {
     const n = await wordda((c) => H.tuzilmaQoy(c, tanlov()));
-    holat([n.nomlar.length ? `Qo‘yildi: ${n.nomlar.join(", ")}.` : "Hamma qism joyida, yangisi qo‘yilmadi.", ...titulXabari(n.titul)].join("\n"));
+    holat([n.nomlar.length ? _`Qo‘yildi: ${n.nomlar.join(", ")}.` : _("Hamma qism joyida, yangisi qo‘yilmadi."), ...titulXabari(n.titul)].join("\n"));
   }
   async function qism(nima) {
     const s = await wordda((c) => H.qismQoy(c, nima, el("t-yozuv").value));
-    holat(`${s} qo‘yildi. Nomini yozing.`);
+    holat(_`${s} qo‘yildi. Nomini yozing.`);
   }
   async function uslub() {
     const n = await wordda((c) => H.uslubBer(c));
-    holat(n.bosh + n.kichik ? `Uslub berildi: ${n.bosh} ta qism va bob sarlavhasi, ${n.kichik} ta paragraf sarlavhasi. Mundarijani yangilash uchun uni bosib, F9 ni bosing.`
-      : "Sarlavha topilmadi. Ular alohida qatorda, bosh harflarda yozilgan bo‘lsin: KIRISH, I BOB. NOMI, § 1.1. Nomi.");
+    holat(n.bosh + n.kichik ? _`Uslub berildi: ${n.bosh} ta qism va bob sarlavhasi, ${n.kichik} ta paragraf sarlavhasi. Mundarijani yangilash uchun uni bosib, F9 ni bosing.`
+      : _("Sarlavha topilmadi. Ular alohida qatorda, bosh harflarda yozilgan bo‘lsin: KIRISH, I BOB. NOMI, § 1.1. Nomi."));
   }
 
   async function qoy() {
@@ -38,8 +39,8 @@
   function titulXabari(n) {
     const bosh = Object.keys(maydon).filter((k) => !maydon[k].value.trim() && (k !== "kengash" || avtomi()) &&
       (!["rahbar", "uok"].includes(k) || !avtomi()));
-    return [n.yangi ? "Titul varag‘i hujjat boshiga qo‘yildi." : n.maydon ? `Titulda ${n.maydon} ta joy yangilandi.` : "Titulda o‘zgarish yo‘q.",
-      n.izoh, bosh.length ? "To‘ldirilmagan: " + bosh.map((k) => T.MAYDONLAR[k].toLowerCase()).join(", ").replace("uo‘k", "UO‘K") + "." : ""].filter(Boolean);
+    return [n.yangi ? _("Titul varag‘i hujjat boshiga qo‘yildi.") : n.maydon ? _`Titulda ${n.maydon} ta joy yangilandi.` : _("Titulda o‘zgarish yo‘q."),
+      n.izoh, bosh.length ? _("To‘ldirilmagan: ") + bosh.map((k) => (k === "uok" ? _(T.MAYDONLAR[k]) : _(T.MAYDONLAR[k]).toLowerCase())).join(", ") + "." : ""].filter(Boolean);
   }
 
   OakOyna.tayyor(() => {
@@ -55,6 +56,8 @@
       l.append(i);
       return l;
     }));
+    _.esla(el("t-maydonlar"));
+    _.chiz();
     if (s.tur) el("t-tur").value = s.tur === "dissertatsiya" ? "boblar" : s.tur; // 1.2.0 da saqlangan qiymat
     if (!avtomi()) el("shakl").value = el("t-tur").value;
     if (s.yozuv) el("t-yozuv").value = s.yozuv;
@@ -65,7 +68,7 @@
     el("t-daraja").value = el("daraja").value;
     el("t-daraja").addEventListener("change", () => { el("daraja").value = el("t-daraja").value; });
     el("daraja").addEventListener("change", () => { el("t-daraja").value = el("daraja").value; });
-    const ulash = (id, ish) => el(id).addEventListener("click", () => { holat("Bajarilmoqda…"); bajar(ish); });
+    const ulash = (id, ish) => el(id).addEventListener("click", () => { holat(_("Bajarilmoqda…")); bajar(ish); });
     ulash("t-hammasi", hammasi);
     ulash("t-bob", () => qism("bob"));
     ulash("t-par", () => qism("paragraf"));

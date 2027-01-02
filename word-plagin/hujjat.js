@@ -1,4 +1,4 @@
-/* global Office, Word */
+/* global OakTil, Office, Word */
 // @ts-check
 /* Word hujjati bilan ishlash: rasm va jadval raqamlari, havolalar, adabiyotlar ro'yxati. Plagin oynasi bu yerda ishlatilmaydi. */
 (function (root, factory) {
@@ -6,10 +6,11 @@
   else root.OakHujjat = factory(root.OakQoidalar, root.OakRaqamlash, root.OakManbalar, root.OakTitul, root.OakTuzilma, root.OakFormula);
 })(/** @type {any} */ (typeof self !== "undefined" ? self : this), function (Q, R, M, T, Z, F) {
   "use strict";
+  const _ = typeof OakTil !== "undefined" ? OakTil : require("./til.js"); // matnlarni oyna tiliga o'giradi
 
   const ROYXAT = "oak-royxat", ISHLAR = "oak-ishlar", ESKI = "oak-manba-", SOZLAMA = "oakAdabiyotlar";
   const BOSH_ROYXAT = "[Adabiyotlar ro‘yxati bo‘sh]";
-  const KUZATUV = "Word yozilgan matnni kutilgandek qabul qilmadi. “Ko‘rib chiqish” (Review) bo‘limida Track Changes yoqilgan bo‘lsa, uni o‘chirib, tugmani qayta bosing.";
+  const KUZATUV = _.n("Word yozilgan matnni kutilgandek qabul qilmadi. “Ko‘rib chiqish” (Review) bo‘limida Track Changes yoqilgan bo‘lsa, uni o‘chirib, tugmani qayta bosing.");
 
   const bor = (toplam, v) => Office.context.requirements.isSetSupported(toplam, v);
   const bizniki = (teg) => String(teg).startsWith("oak-") && !String(teg).startsWith(T.TEG); // titul maydonlari oddiy matn
@@ -79,7 +80,7 @@
         x.c.font.load(KORINISH.join());
       });
       await context.sync();
-      if (q.some((x) => M.oddiy(x.c.text) !== x.matn)) throw xato(KUZATUV);
+      if (q.some((x) => M.oddiy(x.c.text) !== x.matn)) throw xato(_(KUZATUV));
       q.forEach((x, j) => moslash(x.c.font, eski[i + j]));
     }
     await context.sync();
@@ -108,7 +109,7 @@
     ota.load("id,tag,text");
     await context.sync();
     const ichida = !ota.isNullObject && bizniki(ota.tag);
-    if (ichida && [ROYXAT, ISHLAR].includes(ota.tag)) throw xato(`Kursor ${ota.tag === ROYXAT ? "adabiyotlar" : "ishlar"} ro‘yxati ichida. Uni matnga qo‘yib, qaytadan bosing.`);
+    if (ichida && [ROYXAT, ISHLAR].includes(ota.tag)) throw xato(_`Kursor ${ota.tag === ROYXAT ? _("adabiyotlar") : _("ishlar")} ro‘yxati ichida. Uni matnga qo‘yib, qaytadan bosing.`);
     return { ota: ichida ? ota : null, joy: ichida ? ota.getRange("After") : tanlov.getRange("End") };
   }
 
@@ -252,9 +253,9 @@
       rasm: soni("rasm"), jadval: soni("jadval"), formula: soni("formula"), ozgardi: yozish.length, bekor: false, saqlandi: false,
       yozuvlar: avto ? reja.yozuvlar.filter((y) => ulangan[y.joy]) : reja.yozuvlar,
       izoh: [
-        reja.noaniq.length ? `Bir xil raqamli nomlar bor edi, shu ishoralarni qo‘lda tekshiring: ${reja.noaniq.join(", ")}.` : "",
-        uzilgan ? `${uzilgan} ta havolaning rasmi, jadvali yoki formulasi o‘chirilgan, raqami o‘rniga “?” qo‘yildi.` : "",
-        reja.bobsiz ? "“I BOB. …” sarlavhasi topilmadi, raqamlar bobsiz qo‘yildi." : ""].filter(Boolean),
+        reja.noaniq.length ? _`Bir xil raqamli nomlar bor edi, shu ishoralarni qo‘lda tekshiring: ${reja.noaniq.join(", ")}.` : "",
+        uzilgan ? _`${uzilgan} ta havolaning rasmi, jadvali yoki formulasi o‘chirilgan, raqami o‘rniga “?” qo‘yildi.` : "",
+        reja.bobsiz ? _("“I BOB. …” sarlavhasi topilmadi, raqamlar bobsiz qo‘yildi.") : ""].filter(Boolean),
     };
     const kalitlar = yozish.map((x) => `${x.c.id}:${x.eski}>${x.matn}`);
     if (avto && bekorQilingan("raqam", kalitlar)) return Object.assign(natija, { ozgardi: 0, bekor: true });
@@ -310,7 +311,7 @@
     await context.sync();
     if (!k.isNullObject) {
       const bizda = belgilar.items.some((c) => String(c.tag).startsWith(R.YOZUV + R.F));
-      throw xato(bizda ? "Bu formula raqamlangan. Raqamini o‘chirmoqchi bo‘lsangiz, butun qatorni o‘chiring." : "Formula jadval ichida turibdi. Uni oddiy qatorga chiqarib, qaytadan bosing.");
+      throw xato(bizda ? _("Bu formula raqamlangan. Raqamini o‘chirmoqchi bo‘lsangiz, butun qatorni o‘chiring.") : _("Formula jadval ichida turibdi. Uni oddiy qatorga chiqarib, qaytadan bosing."));
     }
     const t = F.tahlil(x.value), sabab = F.sabab(t), teg = R.YOZUV + R.F + yangiId();
     if (sabab) throw xato(sabab);
@@ -325,7 +326,7 @@
       // Yangi joyda formulaning o'zi ham borligiga ishonch hosil qilmaguncha eskisi o'chirilmaydi
       if (!ichi || !F.bormi(ichi.value, t.tur)) {
         if (ichi) { qator.delete(); await context.sync(); }
-        throw xato("Word formulani yangi qatorga ko‘chira olmadi, formulangiz joyida qoldi. Uni Word’ning o‘zida (Insert → Equation) qaytadan yozib ko‘ring.");
+        throw xato(_("Word formulani yangi qatorga ko‘chira olmadi, formulangiz joyida qoldi. Uni Word’ning o‘zida (Insert → Equation) qaytadan yozib ko‘ring."));
       }
       raqam.appearance = "Hidden";
       if (keyingi.isNullObject) p.clear(); else p.delete(); // hujjatning oxirgi abzasi o'chmaydi
@@ -454,7 +455,7 @@
     const hav = k.items.map((c) => ({ c, m: tarkib(c.tag, s), matn: c.text, teg: !M.och(c.tag), h: null })).filter((x) => x.m);
     const begona = k.items.filter((c) => /^oak-manba/.test(c.tag)).length - hav.length;
     if (o.yangi !== undefined && !hav.some((x) => x.c.id === o.yangi)) {
-      throw xato("Havola faqat asosiy matnga qo‘yiladi. Satr osti izohi, kolontitul yoki yozuv maydoniga (text box) qo‘yib bo‘lmaydi.", "joy");
+      throw xato(_("Havola faqat asosiy matnga qo‘yiladi. Satr osti izohi, kolontitul yoki yozuv maydoniga (text box) qo‘yib bo‘lmaydi."), "joy");
     }
     if (!hav.length && !royxatlar.length && !begona) return null;
     if (holat().ichida) return { kut: true };
@@ -469,7 +470,7 @@
     }
     // Hozir o'zgartirilgan havola matni nima bo'lishidan qat'i nazar qaytadan yoziladi
     hav.forEach((x) => { x.h = x.c.id === o.yangi ? { tur: "oz", havola: x.matn, ortiqcha: "" } : M.solishtir(x.matn, x.m); });
-    if (hav.some((x) => x.h.tur === "kuzatuv")) throw xato(KUZATUV);
+    if (hav.some((x) => x.h.tur === "kuzatuv")) throw xato(_(KUZATUV));
     const tirik = hav.filter((x) => x.h.tur !== "bosh"), bosh = kuzatuv ? [] : hav.filter((x) => x.h.tur === "bosh");
 
     // Qo'lda yozilgan bet va kutubxonadagi yangi ma'lumot havolaga o'tadi
@@ -519,20 +520,20 @@
     const raqami = new Map(r.royxat.map((x) => [x.id, x.raqam]));
     const qolda = tirik.filter((x) => x.h.tur === "qolda"), tuzatilgan = Object.keys(tuzatish || {}).filter((id) => raqami.has(id)).length;
     const birlashgan = Object.keys(asosiy).filter((id) => asosiy[id] !== id).length;
-    const oxshash = shubhali.map((x) => x.map((id) => raqami.get(asosiy[id])).join(" va "));
-    const ortiqcha = royxatlar.length > 1 ? `Hujjatda ${royxatlar.length} ta adabiyotlar ro‘yxati bor, shuning uchun ular yangilanmadi. Bittasini qoldirib, qolganini o‘chiring.` : "";
-    const notanish = tuzatish ? "" : "Adabiyotlar ro‘yxatida plagin yozmagan qator bor, shuning uchun ro‘yxat yangilanmadi. Uni o‘chiring yoki “Ro‘yxatni boshidan yozish” ni bosing.";
+    const oxshash = shubhali.map((x) => x.map((id) => raqami.get(asosiy[id])).join(_(" va ")));
+    const ortiqcha = royxatlar.length > 1 ? _`Hujjatda ${royxatlar.length} ta adabiyotlar ro‘yxati bor, shuning uchun ular yangilanmadi. Bittasini qoldirib, qolganini o‘chiring.` : "";
+    const notanish = tuzatish ? "" : _("Adabiyotlar ro‘yxatida plagin yozmagan qator bor, shuning uchun ro‘yxat yangilanmadi. Uni o‘chiring yoki “Ro‘yxatni boshidan yozish” ni bosing.");
     const natija = {
       havola: tirik.length, manba: r.royxat.length, ozgardi: 0, royxat: Boolean(royxatlar.length), bekor: false, saqlandi: false, til,
       boshidan: !tuzatish || tuzatilgan > 0,
       izoh: [ortiqcha, notanish,
-        yangiManba.size ? `${yangiManba.size} ta manbaning ma’lumoti kutubxonadan yangilandi.` : "",
-        qolda.length ? `${qolda.length} ta havola qo‘lda o‘zgartirilgan, raqami yangilanmadi: ${qolda.slice(0, 3).map((x) => "“" + M.oddiy(x.matn).slice(0, 40) + "”").join(", ")}. Kursorni ustiga qo‘yib, “Kursordagi havolani o‘zgartirish” ni bosing.` : "",
-        tuzatilgan ? `Ro‘yxatda qo‘lda tuzatilgan ${tuzatilgan} ta qator o‘z holicha qoldi.` : "",
-        birlashgan ? `${birlashgan} ta takror manba birlashtirildi.` : "",
-        oxshash.length ? `Bir asar ikki marta kiritilgan bo‘lishi mumkin: ${oxshash.slice(0, 5).join("; ")}.` : "",
-        begona ? `${begona} ta havolaning ma’lumoti topilmadi, ularni qaytadan qo‘ying.` : "",
-        k.items.some((c) => /^MENDELEY_CITATION/.test(c.tag)) ? "Diqqat: hujjatda Mendeley Cite havolalari ham bor. Ikkalasi alohida raqamlaydi, bittasini tanlang." : ""].filter(Boolean),
+        yangiManba.size ? _`${yangiManba.size} ta manbaning ma’lumoti kutubxonadan yangilandi.` : "",
+        qolda.length ? _`${qolda.length} ta havola qo‘lda o‘zgartirilgan, raqami yangilanmadi: ${qolda.slice(0, 3).map((x) => "“" + M.oddiy(x.matn).slice(0, 40) + "”").join(", ")}. Kursorni ustiga qo‘yib, “Kursordagi havolani o‘zgartirish” ni bosing.` : "",
+        tuzatilgan ? _`Ro‘yxatda qo‘lda tuzatilgan ${tuzatilgan} ta qator o‘z holicha qoldi.` : "",
+        birlashgan ? _`${birlashgan} ta takror manba birlashtirildi.` : "",
+        oxshash.length ? _`Bir asar ikki marta kiritilgan bo‘lishi mumkin: ${oxshash.slice(0, 5).join("; ")}.` : "",
+        begona ? _`${begona} ta havolaning ma’lumoti topilmadi, ularni qaytadan qo‘ying.` : "",
+        k.items.some((c) => /^MENDELEY_CITATION/.test(c.tag)) ? _("Diqqat: hujjatda Mendeley Cite havolalari ham bor. Ikkalasi alohida raqamlaydi, bittasini tanlang.") : ""].filter(Boolean),
     };
     if (o.avto && (ortiqcha || notanish)) return Object.assign(natija, { toxta: ortiqcha || notanish });
 
@@ -575,7 +576,7 @@
         p.load(["text", "styleBuiltIn", "alignment", ...Object.keys(ABZASI), ...KORINISH.map((k) => "font/" + k)].map((k) => "items/" + k).join());
         await context.sync();
         a = p.items;
-        sabab = a.map((x) => M.oddiy(x.text)).filter(Boolean).join("\n") === qatorlar.join("\n") ? null : xato(KUZATUV);
+        sabab = a.map((x) => M.oddiy(x.text)).filter(Boolean).join("\n") === qatorlar.join("\n") ? null : xato(_(KUZATUV));
       } catch (e) { sabab = e; }
       if (!sabab) break;
     }
@@ -618,7 +619,7 @@
       c = context.document.contentControls.getByIdOrNullObject(o.tahrir);
       c.load("id,tag");
       await context.sync();
-      if (c.isNullObject) throw xato("O‘zgartirilayotgan havola hujjatda topilmadi. “Bekor qilish” ni bosib, yangidan qo‘ying.");
+      if (c.isNullObject) throw xato(_("O‘zgartirilayotgan havola hujjatda topilmadi. “Bekor qilish” ni bosib, yangidan qo‘ying."));
       c.tag = M.joyla(manbalar);
     } else {
       let { ota, joy } = await joyTop(context);
@@ -658,7 +659,7 @@
     c.load("id,tag,text");
     await context.sync();
     const m = c.isNullObject ? null : tarkib(c.tag, ombor());
-    if (!m) throw xato("Kursorni “[1; 25–26-b.]” kabi havolaning ustiga qo‘yib, qaytadan bosing.");
+    if (!m) throw xato(_("Kursorni “[1; 25–26-b.]” kabi havolaning ustiga qo‘yib, qaytadan bosing."));
     const h = M.solishtir(c.text, m);
     if (h.tur === "bet") m[0].b = h.bet;
     return { id: c.id, m };
@@ -672,14 +673,14 @@
     const k = context.document.contentControls.getByTag(o.teg);
     k.load("items/id");
     await context.sync();
-    if (k.items.length > 1 && o.teg === ISHLAR) throw xato("Hujjatda ishlar ro‘yxati ikki marta qo‘yilgan. Bittasini o‘chirib, qaytadan bosing.");
+    if (k.items.length > 1 && o.teg === ISHLAR) throw xato(_("Hujjatda ishlar ro‘yxati ikki marta qo‘yilgan. Bittasini o‘chirib, qaytadan bosing."));
     if (k.items.length) return { c: k.items[0], izoh: "" };
     const toplam = context.document.body.paragraphs;
     toplam.load("items/text,items/styleBuiltIn,items/alignment,items/tableNestingLevel");
     await context.sync();
     const a = toplam.items.map((p) => ({ text: p.text, builtIn: p.styleBuiltIn, align: p.alignment, table: p.tableNestingLevel > 0 }));
     const t = Q.tuzilma(a), q = t.qismlar.filter((x) => x.tur === o.qism).pop();
-    if (!q) throw xato(`“${o.sarlavha}” sarlavhasi topilmadi. Avval uni alohida qatorga bosh harflarda yozing.`);
+    if (!q) throw xato(_`“${o.sarlavha}” sarlavhasi topilmadi. Avval uni alohida qatorga bosh harflarda yozing.`);
     const keyingi = toplam.items[q.joy + 1], tayyor = keyingi && o.tayyor.test(keyingi.text);
     const davomi = t.joylar[q.joy + 1]; // keyingi sarlavha emas, shu qismning matni
     const eski = keyingi && !tayyor && M.oddiy(keyingi.text) && davomi.qism === o.qism && !davomi.tur;
@@ -692,7 +693,7 @@
     c.tag = o.teg;
     c.title = o.nom;
     await context.sync();
-    return { c, izoh: eski ? "Ro‘yxat sarlavha ostiga qo‘yildi. Undan keyin qo‘lda yozilgan eski ro‘yxat bo‘lsa, uni o‘chiring." : "" };
+    return { c, izoh: eski ? _("Ro‘yxat sarlavha ostiga qo‘yildi. Undan keyin qo‘lda yozilgan eski ro‘yxat bo‘lsa, uni o‘chiring.") : "" };
   }
 
   /** Ro'yxatni sarlavha ostiga qo'yadi (bo'lmasa) va yangilaydi.
@@ -737,7 +738,7 @@
       const mos = !p || (p.items[0].text.toLowerCase().includes(kerak.toLowerCase()) && /-b$/.test(fan.c.tag) === (o.tur === "avtoreferat"));
       await kuzatuvsiz(context, () => yoz(context, yozish));
       return { yangi: false, maydon: yozish.length,
-        izoh: mos ? "" : "Hujjatdagi titul boshqa shaklda (daraja, hujjat turi yoki yozuvi). Almashtirish uchun eski titulni o‘chirib, tugmani qayta bosing." };
+        izoh: mos ? "" : _("Hujjatdagi titul boshqa shaklda (daraja, hujjat turi yoki yozuvi). Almashtirish uchun eski titulni o‘chirib, tugmani qayta bosing.") };
     }
     const toplam = context.document.body.paragraphs;
     toplam.load(ABZAS);
@@ -752,7 +753,7 @@
       await context.sync();
     });
     return { yangi: true, maydon: Object.keys(T.MAYDONLAR).filter((x) => M.oddiy(o.qiymatlar[x])).length,
-      izoh: boshmi || o.betsiz ? "" : (matnli ? "Undan keyin qo‘lda yozilgan eski titul bo‘lsa, uni o‘chiring. " : "") + "Titul bilan matn orasida bo‘sh bet qolsa, uni ham o‘chiring." };
+      izoh: boshmi || o.betsiz ? "" : (matnli ? _("Undan keyin qo‘lda yozilgan eski titul bo‘lsa, uni o‘chiring. ") : "") + _("Titul bilan matn orasida bo‘sh bet qolsa, uni ham o‘chiring.") };
   }
 
   // ---------- Hujjat tuzilmasi ----------

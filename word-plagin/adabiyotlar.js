@@ -1,11 +1,12 @@
-/* global Office, OakOyna, OakManbalar, OakHujjat */
+/* global OakTil, Office, OakOyna, OakManbalar, OakHujjat */
 /* Mendeley kutubxonasi va havola qo'yish oynasi. Hujjatning o'zidagi ishlar hujjat.js da */
 (function () {
   "use strict";
+  const _ = OakTil;
   const { el, yangi, holat, bajar, wordda, xatoMatni, doimiy, vaqtincha } = OakOyna, M = OakManbalar, H = OakHujjat;
-  const STILLAR = [["OAKUZ-koptilli.csl", "Har bir manba o‘z tilida (B. / С. / P.)"], ["OAKUZ.csl", "Hammasi o‘zbekcha (B.)"],
-    ["OAKUZ-alifbo.csl", "Alifbo tartibida"], ["OAKUZ-kirill.csl", "Kirill (Б.)"]];
-  const TILLAR = [["uz", "O‘zbekcha"], ["ru", "Ruscha"], ["en-GB", "Inglizcha"]];
+  const STILLAR = [["OAKUZ-koptilli.csl", _.n("Har bir manba o‘z tilida (B. / С. / P.)")], ["OAKUZ.csl", _.n("Hammasi o‘zbekcha (B.)")],
+    ["OAKUZ-alifbo.csl", _.n("Alifbo tartibida")], ["OAKUZ-kirill.csl", _.n("Kirill (Б.)")]];
+  const TILLAR = [["uz", _.n("O‘zbekcha")], ["ru", _.n("Ruscha")], ["en-GB", _.n("Inglizcha")]];
   const KALIT = "mendeley", NUSXA = "oakKutubxona";
 
   let kutubxona = [], xarita = new Map(), ism = "", sana = 0;
@@ -30,8 +31,8 @@
       if (status && status !== 429 && status < 500) return { status, matn };
       if (n === 3) {
         const joy = new URL(url, location.href).host;
-        throw xato(status ? `${joy} hozir javob bermayapti (${status}). Birozdan keyin qaytadan bosing.`
-          : `${joy} bilan aloqa yo‘q. Internetni tekshiring. Tarmoq administratori bu saytni to‘sib qo‘ygan bo‘lishi ham mumkin.`, "tarmoq");
+        throw xato(status ? _`${joy} hozir javob bermayapti (${status}). Birozdan keyin qaytadan bosing.`
+          : _`${joy} bilan aloqa yo‘q. Internetni tekshiring. Tarmoq administratori bu saytni to‘sib qo‘ygan bo‘lishi ham mumkin.`, "tarmoq");
       }
       await kut(status === 429 ? 5000 : 1500 * n);
     }
@@ -51,19 +52,19 @@
   function kalitOchir() { kalit = null; vaqtincha.ochir(KALIT); }
 
   const OCHILMADI = {
-    12004: "Word kirish sahifasini ishonchsiz deb hisobladi. Plaginni manifest.xml orqali qaytadan o‘rnating.",
-    12007: "Kirish oynasi allaqachon ochiq. Uni yopib, qaytadan bosing.",
-    12009: "Kirish oynasiga ruxsat berilmadi. Qaytadan bosib, so‘ralganda “Allow” (Ruxsat berish) ni tanlang.",
-    12011: "Brauzer kirish oynasini to‘sib qo‘ydi. Manzil satri yonidagi belgidan shu sayt uchun yangi oyna (pop-up) ochishga ruxsat bering.",
+    12004: _.n("Word kirish sahifasini ishonchsiz deb hisobladi. Plaginni manifest.xml orqali qaytadan o‘rnating."),
+    12007: _.n("Kirish oynasi allaqachon ochiq. Uni yopib, qaytadan bosing."),
+    12009: _.n("Kirish oynasiga ruxsat berilmadi. Qaytadan bosib, so‘ralganda “Allow” (Ruxsat berish) ni tanlang."),
+    12011: _.n("Brauzer kirish oynasini to‘sib qo‘ydi. Manzil satri yonidagi belgidan shu sayt uchun yangi oyna (pop-up) ochishga ruxsat bering."),
   };
   const YOPILDI = {
-    12002: "Kirish sahifasi ochilmadi. Internetni tekshiring.", 12003: "Kirish sahifasi himoyasiz manzilga o‘tdi, shuning uchun Word uni yopdi.",
-    12006: "Kirish oynasi yopildi.",
+    12002: _.n("Kirish sahifasi ochilmadi. Internetni tekshiring."), 12003: _.n("Kirish sahifasi himoyasiz manzilga o‘tdi, shuning uchun Word uni yopdi."),
+    12006: _.n("Kirish oynasi yopildi."),
   };
   let kirish = null; // kirish oynasi ochiq bo'lsa, uni yakunlaydigan funksiya
 
   function kir() {
-    const state = [...crypto.getRandomValues(new Uint8Array(12))].map((b) => b.toString(16).padStart(2, "0")).join("");
+    const state = _.til() + "-" + [...crypto.getRandomValues(new Uint8Array(12))].map((b) => b.toString(16).padStart(2, "0")).join("");
     return new Promise((/** @type {(x?: any) => void} */ ok, rad) => {
       let oyna = null, tugadi = false;
       const tugat = (/** @type {string} */ sabab) => {
@@ -78,25 +79,25 @@
       korinish();
       const url = new URL("mendeley.html?kir=" + state, location.href).href;
       Office.context.ui.displayDialogAsync(url, { height: 70, width: 40 }, (r) => {
-        if (r.status !== Office.AsyncResultStatus.Succeeded) { tugat(OCHILMADI[r.error.code] || `Kirish oynasi ochilmadi: ${r.error.message} (${r.error.code})`); return; }
+        if (r.status !== Office.AsyncResultStatus.Succeeded) { tugat(_(OCHILMADI[r.error.code]) || _`Kirish oynasi ochilmadi: ${r.error.message} (${r.error.code})`); return; }
         oyna = r.value;
         if (tugadi) { oyna.close(); return; }
         oyna.addEventHandler(Office.EventType.DialogMessageReceived, (/** @type {any} */ a) => {
           let m;
           try { m = JSON.parse(a.message); } catch (e) { m = {}; }
-          if (m.state !== state) { tugat("Kirish javobi mos kelmadi. Qaytadan urinib ko‘ring."); return; }
-          if (!m.token) { tugat(m.rad === "access_denied" ? "Mendeley sahifasida ruxsat berilmadi." : `Mendeley kirishga ruxsat bermadi (${m.rad}).`); return; }
+          if (m.state !== state) { tugat(_("Kirish javobi mos kelmadi. Qaytadan urinib ko‘ring.")); return; }
+          if (!m.token) { tugat(m.rad === "access_denied" ? _("Mendeley sahifasida ruxsat berilmadi.") : _`Mendeley kirishga ruxsat bermadi (${m.rad}).`); return; }
           kalitQoy(m.token, m.muddat);
           tugat("");
         });
-        oyna.addEventHandler(Office.EventType.DialogEventReceived, (/** @type {any} */ a) => tugat(YOPILDI[a.error] || `Kirish oynasi yopildi (${a.error}).`));
+        oyna.addEventHandler(Office.EventType.DialogEventReceived, (/** @type {any} */ a) => tugat(_(YOPILDI[a.error]) || _`Kirish oynasi yopildi (${a.error}).`));
       });
     });
   }
 
   async function kirVaYukla() {
     if (!kalitOl()) {
-      holat("Mendeley oynasida kiring…");
+      holat(_("Mendeley oynasida kiring…"));
       await kir();
     }
     await bajar(kutubxonaniYukla, [el("m-kir")]);
@@ -118,7 +119,7 @@
     tanlangan = []; tahrir = undefined; ism = "";
     el("m-soz").value = "";
     savat();
-    holat("Hisobdan chiqdingiz, kutubxona nusxasi bu kompyuterdan o‘chirildi. Hujjatdagi havolalar o‘z joyida qoladi.\nBoshqa hisobga o‘tish uchun mendeley.com saytidan ham chiqing, aks holda u eski hisobni eslab qolishi mumkin.");
+    holat(_("Hisobdan chiqdingiz, kutubxona nusxasi bu kompyuterdan o‘chirildi. Hujjatdagi havolalar o‘z joyida qoladi.\nBoshqa hisobga o‘tish uchun mendeley.com saytidan ham chiqing, aks holda u eski hisobni eslab qolishi mumkin."));
   }
 
   // ---------- Kutubxona ----------
@@ -148,7 +149,7 @@
     const hisob = hisobniOl(token);
     let marker = "", uzildi = "";
     for (;;) {
-      holat(hammasi.size ? `Mendeley: ${hammasi.size} ta manba yuklandi…` : "Mendeley: kutubxona yuklanmoqda…");
+      holat(hammasi.size ? _`Mendeley: ${hammasi.size} ta manba yuklandi…` : _("Mendeley: kutubxona yuklanmoqda…"));
       const u = new URLSearchParams({ view: "all", limit: String(LIMIT), order: "asc" });
       if (marker) u.set("marker", marker);
       let r;
@@ -158,8 +159,8 @@
         break;
       }
       if (kalitOl() !== token) return; // yuklash paytida hisobdan chiqilgan
-      if (r.status === 401 || r.status === 403) { kalitOchir(); korinish(); throw xato("Mendeley bergan ruxsatning muddati tugagan yoki kod noto‘g‘ri. Qaytadan kiring."); }
-      if (r.status !== 200) throw xato(`Mendeley kutilmagan javob qaytardi (${r.status}). Birozdan keyin qaytadan bosing.`);
+      if (r.status === 401 || r.status === 403) { kalitOchir(); korinish(); throw xato(_("Mendeley bergan ruxsatning muddati tugagan yoki kod noto‘g‘ri. Qaytadan kiring.")); }
+      if (r.status !== 200) throw xato(_`Mendeley kutilmagan javob qaytardi (${r.status}). Birozdan keyin qaytadan bosing.`);
       const a = JSON.parse(r.matn), oldin = hammasi.size;
       a.forEach((d) => hammasi.set(d.id, M.cslga(d)));
       // Keyingi bet havolasi (Link) brauzerga ko'rinmaydi, shuning uchun oxirgi yozuvdan davom etamiz
@@ -171,8 +172,8 @@
     const a = [...hammasi.values()].sort((x, y) => x.title.localeCompare(y.title)), vaqt = Date.now();
     if (!uzildi && !doimiy.qoy(NUSXA, { a, vaqt, ism })) doimiy.ochir(NUSXA); // sig'masa, eski nusxa chalg'itmasin
     kutubxonaniOl(a, vaqt);
-    holat(uzildi ? `${hammasi.size} ta manba bor, qolgani yuklanmadi. ${uzildi}` : a.length ? `Mendeley: ${a.length} ta manba yuklandi.`
-      : "Mendeley kutubxonangiz bo‘sh. Manbalarni Mendeley Reference Manager’da qo‘shib, qaytadan yangilang.");
+    holat(uzildi ? _`${hammasi.size} ta manba bor, qolgani yuklanmadi. ${uzildi}` : a.length ? _`Mendeley: ${a.length} ta manba yuklandi.`
+      : _("Mendeley kutubxonangiz bo‘sh. Manbalarni Mendeley Reference Manager’da qo‘shib, qaytadan yangilang."));
     OakOyna.avtoKerak("havola"); // Mendeley'da tuzatilgan manbalar hujjatga ham o'tadi
   }
 
@@ -186,12 +187,12 @@
 
   function korinish() {
     const bor = Boolean(kalitOl()) || kutubxona.length > 0;
-    el("m-kir").textContent = kirish ? "Kirishni bekor qilish" : bor ? "Kutubxonani yangilash" : "Mendeley’ga kirish";
+    el("m-kir").textContent = kirish ? _("Kirishni bekor qilish") : bor ? _("Kutubxonani yangilash") : _("Mendeley’ga kirish");
     el("m-kir").classList.toggle("asosiy", !bor); // kutubxona bor bo'lsa, asosiy ish qidirib qo'yish
     el("m-tushuntir").hidden = bor;
     el("m-hisob").hidden = !bor;
-    el("m-ism").textContent = ism ? "Hisob: " + ism : "Mendeley kutubxonasi";
-    el("m-sana").textContent = sana ? `${kutubxona.length} ta manba, ${vaqtMatni(sana)} da yuklangan` : "";
+    el("m-ism").textContent = ism ? _("Hisob: ") + ism : _("Mendeley kutubxonasi");
+    el("m-sana").textContent = sana ? _`${kutubxona.length} ta manba, ${vaqtMatni(sana)} da yuklangan` : "";
     el("m-qidiruv").hidden = !kutubxona.length;
   }
 
@@ -211,7 +212,7 @@
       li.append(b);
       return li;
     }));
-    el("m-soni").textContent = r.length > 30 ? `${r.length} tadan 30 tasi ko‘rsatildi, qidiruvni aniqlashtiring.` : r.length ? "" : "Hech narsa topilmadi.";
+    el("m-soni").textContent = r.length > 30 ? _`${r.length} tadan 30 tasi ko‘rsatildi, qidiruvni aniqlashtiring.` : r.length ? "" : _("Hech narsa topilmadi.");
   }
 
   function savat() {
@@ -219,15 +220,15 @@
       const q = yangi("li", "tanlangan");
       q.append(yangi("div", "", `${x.c.title} (${qisqa(x.c)})`));
       const bet = document.createElement("input");
-      bet.type = "text"; bet.placeholder = "Bet: 25-26"; bet.value = x.bet; bet.setAttribute("aria-label", "Bet");
+      bet.type = "text"; bet.placeholder = _("Bet: 25-26"); bet.value = x.bet; bet.setAttribute("aria-label", _("Bet"));
       bet.addEventListener("input", () => { x.bet = bet.value; });
       bet.addEventListener("keydown", (e) => { if (e.key === "Enter") el("m-qoy").click(); });
       const til = document.createElement("select"), hozirgi = x.til || hujjatTili[x.c.id] || x.c.language;
-      til.setAttribute("aria-label", "Manba tili");
-      TILLAR.forEach(([v, n]) => til.append(new Option(n, v, false, hozirgi === v)));
+      til.setAttribute("aria-label", _("Manba tili"));
+      TILLAR.forEach(([v, n]) => til.append(new Option(_(n), v, false, hozirgi === v)));
       til.addEventListener("change", () => { x.til = til.value; });
       const och = yangi("button", "", "✕");
-      och.setAttribute("aria-label", "Olib tashlash");
+      och.setAttribute("aria-label", _("Olib tashlash"));
       och.addEventListener("click", () => { tanlangan = tanlangan.filter((y) => y !== x); savat(); });
       const qator = yangi("div", "uch");
       qator.append(bet, til, och);
@@ -235,7 +236,7 @@
       return q;
     }));
     el("m-qoy").hidden = !tanlangan.length;
-    el("m-qoy").textContent = tahrir === undefined ? "Havolani kursor turgan joyga qo‘yish" : "O‘zgarishni saqlash";
+    el("m-qoy").textContent = tahrir === undefined ? _("Havolani kursor turgan joyga qo‘yish") : _("O‘zgarishni saqlash");
     el("m-bekor").hidden = tahrir === undefined && !tanlangan.length;
   }
   function savatniBoshat() { tanlangan = []; tahrir = undefined; savat(); }
@@ -245,7 +246,7 @@
   const stillar = {};
   const fayl = async (u) => {
     const r = await sora(u);
-    if (r.status !== 200) throw xato(`Plagin fayli yuklanmadi: ${u} (${r.status}). Birozdan keyin qaytadan bosing.`, "tarmoq");
+    if (r.status !== 200) throw xato(_`Plagin fayli yuklanmadi: ${u} (${r.status}). Birozdan keyin qaytadan bosing.`, "tarmoq");
     return r.matn;
   };
   async function dvigatel() {
@@ -277,8 +278,8 @@
   }
   function yakunla(n) {
     qabulQil(n);
-    holat(n ? [`${n.havola} ta havola, ${n.manba} ta manba.` + (n.royxat ? "" : " Ro‘yxat hali qo‘yilmagan."), ...n.izoh].join("\n")
-      : "Hujjatda hali havola yo‘q.");
+    holat(n ? [_`${n.havola} ta havola, ${n.manba} ta manba.` + (n.royxat ? "" : _(" Ro‘yxat hali qo‘yilmagan.")), ...n.izoh].join("\n")
+      : _("Hujjatda hali havola yo‘q."));
   }
 
   async function havolaQoy() {
@@ -293,7 +294,7 @@
     tahrir = r.id;
     tanlangan = r.m.map((x) => ({ c: x.c, bet: x.b || "", til: x.l }));
     savat();
-    holat("Betni o‘zgartiring, manba qo‘shing yoki olib tashlang, keyin “O‘zgarishni saqlash” ni bosing.");
+    holat(_("Betni o‘zgartiring, manba qo‘shing yoki olib tashlang, keyin “O‘zgarishni saqlash” ni bosing."));
   }
   async function royxatQoy(qayta) {
     await dvigatel();
@@ -317,8 +318,8 @@
     el("i-natija").replaceChildren(...a.map((c) => {
       const li = yangi("li", "ish"), nom = yangi("span", "", c.title), b = document.createElement("select"), x = ishlar.get(c.id);
       nom.append(yangi("span", "izoh", qisqa(c)));
-      b.setAttribute("aria-label", "Bo‘lim: " + c.title);
-      [["", "—"], ["1", "I bo‘lim"], ["2", "II bo‘lim"]].forEach(([v, n]) => b.append(new Option(n, v, false, v === String(x ? x.b : ""))));
+      b.setAttribute("aria-label", _("Bo‘lim: ") + c.title);
+      [["", "—"], ["1", _("I bo‘lim")], ["2", _("II bo‘lim")]].forEach(([v, n]) => b.append(new Option(n, v, false, v === String(x ? x.b : ""))));
       b.addEventListener("change", () => {
         if (b.value) ishlar.set(c.id, { c, b: +b.value }); else ishlar.delete(c.id);
         ishlarSoni(topilgan.length);
@@ -331,10 +332,10 @@
   }
   function ishlarSoni(jami) {
     const n = (b) => [...ishlar.values()].filter((x) => x.b === b).length;
-    el("i-soni").textContent = `I bo‘limda ${n(1)} ta, II bo‘limda ${n(2)} ta ish.` + (jami > 50 ? " Hammasi sig‘madi, familiyangiz bilan qidiring." : "");
+    el("i-soni").textContent = _`I bo‘limda ${n(1)} ta, II bo‘limda ${n(2)} ta ish.` + (jami > 50 ? _(" Hammasi sig‘madi, familiyangiz bilan qidiring.") : "");
   }
   async function ishlarQoy() {
-    if (!ishlar.size) { holat("Avval ro‘yxatdagi ishlaringiz yonida I yoki II bo‘limni tanlang."); return; }
+    if (!ishlar.size) { holat(_("Avval ro‘yxatdagi ishlaringiz yonida I yoki II bo‘limni tanlang.")); return; }
     const { CSL, manba, nom } = await dvigatel();
     const a = [...ishlar.values()].map((x) => ({ c: xarita.get(x.c.id) || x.c, b: x.b }));
     const qatorlar = M.ishlarRoyxati(CSL, manba, a, /kirill/.test(nom) ? "kirill" : "lotin");
@@ -342,7 +343,7 @@
     ishlar = new Map(a.map((x) => [x.c.id, x]));
     await ishlarniSaqla();
     const yilsiz = a.filter((x) => !x.c.issued).length;
-    holat([`Ishlar ro‘yxati qo‘yildi: ${a.length} ta ish.`, yilsiz ? `${yilsiz} ta ishning yili Mendeley’da yozilmagan, ular bo‘lim oxirida turibdi.` : "", izoh].filter(Boolean).join("\n"));
+    holat([_`Ishlar ro‘yxati qo‘yildi: ${a.length} ta ish.`, yilsiz ? _`${yilsiz} ta ishning yili Mendeley’da yozilmagan, ular bo‘lim oxirida turibdi.` : "", izoh].filter(Boolean).join("\n"));
   }
 
   OakOyna.avtoIshlar.push({ nom: "havola", ish: async (saqla) => {
@@ -355,25 +356,27 @@
     const stil = H.ombor().stil, nusxa = doimiy.ol(NUSXA);
     ishlar = new Map((H.ombor().ishlar || []).map((x) => [x.c.id, x]));
     el("i-soz").value = ((doimiy.ol("oakTitul") || {}).qiymatlar || { muallif: "" }).muallif.split(" ")[0]; // titulda yozilgan familiya
-    STILLAR.forEach(([v, n]) => el("m-stil").append(new Option(n, v, false, v === stil)));
+    const stillarniChiz = () => el("m-stil").replaceChildren(...STILLAR.map(([v, n]) => new Option(_(n), v, false, v === (el("m-stil").value || stil))));
+    stillarniChiz();
+    OakOyna.tilda(() => { stillarniChiz(); natija(); savat(); ishlarniChiqar(); });
     if (nusxa && Array.isArray(nusxa.a)) { ism = nusxa.ism || ""; kutubxonaniOl(nusxa.a, nusxa.vaqt); }
     korinish();
     savat();
     ishlarniChiqar();
     el("i-soz").addEventListener("input", ishlarniChiqar);
-    el("i-qoy").addEventListener("click", () => { holat("Ro‘yxat yozilmoqda…"); bajar(ishlarQoy); });
+    el("i-qoy").addEventListener("click", () => { holat(_("Ro‘yxat yozilmoqda…")); bajar(ishlarQoy); });
     el("m-kir").addEventListener("click", () => {
-      if (kirish) { kirish("Kirish bekor qilindi."); return; }
+      if (kirish) { kirish(_("Kirish bekor qilindi.")); return; }
       kirVaYukla().catch((e) => holat(xatoMatni(e)));
     });
     el("m-chiq").addEventListener("click", chiq);
     el("m-kod").addEventListener("change", () => kodniQabulQil().catch((e) => holat(xatoMatni(e))));
     el("m-soz").addEventListener("input", natija);
-    el("m-qoy").addEventListener("click", () => { holat("Havola qo‘yilmoqda…"); bajar(havolaQoy); });
+    el("m-qoy").addEventListener("click", () => { holat(_("Havola qo‘yilmoqda…")); bajar(havolaQoy); });
     el("m-tahrir").addEventListener("click", () => bajar(tahrirla));
     el("m-bekor").addEventListener("click", () => { savatniBoshat(); holat(""); });
-    el("m-royxat").addEventListener("click", () => { holat("Yangilanmoqda…"); bajar(() => royxatQoy(false)); });
-    el("m-boshidan").addEventListener("click", () => { holat("Yangilanmoqda…"); bajar(() => royxatQoy(true)); });
+    el("m-royxat").addEventListener("click", () => { holat(_("Yangilanmoqda…")); bajar(() => royxatQoy(false)); });
+    el("m-boshidan").addEventListener("click", () => { holat(_("Yangilanmoqda…")); bajar(() => royxatQoy(true)); });
     el("m-stil").addEventListener("change", () => bajar(stilAlmashtir));
   });
 })();

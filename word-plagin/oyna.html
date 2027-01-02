@@ -4,24 +4,29 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>OAK yordamchisi</title>
-<link rel="stylesheet" href="oyna.css?v=1.4.0">
+<link rel="stylesheet" href="oyna.css?v=1.5.0">
 <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
-<script src="qoidalar.js?v=1.4.0" defer></script>
-<script src="raqamlash.js?v=1.4.0" defer></script>
-<script src="manbalar.js?v=1.4.0" defer></script>
-<script src="titul.js?v=1.4.0" defer></script>
-<script src="avtoreferat.js?v=1.4.0" defer></script>
-<script src="tuzilma.js?v=1.4.0" defer></script>
-<script src="formula.js?v=1.4.0" defer></script>
-<script src="hujjat.js?v=1.4.0" defer></script>
-<script src="oyna.js?v=1.4.0" defer></script>
-<script src="titul-oyna.js?v=1.4.0" defer></script>
-<script src="adabiyotlar.js?v=1.4.0" defer></script>
-<script src="avto.js?v=1.4.0" defer></script>
+<script src="lugat.js?v=1.5.0" defer></script>
+<script src="til.js?v=1.5.0" defer></script>
+<script src="qoidalar.js?v=1.5.0" defer></script>
+<script src="raqamlash.js?v=1.5.0" defer></script>
+<script src="manbalar.js?v=1.5.0" defer></script>
+<script src="titul.js?v=1.5.0" defer></script>
+<script src="avtoreferat.js?v=1.5.0" defer></script>
+<script src="tuzilma.js?v=1.5.0" defer></script>
+<script src="formula.js?v=1.5.0" defer></script>
+<script src="hujjat.js?v=1.5.0" defer></script>
+<script src="oyna.js?v=1.5.0" defer></script>
+<script src="titul-oyna.js?v=1.5.0" defer></script>
+<script src="adabiyotlar.js?v=1.5.0" defer></script>
+<script src="avto.js?v=1.5.0" defer></script>
 </head>
 <body>
 <main>
-  <h1>OAK yordamchisi</h1>
+  <div class="bosh">
+    <h1>OAK yordamchisi</h1>
+    <select id="til" aria-label="Til / Язык / Language"><option value="uz" lang="uz">O‘zbekcha</option><option value="ru" lang="ru">Русский</option><option value="en" lang="en">English</option></select>
+  </div>
   <p class="izoh">Qoidalar: ro‘yxat raqami 4012, 2027-yil 1-yanvardan amalda.</p>
 
   <div class="avto">
@@ -193,9 +198,9 @@
   (function () {
     var x = "";
     try { new Function("async () => ({ ...{} }); /\\p{L}/u")(); if (!document.body.replaceChildren || !"".matchAll) throw 0; } catch (e) {
-      x = "Bu Word plagin oynasini eski brauzer dvigatelida ochdi, plagin unda ishlamaydi. Word’ni yangilang, Windows’da “Microsoft Edge WebView2 Runtime” ni o‘rnating yoki Word veb-versiyasidan foydalaning.";
+      x = "Bu Word plagin oynasini eski brauzer dvigatelida ochdi, plagin unda ishlamaydi. Word’ni yangilang, Windows’da “Microsoft Edge WebView2 Runtime” ni o‘rnating yoki Word veb-versiyasidan foydalaning.\n\nWord открыл панель в старом движке браузера, плагин в нём не работает. Обновите Word или установите Microsoft Edge WebView2 Runtime.\n\nWord opened this pane in an old browser engine where the add-in cannot run. Update Word or install Microsoft Edge WebView2 Runtime.";
     }
-    if (!x && !window.Office) x = "Microsoft fayli yuklanmadi (appsforoffice.microsoft.com). Internetni tekshirib, oynani yopib qayta oching. Tarmoq administratori bu saytni to‘sib qo‘ygan bo‘lishi ham mumkin.";
+    if (!x && !window.Office) x = "Microsoft fayli yuklanmadi (appsforoffice.microsoft.com). Internetni tekshirib, oynani yopib qayta oching. Tarmoq administratori bu saytni to‘sib qo‘ygan bo‘lishi ham mumkin.\n\nНе загрузился файл Microsoft. Проверьте интернет и откройте панель заново.\n\nA Microsoft file did not load. Check the internet and reopen the pane.";
     if (x) document.getElementById("holat").appendChild(document.createTextNode(x));
   })();
 </script>

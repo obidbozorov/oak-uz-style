@@ -40,6 +40,8 @@ Titul ma’lumoti (mavzu, ism, ixtisoslik) bir marta kiritiladi va faqat shu kom
 
 **Rasm va jadvallarni raqamlaydi:** nomni talabga mos joyga qo‘yadi (`1.1-rasm. …` pastda va o‘rtada, `1.1-jadval` yuqori o‘ngda), matnga `(1.1-rasmga qarang)` havolasini qo‘shadi. Qo‘lda yozilgan nom va havolalar **Raqam va havolalarni yangilash** birinchi marta bosilganda ulanadi. O‘chirilgan rasmga havolada `?` chiqadi.
 
+**Uch tilda ishlaydi:** oynaning yuqorisidan o‘zbekcha, ruscha yoki inglizchani tanlang. Odatiy til o‘zbekcha, tanlov shu kompyuterda saqlanadi. Tarjima oyna va xabarlarga tegishli: hujjatga yoziladigan sarlavha, titul va `1.1-rasm` kabi nomlar o‘zbekcha qoladi.
+
 **Formulalarni raqamlaydi:** formulani alohida qatorga yozing (Insert → Equation yoki MathType), kursorni unga qo‘yib **Formulani raqamlash** ni bosing. Formula o‘rtada qoladi, raqami `(1.1)` o‘ng chetga qo‘yiladi. Ular chegarasiz jadval qatorida turadi: ko‘chirish yoki o‘chirish uchun butun qatorni belgilang. Havola `((1.1)-formulaga qarang)` yoki `(1.1-formulaga qarang)` shaklida, tanlovni o‘zingiz qilasiz: qoidada formula uchun alohida namuna yo‘q.
 
 **Mendeley’dan havola qo‘yadi** (“Adabiyotlar” bo‘limi):
@@ -113,6 +115,7 @@ Qadamma-qadam yo‘riqnoma: [SINOV.md](SINOV.md). Avval bo‘sh hujjatda yoki nu
 - `avtoreferat.js`: avtoreferat tekshiruvi
 - `titul.js`: titul varag‘ining to‘rt shakli, shablonlar ham shundan yasaladi
 - `raqamlash.js`: rasm, jadval va formulalarni raqamlash rejasi
+- `til.js`, `lugat.js`: oyna tili va tarjimalar. Kodda matn `_("…")` ichida o‘zbekcha yoziladi, tarjimasi `lugat.js` ga qo‘shiladi (sinov tekshiradi)
 - `formula.js`: formulani raqami bilan chegarasiz jadvalga joylash
 - `manbalar.js`: Mendeley yozuvini CSL’ga o‘girish, havola va ro‘yxat matni, hujjatdagisi bilan solishtirish
 - `hujjat.js`: Word hujjatiga yozish va o‘qish, oynaga bog‘liq emas

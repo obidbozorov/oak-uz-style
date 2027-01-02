@@ -1,9 +1,11 @@
+/* global OakTil */
 /* Formula qatorini raqam bilan chegarasiz jadvalga joylash (32-band). Word'ga bog'liq emas: Word bergan OOXML bilan ishlaydi, formulaning o'zini o'zgartirmaydi. */
 (function (root, factory) {
   if (typeof module === "object" && module.exports) module.exports = factory();
   else root.OakFormula = factory();
 })(typeof self !== "undefined" ? self : this, function () {
   "use strict";
+  const _ = typeof OakTil !== "undefined" ? OakTil : require("./til.js"); // matnlarni oyna tiliga o'giradi
 
   const TENGLAMA = /<m:oMath[\s>]/, OBYEKT = /<w:object[\s>]/, RASM = /<w:(?:drawing|pict)[\s>]/;
 
@@ -38,9 +40,9 @@
 
   /** Nega raqamlab bo'lmaydi? Bo'lsa "" */
   function sabab({ tur, matn }) {
-    if (/\(\s*\d+(?:\.\d+)*\s*\)$/.test(matn)) return "Bu qatorda qo‘lda yozilgan raqam bor. Uni o‘chirib, qaytadan bosing yoki “Raqam va havolalarni yangilash” ni bosing.";
-    if (tur === "matn" && !/=|≈|≤|≥|&[lg]t;/.test(matn)) return "Kursorni formula turgan qatorga qo‘yib, qaytadan bosing. Formula Insert → Equation bilan yoziladi.";
-    if (tur === "matn" ? matn.length > 150 : /\p{L}{3,}/u.test(matn)) return "Bu qatorda formuladan tashqari matn ham bor. Formulani alohida qatorga yozib, qaytadan bosing (32-band).";
+    if (/\(\s*\d+(?:\.\d+)*\s*\)$/.test(matn)) return _("Bu qatorda qo‘lda yozilgan raqam bor. Uni o‘chirib, qaytadan bosing yoki “Raqam va havolalarni yangilash” ni bosing.");
+    if (tur === "matn" && !/=|≈|≤|≥|&[lg]t;/.test(matn)) return _("Kursorni formula turgan qatorga qo‘yib, qaytadan bosing. Formula Insert → Equation bilan yoziladi.");
+    if (tur === "matn" ? matn.length > 150 : /\p{L}{3,}/u.test(matn)) return _("Bu qatorda formuladan tashqari matn ham bor. Formulani alohida qatorga yozib, qaytadan bosing (32-band).");
     return "";
   }
 

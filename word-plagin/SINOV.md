@@ -1,6 +1,6 @@
 # Plaginni Word’da sinash
 
-Taxminan 25 daqiqa. Yangi bo‘sh hujjatda sinang, dissertatsiyangizning o‘zida emas.
+Taxminan 30 daqiqa. Yangi bo‘sh hujjatda sinang, dissertatsiyangizning o‘zida emas.
 
 ## 1. O‘rnatish (Word veb-versiyasi, eng oson yo‘l)
 
@@ -54,6 +54,13 @@ Har bir qadamdan keyin “Kutiladi” ustuniga qarang.
 | 18 | Yangi bo‘sh hujjat oching. “Tuzilma” da Hujjat: **Avtoreferat** ni tanlab, **Titul va boblarni joylashtirish** ni bosing | Titul ma’lumoti tayyor turadi. Avtoreferat tituli, o‘zbekcha va inglizcha qismlar, ishlar ro‘yxati sarlavhasi |
 | 19 | “Adabiyotlar” pastida **Avtoreferat: e’lon qilingan ishlar** ni ochib, 2–3 ta ishga bo‘lim tanlang va ro‘yxatni qo‘ying | I bo‘lim va II bo‘lim, sana tartibida |
 | 20 | Hujjatni saqlab yoping va qayta oching | Havola va raqamlar joyida |
+
+### Oyna tili
+
+| | Qiling | Kutiladi |
+|---|---|---|
+| 21 | Oyna yuqorisidan **Русский**, keyin **English** ni tanlang, har bir bo‘limni ochib ko‘ring | Oyna va xabarlar shu tilda. Hujjatdagi matn o‘zgarmaydi |
+| 22 | Oynani yopib qayta oching, keyin **O‘zbekcha** ga qaytaring | Tanlangan til eslab qolinadi |
 
 ## 3. Nima yuborish kerak
 

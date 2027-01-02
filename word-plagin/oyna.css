@@ -53,3 +53,5 @@ textarea { min-height: 62px; resize: vertical; }
 .ish { display: grid; grid-template-columns: 1fr 92px; gap: 8px; align-items: center; padding: 8px; border-bottom: 1px solid #eaeef2; overflow-wrap: anywhere; }
 .ish .izoh { display: block; margin: 0; }
 h3 { font-size: 13px; margin: 14px 0 2px; }
+.bosh { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.bosh select { width: auto; margin: 0; }
